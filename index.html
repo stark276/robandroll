@@ -1,0 +1,1193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rob &amp; Roll · Hex island trading game</title>
+<meta name="description" content="Rob &amp; Roll: roll the dice, trade, build roads and cities, and rob your rivals on a hex island. Free to play in your browser against bots.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta name="claude:search" content="Rob &amp; Roll is a hex-island strategy board game played in the browser against three computer opponents. Roll dice to gather wood, brick, sheep, wheat and ore, build roads, settlements and cities, trade with the bank and rivals, and race to 10 points while dodging the robber. A resource-trading, settlement-building game on a sea-blue board.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--panel:light-dark(#fbf5e6,#15242a);--ink:light-dark(#1d2a2f,#eef3ef);--mute:light-dark(#5d6b6f,#a3b5b8);--line:light-dark(#e2d5b8,#2c4047);--chip:light-dark(#ffffff,#1f343b);--acc:#ff6b3d}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{min-height:100%}
+body{margin:0;background:radial-gradient(120% 90% at 30% 15%,#167690,#0c4458 55%,#072c39);background-attachment:fixed;color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;justify-content:space-between;width:100%;max-width:1500px;margin:0 auto;padding:10px max(14px,2vw) 2px;color:#fff}
+header>div{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+h1{font:600 30px/1.1 Fredoka,system-ui,sans-serif;margin:0}
+header p{margin:0;color:#cfe8ec;font-size:14px}
+header nav{display:flex;gap:8px;flex-wrap:wrap}
+main{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;align-items:start;padding:4px max(14px,2vw) 20px;max-width:1500px;margin:0 auto}
+main>section{display:flex;flex-direction:column;gap:8px}
+#board{width:100%;height:auto;max-height:62vh;display:block;touch-action:manipulation;filter:drop-shadow(0 18px 30px #0006)}
+aside{display:grid;gap:10px;align-content:start}
+@media(min-width:900px){
+  body{height:100dvh;display:flex;flex-direction:column;overflow:hidden}
+  main{flex:1;min-height:0;width:100%;grid-template-columns:52px minmax(0,1fr) 340px;align-items:stretch;padding-bottom:12px}
+  #rail{flex-direction:column;align-self:start;padding-top:6px}
+  main>section{min-height:0}
+  #board{flex:1 1 0;min-height:0;height:auto;max-height:none}
+  aside{overflow-y:auto;min-height:0;padding:2px 4px 2px 0;scrollbar-width:thin}
+}
+.panel{background:var(--panel);border-radius:14px;padding:11px 13px;box-shadow:0 8px 24px #0004}
+#bar{background:var(--panel);border-radius:14px;padding:8px;box-shadow:0 8px 24px #0004;display:grid;gap:8px}
+.status{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+.pill{display:flex;align-items:center;gap:10px;background:var(--chip);border-radius:10px;padding:6px 12px;box-shadow:inset 0 0 0 1.5px var(--line);font-weight:700;font-size:15px;min-height:42px}
+.pill .av{width:26px;height:26px;flex:none}
+.clock{display:flex;align-items:center;justify-content:center;gap:6px;min-width:88px;background:var(--chip);border-radius:10px;box-shadow:inset 0 0 0 1.5px var(--line);font:600 20px Fredoka,sans-serif;font-variant-numeric:tabular-nums;padding:0 10px}
+.clock.low{background:#d23c2a;color:#fff;box-shadow:none}
+.clock svg{width:18px;height:18px}
+.mid{display:flex;gap:8px;align-items:stretch;flex-wrap:wrap}
+.hc{width:56px;border-radius:8px;background:#fbf3dc;border:2px solid var(--c);box-shadow:0 2px 5px #0003;text-align:center;overflow:hidden;color:#1d2a2f}
+.hc img{display:block;width:100%;height:36px;object-fit:contain;padding:2px}
+.hc b{display:block;font:600 17px/1.1 Fredoka,sans-serif;background:var(--c);color:#fff;padding:1px 0 2px}
+.hc.zero{opacity:.45}
+.dcs{display:flex;gap:6px;flex-wrap:wrap;align-items:stretch;margin-left:auto}
+.dc{flex-direction:column;gap:0;min-height:0;padding:4px 8px;font-size:12px;background:#7b3fc7;color:#fff;box-shadow:none;border-radius:8px;max-width:96px;line-height:1.15}
+.dc small{font-size:10px;opacity:.85}
+.dc:disabled{opacity:.55}
+.actbar{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.ab{flex-direction:column;gap:2px;padding:4px 2px;min-height:62px;position:relative;font-size:12px;font-weight:800}
+.ab svg{width:30px;height:30px;overflow:visible}
+.ab .n{position:absolute;top:3px;right:4px;font:600 12px/1.4 Fredoka,sans-serif;background:var(--ink);color:var(--panel);border-radius:10px;padding:0 6px}
+.ab.no{opacity:.5}
+.ab.go{box-shadow:0 0 0 3px var(--acc);animation:glow 1.4s ease-in-out infinite}
+.ab.endb:not(:disabled){background:var(--acc);color:#fff;box-shadow:none}
+.ab .dd{display:flex;gap:2px}.ab .dd svg{width:24px;height:24px}
+@media(max-width:520px){.actbar{gap:4px}.ab{font-size:9.5px;min-height:56px;padding:4px 1px}.ab svg{width:24px;height:24px}.ab .dd svg{width:15px;height:15px}.ab .n{font-size:10px;padding:0 4px;top:1px;right:1px}.hc{width:calc((100% - 32px)/5)}}
+.bank{display:flex;gap:6px;align-items:center}
+.bank .bk{font-size:12px;font-weight:800;color:var(--mute);width:38px;line-height:1.1}
+.bc{flex:1;border-radius:7px;background:var(--c);color:#fff;text-align:center;font:600 15px/1 Fredoka,sans-serif;padding:7px 0 6px;box-shadow:inset 0 -3px 0 #0002}
+.pr{display:grid;grid-template-columns:44px minmax(0,1fr);gap:4px 10px;align-items:center;padding:8px;border-radius:12px}
+.pr+.pr{margin-top:4px}
+.pr.cur{background:light-dark(#fff3d6,#1f3940);box-shadow:inset 0 0 0 2px var(--acc)}
+.av{width:44px;height:44px;border-radius:50%;background:var(--c);display:grid;place-items:center;color:#fff;font:600 20px Fredoka,sans-serif;box-shadow:inset 0 -3px 0 #0003,0 0 0 2px #fff}
+.pn{font-weight:800;display:flex;flex-wrap:wrap;align-items:center;gap:4px}
+.st{grid-column:2;display:flex;gap:12px;flex-wrap:wrap;font:600 15px Fredoka,sans-serif;color:var(--ink)}
+.st span{display:inline-flex;align-items:center;gap:4px}
+.st svg{width:18px;height:18px}
+.st span.hot{color:var(--acc)}
+#logpop{max-height:min(60vh,420px);overflow-y:auto;font-size:13px;display:grid;gap:3px}
+#logpop div{padding:2px 0;border-bottom:1px dashed var(--line)}
+.ghost{opacity:.7;animation:ghost 1s ease-in-out infinite;pointer-events:none}@keyframes ghost{50%{opacity:.35}}@media(prefers-reduced-motion:reduce){.ghost{animation:none}}
+.tgrid{display:grid;grid-template-columns:76px minmax(0,1fr);gap:10px 12px;align-items:center;background:light-dark(#efe4c7,#14262b);border-radius:14px;padding:12px}
+.tlab{display:grid;justify-items:center;gap:4px;font-size:12px;font-weight:800;text-align:center;line-height:1.1}
+.tlab .av{width:52px;height:52px}
+.tcards{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.tc{position:relative}
+.tcb{display:block;width:100%;padding:0;border-radius:10px;border:3px solid var(--c);background:#fbf3dc;overflow:hidden;min-height:0;box-shadow:0 3px 8px #0003;cursor:pointer}
+.tcb img{display:block;width:100%;aspect-ratio:1/1.05;object-fit:contain;padding:4px}
+.tcb .nm{display:block;background:var(--c);color:#fff;font:600 12px Fredoka,sans-serif;padding:2px 0}
+.tcb:disabled{opacity:.4;cursor:default}
+.tcb.sel{box-shadow:0 0 0 3px var(--acc),0 3px 8px #0003}
+.tc .ct{position:absolute;left:4px;top:4px;min-width:26px;height:26px;border-radius:13px;background:#1d2a2f;color:#fff;font:600 16px/26px Fredoka,sans-serif;text-align:center;pointer-events:none;padding:0 6px}
+.tc .ct.z{opacity:.55}
+.tc .have{position:absolute;right:4px;top:4px;font:600 11px Fredoka,sans-serif;background:#fffd;color:#1d2a2f;border-radius:8px;padding:1px 5px;pointer-events:none}
+.tfoot{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px}
+.tfoot .sp{flex:1}
+.rdot{width:44px;height:44px;border-radius:50%;background:var(--c);display:grid;place-items:center;color:#fff;font:700 20px sans-serif;box-shadow:inset 0 -3px 0 #0003;border:3px solid transparent;min-height:0;padding:0;position:relative}
+.rdot.wait{opacity:.5}
+.rdot.yes{border-color:#2e9b4f;cursor:pointer;animation:glow 1.4s ease-in-out infinite}
+.rdot.no{opacity:.45}
+.rdot small{position:absolute;bottom:-16px;left:50%;transform:translateX(-50%);font:700 10px Nunito,sans-serif;color:var(--ink);white-space:nowrap}
+.ibtn{width:54px;height:54px;min-height:0;padding:0;border-radius:12px;justify-content:center;font-size:0}
+.ibtn svg{width:30px;height:30px}
+.ibtn.go{background:#2e9b4f;color:#fff;box-shadow:none}.ibtn.bk{background:#e0a92b;color:#1d2a2f;box-shadow:none}.ibtn.cl{background:#c8402e;color:#fff;box-shadow:none}
+.ibtn:disabled{opacity:.4}
+.tnote{min-height:20px;font-size:13px;font-weight:700;margin:8px 0 0}
+@media(max-width:520px){.tgrid{grid-template-columns:minmax(0,1fr)}.tlab{grid-auto-flow:column;justify-content:start}.tlab .av{width:32px;height:32px;font-size:14px}.tcards{gap:5px}.tc .ct{min-width:22px;height:22px;font-size:13px;line-height:22px}.tfoot{gap:6px}.rdot{width:34px;height:34px;font-size:15px}.ibtn{width:44px;height:44px}.ibtn svg{width:24px;height:24px}}
+#rcol{position:absolute;right:10px;bottom:calc(var(--barh,150px) + 14px);z-index:4;display:flex;flex-direction:column;align-items:flex-end;gap:14px;pointer-events:none}
+#rcol>*{pointer-events:auto}
+#dicepad{position:relative;display:grid;justify-items:center;gap:6px;min-height:0;padding:14px 6px 2px;border-radius:16px;background:none;box-shadow:none;color:#fff;cursor:pointer}
+#dicepad:disabled{cursor:default;opacity:1}
+#dicepad:not(:disabled):hover .dstage{transform:translateY(-3px)}
+.dstage{display:flex;gap:16px;perspective:480px;padding:4px 4px 12px;position:relative;transition:transform .15s}
+.dstage::after{content:'';position:absolute;left:4%;right:4%;bottom:0;height:10px;border-radius:50%;background:radial-gradient(#0008,transparent 70%)}
+#dicepad.go .dstage{animation:dhop 1.6s ease-in-out infinite}
+#dicepad.go .dstage::before{content:'';position:absolute;inset:-6px -10px 2px;border-radius:22px;background:radial-gradient(#ff8a4d66,transparent 70%);z-index:-1}
+@keyframes dhop{0%,70%,100%{transform:none}80%{transform:translateY(-7px)}90%{transform:translateY(0)}}
+.cube{--s:56px;width:var(--s);height:var(--s);position:relative;transform-style:preserve-3d;display:block}
+.cube i{position:absolute;inset:0;border-radius:12px;background:#fff;box-shadow:inset 0 -4px 0 #d5d8dc,inset 0 0 0 1px #0000000d;backface-visibility:hidden;display:block}
+.cube i svg{width:100%;height:100%;display:block}
+.cube i:nth-child(1){transform:translateZ(calc(var(--s)/2 - 1px))}
+.cube i:nth-child(2){transform:rotateX(-90deg) translateZ(calc(var(--s)/2 - 1px))}
+.cube i:nth-child(3){transform:rotateY(90deg) translateZ(calc(var(--s)/2 - 1px))}
+.cube i:nth-child(4){transform:rotateY(-90deg) translateZ(calc(var(--s)/2 - 1px))}
+.cube i:nth-child(5){transform:rotateX(90deg) translateZ(calc(var(--s)/2 - 1px))}
+.cube i:nth-child(6){transform:rotateY(180deg) translateZ(calc(var(--s)/2 - 1px))}
+.dsum{position:absolute;top:-8px;left:50%;transform:translateX(-50%) scale(0);min-width:32px;height:32px;padding:0 8px;border-radius:16px;display:grid;place-items:center;font:600 19px Fredoka,sans-serif;color:#fff;background:var(--dc,#1d2a2f);box-shadow:0 0 0 2px #fff,0 4px 10px #0005;transition:transform .25s cubic-bezier(.3,1.6,.5,1);z-index:2}
+.dsum.on{transform:translateX(-50%) scale(1)}
+.dsum.hot{background:#d62828}
+.dlbl{font:600 14px Fredoka,sans-serif;letter-spacing:.02em;text-shadow:0 1px 4px #000a;padding:2px 10px;border-radius:12px}
+#dicepad.go .dlbl{background:var(--acc);text-shadow:none}
+#offer{width:220px;padding:12px 14px 14px;border-radius:16px;background:linear-gradient(#1d2a2ff2,#14201ff2);color:#fff;box-shadow:0 14px 30px #0007;animation:oin .25s ease-out}
+#offer[hidden]{display:none}
+@keyframes oin{from{transform:translateX(30px);opacity:0}}
+#offer .oh{display:flex;align-items:center;gap:8px;justify-content:flex-end;font:500 17px Fredoka,sans-serif;padding-bottom:8px;border-bottom:1px solid #ffffff40}
+#offer .oh b{font-weight:600}#offer .oh .face{width:30px;height:30px;box-shadow:0 0 0 2px var(--c)}
+#offer .otime{height:4px;border-radius:2px;background:#ffffff26;overflow:hidden;margin:8px 0 6px}#offer .otime i{display:block;height:100%;background:#ffd76a;transition:width .2s linear}
+#offer .orow{display:flex;align-items:center;justify-content:flex-end;gap:10px;margin-top:6px}
+#offer .orow b{font:600 28px Fredoka,sans-serif}#offer .orow .plus{color:#5fd36a}#offer .orow .minus{color:#f0604a}
+#offer .orow img{width:46px;height:62px;object-fit:cover;border-radius:6px;box-shadow:0 0 0 2px #ffffff30,0 4px 8px #0006}
+#offer .orow small{flex:1;font-size:11px;color:#c9d6d8;font-weight:700;text-align:left}
+#offer .obtns{display:flex;justify-content:flex-end;gap:10px;margin-top:12px}
+#offer .obtns .ibtn{width:52px;height:52px;border-radius:12px;box-shadow:inset 0 -4px 0 #0003,0 0 0 3px #0005}
+#offer .obtns .ibtn svg{width:28px;height:28px}
+@media(max-width:640px){#rcol{right:6px;gap:8px;bottom:calc(var(--barh,150px) + 10px)}.cube{--s:38px}.cube i{border-radius:8px}.dstage{gap:11px;padding-bottom:9px}.dlbl{font-size:12px}
+  #offer{width:186px;padding:10px}#offer .orow img{width:36px;height:48px}#offer .orow b{font-size:22px}#offer .obtns .ibtn{width:44px;height:44px}}
+@media(prefers-reduced-motion:reduce){#dicepad.go .dstage,#offer{animation:none}}
+/* ---- top player bar ---- */
+header h1+p{display:none}
+#pbar{display:flex;gap:18px 22px;flex-wrap:wrap;align-items:flex-start;justify-content:center;flex:1;padding:12px 4px 18px}
+#bankbar{display:flex;gap:4px;align-items:center;background:#0005;border-radius:10px;padding:5px 8px}
+#bankbar .bk{font-size:11px;font-weight:800;color:#cfe8ec;margin-right:2px}
+#bankbar .bc{min-width:26px;height:26px;font-size:13px}
+.pc{display:flex;align-items:flex-start;position:relative;color:#fff}
+.pcf{position:relative;width:58px;height:58px;border-radius:9px;background:var(--c);box-shadow:0 0 0 3px #26303a,0 6px 12px #0006;z-index:1;flex:none}
+.pcf .face{position:absolute;inset:0;width:auto!important;height:auto!important;border-radius:9px;border:0!important;box-shadow:none!important;background-color:var(--c);background-size:230% auto;background-position:52% 24%}
+.pc .rib{position:absolute;left:-11px;top:-11px;width:27px;height:27px;border-radius:50%;background:var(--c);border:2px solid #fff;font:600 14px/23px Fredoka,sans-serif;text-align:center;z-index:2;box-shadow:0 2px 6px #0007}
+.pcc{position:absolute;left:50%;bottom:-15px;transform:translateX(-50%);display:flex;gap:2px;z-index:2}
+.pcc span{min-width:21px;height:25px;padding:0 3px;border-radius:5px;background:#fff;color:var(--c);border:2px solid var(--c);font:600 14px/21px Fredoka,sans-serif;text-align:center;box-shadow:0 2px 5px #0006}
+.pcc span.dv{background:var(--c);color:#fff;border-color:#fff}
+.pci{margin:6px 0 0 -3px}
+.pcn{background:var(--c);font:600 15px/1.2 Fredoka,sans-serif;padding:4px 26px 4px 12px;clip-path:polygon(0 0,100% 0,calc(100% - 11px) 50%,100% 100%,0 100%);min-width:112px;max-width:170px;display:flex;gap:6px;align-items:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:inset 0 -2px 0 #0003}
+.pcn svg{width:15px;height:15px;flex:none;opacity:.9}
+.pcs{display:flex;gap:3px;padding-left:8px}
+.pcs span{display:grid;justify-items:center;min-width:28px;padding:1px 5px 3px;background:#1d2a2fe0;border-radius:0 0 7px 7px;font:600 14px/1.1 Fredoka,sans-serif}
+.pcs span svg{width:14px;height:14px}
+.pcs span.hot{background:#b8860b}
+.pc.cur::before{content:'';position:absolute;left:18px;top:-17px;border:11px solid transparent;border-top-color:#ffd76a;border-bottom:0;z-index:3;filter:drop-shadow(0 2px 2px #0007)}
+.pc.cur .pcf{box-shadow:0 0 0 3px #ffd76a,0 0 18px #ffd76a99}
+@media(min-width:900px){main{grid-template-columns:52px minmax(0,1fr)!important}#side{display:none}}
+@media(max-width:899px){#side{display:none}#pbar{order:3;flex:1 0 100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 10px;padding:14px 0 18px 10px}.pc{min-width:0}.pci{min-width:0;flex:1}.pcn{min-width:0;max-width:none;font-size:13px;padding-right:18px}.pcf{width:50px;height:50px}#bankbar{order:2}#bankbar .bc{min-width:22px;height:22px;font-size:12px}}
+/* ---- big yellow buttons ---- */
+#acts{display:flex;gap:16px;align-items:flex-end}
+.bigb{position:relative;width:78px;height:78px;min-height:0;padding:0;border-radius:16px;justify-content:center;background:linear-gradient(#f7c94a,#e3922c);color:#6b3a10;box-shadow:0 0 0 5px #3a3437,0 0 0 7px #0007,inset 0 -5px 0 #0002,0 10px 18px #0006}
+.bigb svg{width:46px;height:46px}
+.bigb:disabled{background:linear-gradient(#c3bdcb,#a29cab);color:#6e6676;opacity:1}
+.bigb.go{animation:bglow 1.5s ease-in-out infinite}
+@keyframes bglow{50%{box-shadow:0 0 0 5px #3a3437,0 0 0 9px #ffd76abb,inset 0 -5px 0 #0002,0 10px 22px #ffb43a88}}
+.bigb .bl{position:absolute;bottom:-25px;left:50%;transform:translateX(-50%);font:600 12px Fredoka,sans-serif;color:#fff;text-shadow:0 1px 3px #000;white-space:nowrap}
+.bigb.sm{width:62px;height:62px}.bigb.sm svg{width:36px;height:36px}
+#rcol{gap:12px;padding-bottom:22px}
+#dice{position:relative;display:grid;justify-items:center;gap:4px;padding-top:12px;color:#fff}
+#dice[hidden]{display:none}
+@media(max-width:640px){.bigb{width:58px;height:58px;border-radius:13px}.bigb svg{width:34px;height:34px}.bigb.sm{width:50px;height:50px}#acts{gap:12px}.bigb .bl{font-size:11px;bottom:-22px}}
+@media(prefers-reduced-motion:reduce){.bigb.go{animation:none}}
+/* ---- win screen ---- */
+#win{position:fixed;inset:0;z-index:50;display:grid;place-items:center;overflow:hidden;background:radial-gradient(#0008,#000c)}
+#win[hidden]{display:none}
+.wrays{position:absolute;left:50%;top:44%;width:240vmax;height:240vmax;margin:-120vmax 0 0 -120vmax;background:repeating-conic-gradient(#ffd76a2e 0 6deg,transparent 6deg 18deg);animation:spin 40s linear infinite;mask:radial-gradient(closest-side,#000 10%,transparent 60%);-webkit-mask:radial-gradient(closest-side,#000 10%,transparent 60%)}
+#win.lost .wrays{background:repeating-conic-gradient(#9fb8c41a 0 6deg,transparent 6deg 18deg)}
+@keyframes spin{to{transform:rotate(1turn)}}
+.wconf{position:absolute;inset:0;pointer-events:none}
+.wconf i{position:absolute;top:-20px;width:10px;height:16px;border-radius:2px;animation:fall linear infinite}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+.wcard{position:relative;display:grid;justify-items:center;width:min(440px,92vw);animation:wpop .6s cubic-bezier(.3,1.5,.5,1)}
+@keyframes wpop{from{transform:scale(.3);opacity:0}}
+.whex{width:min(250px,58vw);aspect-ratio:.87;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);background:linear-gradient(160deg,#ffe58a,#d99a1c 45%,#a86a0a);display:grid;place-items:center;filter:drop-shadow(0 10px 20px #000a)}
+.whex i{width:86%;height:86%;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);background-color:#3a3f46;background-size:150% auto;background-position:52% 22%;background-repeat:no-repeat}
+#win.lost .whex{background:linear-gradient(160deg,#dfe6ea,#8f9aa3 45%,#59636b)}
+.wrib{position:relative;margin-top:-46px;padding:10px 46px 14px;font:600 clamp(28px,6vw,44px)/1 Fredoka,sans-serif;color:#ffe9a8;text-shadow:0 3px 0 #6b1a10,0 6px 12px #0008;background:linear-gradient(#d8432f,#a4271b);clip-path:polygon(0 0,100% 0,calc(100% - 22px) 50%,100% 100%,0 100%,22px 50%);white-space:nowrap}
+#win.lost .wrib{background:linear-gradient(#3e6f9a,#274b6b);color:#e8f2fa;text-shadow:0 3px 0 #13263a,0 6px 12px #0008}
+.wsub{color:#fff;font-weight:800;margin:10px 0 6px;text-align:center;text-shadow:0 1px 4px #000}
+.wstats{display:flex;gap:0;margin-top:6px;border:2px solid #d9a514;border-radius:6px;background:#1b1f24ee;box-shadow:0 8px 20px #0008}
+.wstats div{display:grid;justify-items:center;padding:8px 20px;min-width:96px}
+.wstats div+div{border-left:1px solid #ffffff22}
+.wstats b{font:600 30px/1.1 Fredoka,sans-serif;color:#62d65a}
+.wstats span{font-size:13px;font-weight:700;color:#e9eef0}
+.wlv{margin-top:8px;font:600 16px Fredoka,sans-serif;color:#ffd76a;text-shadow:0 1px 4px #000}
+.wlist{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap;justify-content:center}
+.wlist>span{display:flex;align-items:center;gap:6px;background:#0008;color:#fff;border-radius:20px;padding:3px 10px 3px 3px;font-weight:800;font-size:13px}
+.wlist .face{width:26px;height:26px;box-shadow:0 0 0 2px var(--c)}
+.wbtns{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:16px}
+.wbtns button{background:linear-gradient(#f7c94a,#e3922c);color:#4a2a08;font:600 16px Fredoka,sans-serif;letter-spacing:.04em;text-transform:uppercase;box-shadow:0 0 0 2px #6b4a10,0 6px 14px #0007;border-radius:8px;min-width:150px;justify-content:center}
+.wbtns button.ghost2{background:#ffffff1f;color:#fff;box-shadow:inset 0 0 0 2px #ffffff55}
+@media(prefers-reduced-motion:reduce){.wrays,.wconf i,.wcard{animation:none}}
+
+#zoom{position:absolute;top:8px;right:8px;z-index:3;display:grid;gap:6px}
+#zoom button{width:40px;height:40px;min-height:0;padding:0;border-radius:10px;font:700 22px/1 Fredoka,sans-serif;justify-content:center;background:var(--panel);box-shadow:0 3px 10px #0004}
+#zoom button svg{width:20px;height:20px}
+#board{cursor:grab}#board.drag{cursor:grabbing}
+@media(min-width:900px){#board{touch-action:none}}#board.zoomed{touch-action:none}
+.face{display:inline-block;border-radius:50%;background-color:#fbf3dc;background-size:240% auto;background-position:52% 26%;background-repeat:no-repeat}
+.chsel{display:grid;justify-items:center;gap:14px}
+.chrow{display:flex;align-items:center;gap:clamp(10px,3vw,40px)}
+.charr{width:54px;height:54px;min-height:0;padding:0;border-radius:50%;background:#1d2a2fcc;color:#fff;font:700 28px/1 Fredoka,sans-serif;justify-content:center;box-shadow:0 6px 16px #0005}
+.stage{perspective:1100px;width:min(300px,62vw,38vh);aspect-ratio:440/604}
+.ccard{position:relative;width:100%;height:100%;border-radius:7%;transform-style:preserve-3d;transition:transform .18s ease-out;will-change:transform}
+.ccard img{position:absolute;inset:0;width:100%;height:100%;border-radius:7%;object-fit:cover;box-shadow:0 24px 50px #0007;backface-visibility:hidden}
+.ccard .edge{position:absolute;inset:0;border-radius:7%;background:#b89a62;transform:translateZ(-10px);box-shadow:0 0 0 1px #8a6a3e}
+.ccard .glare{position:absolute;inset:0;border-radius:7%;pointer-events:none;background:radial-gradient(circle at var(--gx,50%) var(--gy,30%),#ffffff66,#ffffff00 55%);mix-blend-mode:soft-light;transform:translateZ(1px)}
+.ccard.idle{animation:sway 5s ease-in-out infinite}
+@keyframes sway{0%,100%{transform:rotateY(-10deg) rotateX(3deg)}50%{transform:rotateY(10deg) rotateX(-2deg)}}
+@media(prefers-reduced-motion:reduce){.ccard.idle{animation:none}.ccard{transition:none}}
+.chname{font:600 22px Fredoka,sans-serif;text-shadow:0 2px 8px #0008;margin:0}
+.chdots{display:flex;gap:6px}.chdots i{width:9px;height:9px;border-radius:50%;background:#ffffff66}.chdots i.on{background:#ffd76a}
+.pr .av.face{position:relative;color:transparent;box-shadow:0 0 0 3px var(--c)}
+.pr .av .pts{position:absolute;right:-7px;bottom:-5px;width:22px;height:22px;min-width:0;border-radius:50%;background:var(--c);color:#fff;font:600 13px/22px Fredoka,sans-serif;text-align:center;box-shadow:0 0 0 2px #fff;padding:0;display:block}
+.scr{position:fixed;inset:0;z-index:45;overflow:auto;color:#fff;background:radial-gradient(120% 90% at 50% 0%,#c2412d,#7a1f2b 60%,#4a1420);}
+.scr::before{content:'';position:fixed;inset:0;pointer-events:none;opacity:.09;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='104' viewBox='0 0 120 104'%3E%3Cpath d='M30 2h60l30 50-30 50H30L0 52z' fill='none' stroke='%23fff' stroke-width='3'/%3E%3C/svg%3E");background-size:120px 104px}
+.scr[hidden]{display:none}
+.sbar{position:sticky;top:0;z-index:2;display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:12px;padding:12px max(14px,2vw)}
+.sbar h2{margin:0;text-align:center;font:600 clamp(20px,3vw,30px) Fredoka,sans-serif;letter-spacing:.04em;text-transform:uppercase;text-shadow:0 2px 8px #0006}
+.sback{width:56px;height:44px;min-height:0;padding:0;justify-content:center;background:#1d2a2fcc;color:#fff;box-shadow:0 4px 12px #0005;border-radius:12px}
+.sback svg{width:26px;height:26px}
+.sbody{position:relative;padding:8px max(14px,2vw) 110px;max-width:1300px;margin:0 auto}
+.spanel{background:#1d2a2fe6;border:2px solid #ffd76a55;border-radius:18px;padding:18px;box-shadow:0 18px 40px #0006}
+.sgrid{display:grid;grid-template-columns:minmax(240px,1fr) minmax(260px,1.1fr) minmax(0,2fr);gap:18px;align-items:start}
+@media(max-width:1000px){.sgrid{grid-template-columns:1fr 1fr}.isles{grid-column:1/-1}}
+@media(max-width:640px){.sgrid{grid-template-columns:1fr}}
+.scol h3{margin:0 0 10px;font:600 17px Fredoka,sans-serif;color:#ffd76a}
+.vpbox{background:#ffffff10;border-radius:12px;padding:12px;margin-bottom:10px}
+.vpbox label{display:flex;justify-content:space-between;font-weight:800;margin-bottom:8px}
+.vpbox input[type=range]{width:100%;accent-color:#ffd76a}
+.tog{display:grid;grid-template-columns:34px 1fr;gap:4px 10px;align-items:center;width:100%;text-align:left;background:#ffffff0d;color:#fff;box-shadow:none;border-radius:12px;padding:9px 10px;margin-bottom:6px;min-height:0}
+.tog .bx{width:30px;height:30px;border-radius:8px;border:2px solid #ffd76a;display:grid;place-items:center;font:700 18px/1 sans-serif;color:#1d2a2f}
+.tog[aria-pressed=true] .bx{background:#ffd76a}
+.tog[aria-pressed=true] .bx::after{content:'✓'}
+.tog b{font-size:15px}.tog small{grid-column:2;color:#c9d6d8;font-size:12px;font-weight:600}
+.sseg{display:flex;gap:6px;margin-top:6px}.sseg button{flex:1;background:#ffffff14;color:#fff;box-shadow:none;min-height:40px}.sseg button.on{background:#ffd76a;color:#1d2a2f}
+.prow2{display:grid;grid-template-columns:46px 1fr auto auto;align-items:center;gap:10px;background:#ffffff0d;border-radius:12px;padding:7px 8px;margin-bottom:6px}
+.prow2 .face{width:46px;height:46px;box-shadow:0 0 0 3px var(--c)}
+.prow2 .who{font-weight:800}.prow2 .who small{display:block;font-weight:600;color:#c9d6d8;font-size:12px}
+.dbtn{min-width:96px;min-height:38px;background:#ffd76a;color:#1d2a2f;box-shadow:none;font-weight:800;justify-content:center}
+.dbtn.easy{background:#9fd36a}.dbtn.hard{background:#f07a5a;color:#fff}
+.xbtn{width:38px;height:38px;min-height:0;padding:0;justify-content:center;background:#ffffff14;color:#fff;box-shadow:none;font:700 18px sans-serif}
+.addb{width:100%;justify-content:center;background:#ffffff14;color:#ffd76a;box-shadow:inset 0 0 0 2px #ffd76a66;font:600 18px Fredoka,sans-serif;min-height:48px;margin-top:4px}
+.isles{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
+.isle{display:grid;align-content:start;justify-items:center;gap:6px;text-align:center;background:#ffffff0d;color:#fff;box-shadow:inset 0 0 0 2px #ffffff22;border-radius:14px;padding:14px 12px;min-height:0;white-space:normal}
+.isle[aria-pressed=true]{box-shadow:inset 0 0 0 3px #ffd76a,0 0 24px #ffd76a44;background:#ffd76a1a}
+.isle b{font:600 19px Fredoka,sans-serif}.isle svg{width:150px;height:120px}.isle p{margin:0;font-size:13px;color:#d9e3e5;font-weight:600}.isle small{color:#ffd76a;font-weight:800}
+.sgo{position:fixed;right:max(16px,2vw);bottom:18px;z-index:3}
+.pgrid{display:grid;grid-template-columns:minmax(220px,340px) minmax(0,1fr);gap:20px;align-items:start;max-width:1000px;margin:0 auto}
+@media(max-width:720px){.pgrid{grid-template-columns:1fr}}
+.pchar{display:grid;justify-items:center;gap:10px}
+.pchar img{width:100%;max-width:320px;border-radius:7%;box-shadow:0 18px 40px #0007;border:3px solid #ffd76a}
+.pchar .chrow{gap:12px}
+.pinfo h3{margin:0;font:600 30px Fredoka,sans-serif;color:#ffd76a;overflow-wrap:anywhere}
+.pinfo .sub{color:#c9d6d8;font-weight:700;margin:2px 0 12px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;margin:12px 0}
+.stat{background:#ffffff10;border-radius:12px;padding:10px;text-align:center}.stat b{display:block;font:600 26px Fredoka,sans-serif}.stat span{font-size:12px;font-weight:800;color:#c9d6d8}
+.achs{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:8px 0 16px}
+.ach{display:grid;grid-template-columns:40px 1fr;gap:8px;align-items:center;background:#ffffff0d;border-radius:12px;padding:8px}
+.ach i{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:20px;background:#ffffff1a;filter:grayscale(1);opacity:.5}
+.ach.on i{background:#ffd76a;filter:none;opacity:1}
+.ach b{font-size:13px}.ach small{display:block;font-size:11px;color:#c9d6d8;font-weight:600}
+.pacts{display:flex;gap:10px;flex-wrap:wrap}.pacts button{background:#ffffff14;color:#fff;box-shadow:inset 0 0 0 2px #ffd76a66}
+.pacts .danger{box-shadow:inset 0 0 0 2px #f07a5a;color:#ffc2b3}
+.hprof{cursor:pointer}.hprof:hover{box-shadow:0 0 0 2px #ffd76a,0 8px 24px #0005}
+.acard{max-width:470px;margin:0 auto;display:grid;gap:12px;text-align:center}
+.acard h1{margin:0;font:600 40px Fredoka,sans-serif;color:#ffd76a;text-shadow:0 3px 0 #0005}
+.acard p{margin:0;color:#d9e3e5;font-weight:600}
+.acard .hbig,.acard .hlink{width:100%}
+.acard button.alt{width:100%;justify-content:center;background:#ffffff14;color:#fff;box-shadow:inset 0 0 0 2px #ffffff40;min-height:48px}
+.aid{display:flex;gap:12px;align-items:center;background:#ffffff12;border-radius:14px;padding:10px 12px;text-align:left}
+.aid .face{width:48px;height:48px;flex:none;box-shadow:0 0 0 3px #ffd76a}
+.aid b{display:block;font:600 18px Fredoka,sans-serif;overflow-wrap:anywhere}.aid small{color:#c9d6d8;font-weight:700}
+.aor{display:flex;align-items:center;gap:10px;color:#c9d6d8;font-weight:800;font-size:13px}.aor::before,.aor::after{content:'';flex:1;height:1px;background:#ffffff33}
+.anote{font-size:12px!important;color:#c9d6d8!important}
+.astep{text-align:left;background:#ffffff0d;border-radius:14px;padding:12px 14px;display:grid;gap:8px}
+.astep h3{margin:0;font:600 16px Fredoka,sans-serif;color:#ffd76a;display:flex;gap:8px;align-items:center}
+.astep h3 i{font-style:normal;width:24px;height:24px;border-radius:50%;background:#ffd76a;color:#1d2a2f;display:grid;place-items:center;font-size:14px}
+.astep .ok{color:#7fe07a;font-weight:800}
+.astep input{font:700 17px Nunito,sans-serif;padding:11px 12px;border-radius:10px;border:2px solid #ffffff40;background:#0003;color:#fff;width:100%;box-sizing:border-box}
+.astep input:focus{outline:none;border-color:#ffd76a}
+.avgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.avpick{display:grid;gap:4px;padding:5px;min-height:0;background:#ffffff10;color:#fff;border-radius:12px;box-shadow:inset 0 0 0 2px #ffffff22;font-size:12px;font-weight:800;justify-items:center}
+.avpick img{width:100%;aspect-ratio:1;object-fit:cover;object-position:50% 30%;border-radius:8px;display:block}
+.avpick[aria-pressed=true]{box-shadow:inset 0 0 0 3px #ffd76a,0 0 18px #ffd76a66;background:#ffd76a22}
+.pchar .avgrid{width:100%;max-width:320px}.pchar.picking>img{max-width:170px}
+.pchg{background:#ffd76a;color:#1d2a2f;box-shadow:none;justify-content:center}
+.hchar{cursor:pointer}
+.hmsg button.lnk{display:inline;min-height:0;padding:0 2px;background:none;box-shadow:none;color:#ffd76a;text-decoration:underline;font:inherit;font-weight:800}
+h1 .amp{color:#ffd76a;font-weight:700;margin:0 .04em}
+#home [hidden]{display:none!important}
+.hcard a.hlink,.acard a.hlink{display:flex;align-items:center;justify-content:center;min-height:50px;border-radius:12px;font-weight:800;background:var(--acc);color:#fff;text-decoration:none;box-shadow:0 4px 0 #0002}
+.hcard a.hlink:hover,.acard a.hlink:hover{filter:brightness(1.05)}
+#home{position:fixed;inset:0;z-index:40;color:#fff;overflow:hidden}
+#home .hsky{position:absolute;inset:0;width:100%;height:100%}
+.hwrap{position:relative;height:100%;display:grid;grid-template-rows:auto 1fr auto;padding:max(16px,2.5vw);gap:12px}
+.htop{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap}
+.hprof{display:flex;gap:12px;align-items:center;background:#1d2a2fcc;border-radius:18px;padding:10px 16px 10px 10px;box-shadow:0 8px 24px #0005;max-width:100%}
+.hprof .face{width:64px;height:64px;border:3px solid #ffd76a;flex:none}
+.hprof b{font:600 20px Fredoka,sans-serif;display:block;max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hlvl{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:800;margin-top:2px}
+.hbar{width:110px;height:8px;border-radius:4px;background:#ffffff33;overflow:hidden}.hbar i{display:block;height:100%;background:#ffd76a;width:0}
+.hprof small{display:block;font-size:12px;color:#d9e6e8;margin-top:2px}
+.htitle{text-align:right;text-shadow:0 3px 12px #0006}.htitle h1{margin:0;font:600 clamp(36px,6vw,72px)/1 Fredoka,sans-serif}.htitle p{margin:4px 0 0;font-weight:700}
+#hcenter{display:grid;place-items:center;align-content:center}
+.hcard{background:#fbf5e6;color:#1d2a2f;border-radius:18px;padding:22px;max-width:420px;width:100%;box-shadow:0 18px 40px #0006;text-align:center}
+.hcard h2{margin:0 0 6px;font:600 26px Fredoka,sans-serif}.hcard p{margin:0 0 14px;color:#5d6b6f}
+.hcard .row{display:grid;gap:8px}.hcard a.pri,.hcard button{justify-content:center;width:100%;text-decoration:none}
+.hbot{display:grid;grid-template-columns:auto 1fr auto;align-items:end;gap:14px}
+.hmode{display:flex;background:#1d2a2fcc;border-radius:16px;padding:5px;gap:4px;box-shadow:0 8px 24px #0005}
+.hmode button{flex-direction:column;gap:2px;min-width:88px;min-height:66px;background:transparent;color:#fff;box-shadow:none;font-weight:800;border-radius:12px}
+.hmode button svg{width:28px;height:28px}
+.hmode button[aria-selected=true]{background:#ffd76a;color:#1d2a2f}
+.hmode button.lock{opacity:.6}
+.hmsg{margin:0;align-self:center;text-align:center;font-weight:800;text-shadow:0 2px 8px #0008;min-height:1.2em}
+.hplay{display:flex;gap:10px;align-items:end}
+.hbig{font:600 32px Fredoka,sans-serif;padding:14px 34px;min-height:70px;border-radius:16px;background:#ffd76a;color:#1d2a2f;box-shadow:0 6px 0 #c9962b,0 12px 26px #0006;gap:12px}
+.hbig svg{width:30px;height:30px}.hbig:disabled{opacity:.55;box-shadow:0 6px 0 #9a8a60}
+.hsec{background:#1d2a2fcc;color:#fff;box-shadow:none;min-height:52px}
+@media(max-width:700px){.htitle{text-align:left}.hbot{grid-template-columns:1fr;justify-items:center}.hmsg{order:-1}.hbig{font-size:26px;padding:12px 26px}}
+#rail{display:flex;gap:10px}
+.rb{width:48px;height:48px;min-height:48px;border-radius:50%;padding:0;background:#ffffff1c;color:#fff;box-shadow:inset 0 0 0 1.5px #ffffff45}
+.rb:hover{background:#ffffff33}.rb.on{background:#fff;color:#0c4458}
+.rb svg{width:23px;height:23px}
+#pop{position:fixed;z-index:8;width:min(320px,calc(100vw - 24px));background:var(--panel);color:var(--ink);border-radius:14px;padding:12px 14px;box-shadow:0 14px 40px #0007}
+#pop[hidden]{display:none}
+#pop h3{margin:0 0 6px;font-size:20px}
+.mi{display:flex;width:100%;justify-content:flex-start;background:none;box-shadow:none;font-size:16px;padding:8px 10px}
+.mi:hover{background:var(--chip)}
+.mi.warn{color:#d23c2a}
+.pts{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:8px 10px;align-items:center;margin-top:8px}
+.pts svg{width:26px;height:26px}.pts b{font:600 18px Fredoka,sans-serif}
+#mbox.wide{width:min(780px,100%)}
+.rbook{display:grid;grid-template-columns:200px minmax(0,1fr);gap:16px}
+@media(max-width:640px){.rbook{grid-template-columns:minmax(0,1fr)}}
+.rnav{display:grid;gap:2px;align-content:start}
+.rnav button{justify-content:flex-start;background:none;box-shadow:none;text-align:left;padding:8px 10px;min-height:40px;font-size:15px}
+.rnav button.on{background:var(--chip);box-shadow:inset 0 0 0 1.5px var(--line)}
+.rnav button i{font-style:normal;display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--acc);color:#fff;font-size:12px;font-weight:800;flex:none}
+.rbody{min-height:300px}.rbody p,.rbody li{margin:6px 0}
+.ctab{width:100%;border-collapse:collapse}.ctab td{padding:7px 4px;border-bottom:1px solid var(--line)}
+h2{font:600 26px/1.1 Fredoka,sans-serif;margin:0 0 8px}
+h3{font:600 17px/1.2 Fredoka,sans-serif;margin:12px 0 6px}
+button{font:700 15px/1.2 Nunito,sans-serif;border:0;border-radius:11px;padding:9px 13px;min-height:44px;cursor:pointer;background:var(--chip);color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--line);display:inline-flex;align-items:center;gap:6px;justify-content:center}
+button.pri{background:var(--acc);color:#fff;box-shadow:none}
+button.on{box-shadow:inset 0 0 0 3px var(--acc)}
+button:disabled{opacity:.42;cursor:not-allowed}
+button:focus-visible{outline:3px solid #ffd166;outline-offset:2px}
+header button{background:#ffffff1f;color:#fff;box-shadow:inset 0 0 0 1.5px #ffffff40}
+.turn{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.turn .who{font:600 19px/1.2 Fredoka,sans-serif}
+.turn .who i{display:inline-block;width:14px;height:14px;border-radius:50%;background:var(--c);margin-right:8px;vertical-align:-1px;box-shadow:0 0 0 2px #0002}
+.dice{display:flex;gap:6px;margin-left:auto}
+.rollrow{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px;margin-top:10px}
+.dicebtn{gap:6px;padding:6px 12px;min-height:54px}.dicebtn svg{width:36px;height:36px}.dicebtn b{font:600 22px Fredoka,sans-serif;margin-left:4px}
+.dicebtn.go{box-shadow:0 0 0 3px var(--acc);animation:glow 1.4s ease-in-out infinite}.dicebtn:disabled{opacity:1}.dicebtn:disabled svg{opacity:.85}
+@keyframes glow{50%{box-shadow:0 0 0 6px #ff6b3d55}}@media(prefers-reduced-motion:reduce){.dicebtn.go{animation:none}}
+main>section{position:relative}
+.tmr{font:600 16px Fredoka,sans-serif;padding:3px 10px;border-radius:20px;background:var(--chip);box-shadow:inset 0 0 0 1.5px var(--line);font-variant-numeric:tabular-nums}
+.tmr:empty{display:none}.tmr.low{background:#d23c2a;color:#fff;box-shadow:none}
+.turn .dice{margin-left:0}.turn .who{margin-right:auto}
+.dice svg{width:30px;height:30px}
+.hint{margin:6px 0 0;color:var(--mute);font-size:15px;line-height:1.4}
+.wx{margin-top:8px;padding:6px 10px;font-size:14px;border-radius:10px;background:var(--chip);box-shadow:inset 0 0 0 1.5px var(--line);font-size:15px}
+.pl{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:0 10px;align-items:center;padding:5px 6px;border-radius:9px}
+.pl+.pl{border-top:1px solid var(--line)}
+.pl.cur{background:light-dark(#fff3d6,#1f3940)}
+.pl .dot{width:16px;height:16px;border-radius:5px;grid-row:span 2}
+.pl b{font-weight:800}
+.pl .vp{font:600 22px/1 Fredoka,sans-serif;grid-row:span 2}
+.pl small{color:var(--mute);font-size:12px}
+.badge{display:inline-block;font-size:12px;font-weight:800;padding:1px 7px;border-radius:20px;background:#ffd166;color:#3a2a00;margin-left:6px}
+.hand{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.res{border-radius:10px;padding:4px 4px 5px;border:2px solid #fff;box-shadow:0 2px 6px #0003;text-align:center;background:var(--c);color:#fff;text-shadow:0 1px 2px #0006}
+.res img{display:block;width:100%;height:40px;object-fit:contain;background:#fbf3dc;border-radius:7px;margin-bottom:3px;padding:2px}
+.res b{display:block;font:600 20px/1 Fredoka,sans-serif}
+.res span{font-size:12px;font-weight:700}
+.acts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:4px}
+.acts .wide{grid-column:span 2}
+.acts button{flex-direction:column;gap:2px;padding:6px 8px}
+.acts button small{font-size:12px;font-weight:700;color:var(--mute);line-height:1.2}
+.acts button.no{opacity:.6}
+.cost{display:flex;gap:2px}
+.rc{display:inline-block;width:12px;height:12px;border-radius:3px;background:var(--c);box-shadow:0 0 0 1px #0003}
+.cards{display:grid;gap:6px;margin-top:10px}
+.card{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:8px 10px;border-radius:10px;background:var(--chip);box-shadow:inset 0 0 0 1.5px var(--line)}
+.card div{font-size:14px}.card b{display:block;font-size:15px}
+#log{max-height:150px;overflow-y:auto;font-size:13px;display:grid;gap:3px}
+#log div{padding:2px 0;border-bottom:1px dashed var(--line)}
+#modal{position:fixed;inset:0;background:#031b24b3;display:grid;place-items:center;padding:16px;z-index:60}
+#modal[hidden]{display:none}
+#mbox{background:var(--panel);color:var(--ink);border-radius:18px;padding:20px;width:min(520px,100%);max-height:calc(100% - 20px);overflow-y:auto;box-shadow:0 20px 60px #0008}
+#mbox p{margin:6px 0}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.steps{display:grid;gap:6px}
+.step{display:grid;grid-template-columns:auto minmax(0,1fr) 44px 32px 44px;align-items:center;gap:8px}
+.step b{text-align:center;font:600 20px Fredoka,sans-serif}
+.mute{color:var(--mute)}
+.resp{display:grid;gap:6px;margin-top:10px}
+.resp div{display:flex;align-items:center;gap:8px;justify-content:space-between}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.rules li{margin:4px 0}
+.spot{animation:pulse 1.2s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.45}}
+@media(prefers-reduced-motion:reduce){.spot{animation:none}}
+</style>
+</head>
+<body>
+<header>
+  <div><h1>Rob <span class="amp">&amp;</span> Roll</h1><p>Roll the dice. Rob your rivals. Rule the island.</p></div>
+  <div id="pbar" aria-label="Players"></div><div id="bankbar" aria-label="Bank"></div>
+</header>
+<main>
+  <nav id="rail" aria-label="Game menu"><button class="rb" id="rbMenu" aria-label="Menu" title="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button><button class="rb" id="rbBook" aria-label="Rules" title="Rules"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2z"/><path d="M22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z"/></svg></button><button class="rb" id="rbFull" aria-label="Full screen" title="Full screen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"/></svg></button><button class="rb" id="rbLog" aria-label="Game log" title="Game log"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg></button><button class="rb" id="rbInfo" aria-label="How points work" title="Points"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-5M12 8h.01"/></svg></button></nav>
+  <section><div id="rcol"><div id="offer" hidden aria-live="polite"></div><div id="dice" hidden><span class="dstage"><span class="cube" id="cubeA"></span><span class="cube" id="cubeB"></span></span><span class="dsum" id="dsum"></span><span class="dlbl" id="dlbl"></span></div><div id="acts"><button class="bigb sm" id="bTrade" data-act="trade" disabled aria-label="Trade" title="Trade"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M20 15h8l-2 4h-4z" fill="currentColor"/><path d="M21 20h6c5 3 8 7 8 11 0 4-3 6-11 6s-11-2-11-6c0-4 3-8 8-11z" fill="currentColor"/><path d="M8 20C8 12 13 7 21 6" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><path d="M16 2l6 4-5 5" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M40 28c0 8-5 13-13 14" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><path d="M32 46l-6-4 5-5" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="bl">Trade</span></button><button class="bigb" id="bRoll" data-act="roll" disabled aria-label="Roll the dice" title="Roll the dice"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="3" y="6" width="22" height="22" rx="5" fill="currentColor"/><g fill="#f4b93f"><circle cx="9" cy="12" r="2.4"/><circle cx="19" cy="12" r="2.4"/><circle cx="14" cy="17" r="2.4"/><circle cx="9" cy="22" r="2.4"/><circle cx="19" cy="22" r="2.4"/></g><g transform="rotate(28 34 32)"><rect x="23" y="21" width="22" height="22" rx="5" fill="currentColor"/><g fill="#eda236"><circle cx="29" cy="27" r="2.4"/><circle cx="39" cy="37" r="2.4"/><circle cx="34" cy="32" r="2.4"/></g></g></svg><span class="bl">Roll</span></button></div></div><div id="zoom" role="group" aria-label="Board view"><button data-z="in" aria-label="Zoom in" title="Zoom in">+</button><button data-z="out" aria-label="Zoom out" title="Zoom out">−</button><button data-z="fit" aria-label="Re-center board" title="Re-center board"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="3.5"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg></button></div><svg id="board" viewBox="-360 -352 720 704" role="img" aria-label="Rob and Roll island board"></svg><div id="bar"></div></section>
+  <aside id="side"></aside>
+</main>
+<div id="pop" hidden></div>
+<div id="home" hidden>
+  <svg class="hsky" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <defs><linearGradient id="hs" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7a1f2b"/><stop offset=".45" stop-color="#e2582f"/><stop offset=".7" stop-color="#f6b54a"/></linearGradient>
+      <radialGradient id="hsun" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff6c8"/><stop offset=".6" stop-color="#ffd76a"/><stop offset="1" stop-color="#ffb347" stop-opacity="0"/></radialGradient>
+      <linearGradient id="hsea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2f8fa6"/><stop offset="1" stop-color="#0f3c4d"/></linearGradient></defs>
+    <rect width="1600" height="1000" fill="url(#hs)"/><circle cx="800" cy="560" r="330" fill="url(#hsun)"/>
+    <path d="M0 610 Q260 520 520 600 T1040 590 T1600 600 V1000 H0Z" fill="#b8643a" opacity=".55"/>
+    <rect y="640" width="1600" height="360" fill="url(#hsea)"/>
+    <g stroke="#ffffff55" stroke-width="3" fill="none" stroke-linecap="round"><path d="M180 720 q20 -12 40 0 t40 0"/><path d="M1320 760 q20 -12 40 0 t40 0"/><path d="M420 880 q20 -12 40 0 t40 0"/><path d="M1120 900 q20 -12 40 0 t40 0"/></g>
+    <g id="hisle" transform="translate(800 700) scale(1.45)"></g>
+  </svg>
+  <div class="hwrap">
+    <div class="htop"><div class="hprof"><span id="hav" class="face" role="img" aria-label="Your character"></span><div><b id="hname">Guest</b><div class="hlvl"><span id="hlv">Level 1</span><div class="hbar"><i id="hxp"></i></div></div><small id="hstat"></small></div></div>
+      <div class="htitle"><h1>Rob <span class="amp">&amp;</span> Roll</h1><p>Roll the dice. Rob your rivals. Rule the island.</p></div></div>
+    <div id="hcenter"></div>
+    <div class="hbot"><div class="hmode" role="tablist" aria-label="Game mode"><button role="tab" data-h="solo" aria-selected="true"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="7" r="4.5"/><path d="M3.5 22c0-5 3.8-8 8.5-8s8.5 3 8.5 8z"/></svg>Solo</button><button role="tab" data-h="online" aria-selected="false"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="7" cy="8" r="3"/><circle cx="17" cy="8" r="3"/><circle cx="12" cy="10" r="3.4"/><path d="M6.2 21c0-3.8 2.6-6 5.8-6s5.8 2.2 5.8 6zM1.5 19c0-3.5 2.5-5.5 5.5-5.5 1.3 0 2.4.3 3.3 1-1.6 1.1-2.6 2.8-2.6 4.5zM22.5 19c0-3.5-2.5-5.5-5.5-5.5-1.3 0-2.4.3-3.3 1 1.6 1.1 2.6 2.8 2.6 4.5z"/></svg>Online</button></div>
+      <p id="hmsg" class="hmsg"></p>
+      <div class="hplay"><button id="hnew" class="hsec" hidden>New game</button><button id="hgo" class="hbig">Play <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4" fill="#fff"/><g fill="#1d2a2f"><circle cx="8" cy="8" r="1.7"/><circle cx="16" cy="8" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="8" cy="16" r="1.7"/><circle cx="16" cy="16" r="1.7"/></g></svg></button></div></div>
+  </div>
+</div>
+<div id="win" hidden></div>
+<div id="setup" class="scr" hidden></div>
+<div id="profile" class="scr" hidden></div>
+<div id="auth" class="scr" hidden></div>
+<div id="modal" hidden><div id="mbox" role="dialog" aria-modal="true"></div></div>
+<script>
+{
+const RES=['timber','clay','wool','grain','stone'];
+const RN={timber:'Wood',clay:'Brick',wool:'Sheep',grain:'Wheat',stone:'Ore'};
+const RC={timber:'#2f7a34',clay:'#c2582c',wool:'#7fae3e',grain:'#d9a514',stone:'#737a83'};
+const TER={woods:{r:'timber',n:'Forest',c:'#3f7d3a'},pits:{r:'clay',n:'Hills',c:'#cd6b40'},meadow:{r:'wool',n:'Pasture',c:'#a3cd5f'},fields:{r:'grain',n:'Fields',c:'#eac44e'},quarry:{r:'stone',n:'Mountains',c:'#959ca5'},ruins:{r:null,n:'Desert',c:'#dccb9f'}};
+const COST={road:{timber:1,clay:1},outpost:{timber:1,clay:1,wool:1,grain:1},keep:{grain:2,stone:3},card:{wool:1,grain:1,stone:1}};
+const IMG={woods:'assets/tile-wood.jpg',pits:'assets/tile-brick.jpg',meadow:'assets/tile-sheep.jpg',fields:'assets/tile-wheat.jpg',quarry:'assets/tile-ore.jpg',ruins:'assets/tile-desert.jpg'};
+const CIMG={woods:'assets/card-wood.jpg',pits:'assets/card-brick.jpg',meadow:'assets/card-sheep.jpg',fields:'assets/card-wheat.jpg',quarry:'assets/card-ore.jpg',ruins:'assets/card-desert.jpg'};
+const RIMG={timber:CIMG.woods,clay:CIMG.pits,wool:CIMG.meadow,grain:CIMG.fields,stone:CIMG.quarry};
+const PIPS={2:1,3:2,4:3,5:4,6:5,8:5,9:4,10:3,11:2,12:1};
+const CARDS={ranger:{n:'Knight',d:'Move the robber and steal a card from a player next to it.'},monument:{n:'Victory Point',d:'+1 point, counted as soon as you get it.'},harvest:{n:'Year of Plenty',d:'Take any 2 resources from the bank.'},pathfinder:{n:'Road Building',d:'Build 2 roads for free.'},bounty:{n:'Monopoly',d:'Name a resource. Every rival hands you all of theirs.'}};
+const PCOL=['#d62828','#e0359f','#7b3fc7','#2f6fd1'];
+const shade=(c,f=.58)=>'#'+[1,3,5].map(i=>Math.round(parseInt(c.slice(i,i+2),16)*f).toString(16).padStart(2,'0')).join('');
+const tint=c=>'#'+[1,3,5].map(i=>{const v=parseInt(c.slice(i,i+2),16);return Math.round(v+(255-v)*.45).toString(16).padStart(2,'0')}).join('');
+const PTXT=['#d9481c','#2a74bd','#a07800','#7b3fc7'];
+const NAMES=['You','Wren','Bram','Odile'];
+const NP=()=>G.players.length,RIV=()=>G.players.map((_,i)=>i).filter(i=>i>0),D=(p=G.cur)=>(G.players[p]&&G.players[p].diff)||G.diff||'normal';
+const WINVP=()=>G&&G.vp||10;
+const S=60,S3=Math.sqrt(3);
+let AUTO=false,G=null,ui={mode:null,free:0},busy=false,pending=null,speed=1,modalH=null,lastSave=null,pickDiff='normal',pickSpeed=1;
+const $=s=>document.querySelector(s);
+let paused=false,turnSecs=60,turnEnd=0,pauseLeft=0;
+try{const t=localStorage.getItem('hexhold-timer');if(t!==null)turnSecs=+t}catch(e){}
+const sleep=async ms=>{await new Promise(r=>setTimeout(r,ms*speed));while(paused)await new Promise(r=>setTimeout(r,200))};
+const rnd=n=>Math.floor(Math.random()*n);
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+const zero=()=>({timber:0,clay:0,wool:0,grain:0,stone:0});
+const tot=h=>RES.reduce((s,r)=>s+h[r],0);
+const fmt=g=>RES.filter(r=>g[r]).map(r=>`${g[r]} ${RN[r]}`).join(', ');
+const nm=p=>`<b style="color:${PTXT[p]}">${G.players[p].n}</b>`;
+const afford=(h,k)=>RES.every(r=>h[r]>=(COST[k][r]||0));
+const pay=(p,k)=>RES.forEach(r=>G.players[p].hand[r]-=(COST[k][r]||0));
+const hexPts=(x,y,r)=>Array.from({length:6},(_,k)=>{const a=Math.PI/180*(60*k-90);return `${(x+r*Math.cos(a)).toFixed(1)},${(y+r*Math.sin(a)).toFixed(1)}`}).join(' ');
+
+function log(m){G.log.unshift(m);if(G.log.length>80)G.log.length=80}
+
+const MAPS={classic:{n:'Classic Island',d:'The standard island. A fair mix of every resource, nine harbors.',bag:{woods:4,meadow:4,fields:4,pits:3,quarry:3},ports:['any','any','any','any','timber','clay','wool','grain','stone']},
+  shepherd:{n:"Shepherd's Coast",d:'Green pastures everywhere, but only one mountain. Ore is precious; sheep are cheap.',bag:{woods:4,meadow:6,fields:4,pits:3,quarry:1},ports:['any','any','any','wool','wool','timber','clay','grain','stone']},
+  harbor:{n:'Harbor Isle',d:'A ring of twelve harbors. Trade with the bank pays off more than ever.',bag:{woods:4,meadow:4,fields:4,pits:3,quarry:3},ports:['any','any','any','any','timber','clay','wool','grain','stone','timber','wool','grain']}};
+function seeded(seed){let x=seed>>>0||1;return ()=>{x^=x<<13;x>>>=0;x^=x>>17;x^=x<<5;x>>>=0;return x/4294967296}}
+function genBoard(mk='classic',seed=0){const M=MAPS[mk]||MAPS.classic,R0=Math.random;if(seed)Math.random=seeded(seed);try{return genBoard0(M)}finally{Math.random=R0}}
+function genBoard0(M){
+  const tiles=[],verts=[],edges=[],vk={},ek={};
+  const coords=[];for(let q=-2;q<=2;q++)for(let r=-2;r<=2;r++)if(Math.abs(q+r)<=2)coords.push([q,r]);
+  const bag=shuffle([...Object.entries(M.bag).flatMap(([k,n])=>Array(n).fill(k)),'ruins']);
+  coords.forEach(([q,r],i)=>tiles.push({id:i,q,r,x:S*S3*(q+r/2),y:S*1.5*r,t:bag[i],n:0,v:[]}));
+  for(const t of tiles){
+    const vs=[];
+    for(let k=0;k<6;k++){const a=Math.PI/180*(60*k-90);const x=t.x+S*Math.cos(a),y=t.y+S*Math.sin(a);const key=Math.round(x)+','+Math.round(y);let v=vk[key];
+      if(v===undefined){v=verts.length;vk[key]=v;verts.push({id:v,x,y,t:[],adj:[],e:[],own:-1,lvl:0,h:null})}verts[v].t.push(t.id);vs.push(v)}
+    t.v=vs;
+    for(let k=0;k<6;k++){const a=Math.min(vs[k],vs[(k+1)%6]),b=Math.max(vs[k],vs[(k+1)%6]);const key=a+'-'+b;let e=ek[key];
+      if(e===undefined){e=edges.length;ek[key]=e;edges.push({id:e,a,b,own:-1,t:[]});verts[a].adj.push(b);verts[b].adj.push(a);verts[a].e.push(e);verts[b].e.push(e)}edges[e].t.push(t.id)}
+  }
+  const nums=[2,3,3,4,4,5,5,6,6,8,8,9,9,10,10,11,11,12];
+  const land=tiles.filter(t=>t.t!=='ruins');
+  const nb=(a,b)=>{const dq=a.q-b.q,dr=a.r-b.r;return (Math.abs(dq)+Math.abs(dr)+Math.abs(dq+dr))/2===1};
+  for(let i=0;i<800;i++){shuffle(nums);land.forEach((t,j)=>t.n=nums[j]);const hot=land.filter(t=>t.n===6||t.n===8);if(!hot.some(a=>hot.some(b=>a!==b&&nb(a,b))))break}
+  const coast=edges.filter(e=>e.t.length===1).map(e=>{const a=verts[e.a],b=verts[e.b];const mx=(a.x+b.x)/2,my=(a.y+b.y)/2;return {e:e.id,mx,my,ang:Math.atan2(my,mx)}}).sort((p,q)=>p.ang-q.ang);
+  const types=shuffle([...M.ports]),NH=types.length;
+  const harbors=[],off=rnd(3);
+  for(let i=0;i<NH;i++){const c=coast[(Math.round(i*coast.length/NH)+off)%coast.length];const e=edges[c.e];verts[e.a].h=types[i];verts[e.b].h=types[i];harbors.push({e:c.e,type:types[i],x:c.mx*1.25,y:c.my*1.25})}
+  return {tiles,verts,edges,harbors};
+}
+
+function newGame(diff,spd,cfg){$('#win').hidden=true;
+  cfg=cfg||{vp:10,map:'classic',random:true,firstRandom:false,friendly:false,balanced:false,bots:[{diff},{diff},{diff}]};
+  const b=genBoard(cfg.map,cfg.random?0:20251216);speed=spd;busy=false;pending=null;
+  const sc=seatChars(),roster=[{n:'You',bot:false,ch:sc[0]},...cfg.bots.map((x,i)=>({n:NAMES[i+1],bot:true,diff:x.diff||diff,ch:sc[i+1]}))];
+  const N=roster.length,first=cfg.firstRandom?rnd(N):0,fw=[...Array(N)].map((_,i)=>(first+i)%N);
+  G={...b,storm:b.tiles.find(t=>t.t==='ruins').id,diff,spd,vp:cfg.vp||10,map:cfg.map,opt:{friendly:!!cfg.friendly,balanced:!!cfg.balanced},first,order:[...fw,...fw.slice().reverse()],
+    players:roster.map((r,i)=>({n:r.n,c:PCOL[i],bot:r.bot,diff:r.diff,ch:r.ch,hand:zero(),cards:[],rangers:0,roads:15,outposts:5,keeps:4})),cur:first,phase:'setup',step:0,round:0,weather:{k:'clear'},dice:null,rolled:false,played:false,offered:false,
+    deck:shuffle([...Array(14).fill('ranger'),...Array(5).fill('monument'),...Array(2).fill('harvest'),...Array(2).fill('pathfinder'),...Array(2).fill('bounty')]),titles:{road:-1,army:-1},lens:Array(N).fill(0),log:[],winner:-1,lastV:-1};
+  ui={mode:null,free:0};
+  if(AUTO){G.players[0].bot=true;speed=0.01}
+  log('A new island rises from the sea.');
+  runSetup();
+}
+
+/* ---------- rules ---------- */
+const canShape=v=>{const V=G.verts[v];return V.own===-1&&V.adj.every(a=>G.verts[a].own===-1)};
+function canOutpost(p,v,setup){if(!canShape(v))return false;if(setup)return true;return G.verts[v].e.some(e=>G.edges[e].own===p)}
+function canRoad(p,e,setup){const E=G.edges[e];if(E.own!==-1)return false;if(setup)return E.a===G.lastV||E.b===G.lastV;
+  return [E.a,E.b].some(v=>{const V=G.verts[v];if(V.own===p)return true;if(V.own!==-1)return false;return V.e.some(x=>x!==e&&G.edges[x].own===p)})}
+const legalRoads=p=>G.edges.filter(E=>canRoad(p,E.id,false)).map(E=>E.id);
+const legalOut=p=>G.verts.filter(V=>canOutpost(p,V.id,false)).map(V=>V.id);
+function rate(p,r){let x=4;for(const V of G.verts)if(V.own===p&&V.h){if(V.h==='any')x=Math.min(x,3);else if(V.h===r)x=Math.min(x,2)}return x}
+function vp(p){const P=G.players[p];let s=0;for(const V of G.verts)if(V.own===p)s+=V.lvl;s+=P.cards.filter(c=>c.k==='monument').length;if(G.titles.road===p)s+=2;if(G.titles.army===p)s+=2;return s}
+function prodOf(p){const pr=zero();for(const V of G.verts)if(V.own===p)for(const t of V.t){const T=G.tiles[t],r=TER[T.t].r;if(r)pr[r]+=PIPS[T.n]*V.lvl}return pr}
+const vPips=v=>G.verts[v].t.reduce((s,t)=>s+(PIPS[G.tiles[t].n]||0),0);
+
+function longest(p){let best=0;
+  const dfs=(v,used,len)=>{if(len>best)best=len;for(const e of G.verts[v].e){const E=G.edges[e];if(E.own!==p||used.has(e))continue;const nv=E.a===v?E.b:E.a;used.add(e);const o=G.verts[nv].own;if(o!==-1&&o!==p){if(len+1>best)best=len+1}else dfs(nv,used,len+1);used.delete(e)}};
+  for(const E of G.edges)if(E.own===p){dfs(E.a,new Set(),0);dfs(E.b,new Set(),0)}return best}
+
+function updateTitles(){
+  const L=G.players.map((_,i)=>longest(i));G.lens=L;const h=G.titles.road,mx=Math.max(...L);
+  if(!(h>=0&&L[h]>=5&&L[h]===mx)){const top=L.map((l,i)=>l===mx?i:-1).filter(i=>i>=0);const nh=mx>=5&&top.length===1?top[0]:-1;
+    if(nh!==h){G.titles.road=nh;log(nh>=0?`Longest Road goes to ${nm(nh)} (+2).`:'Longest Road is broken and set aside.')}}
+  const A=G.players.map(P=>P.rangers),ha=G.titles.army,ma=Math.max(...A);
+  if(ma>=3&&!(ha>=0&&A[ha]===ma)){const top=A.map((a,i)=>a===ma?i:-1).filter(i=>i>=0);if(top.length===1){G.titles.army=top[0];log(`Largest Army goes to ${nm(top[0])} (+2).`)}}
+}
+function checkWin(){if(G.phase!=='play')return false;const p=G.cur;if(vp(p)>=WINVP()){G.phase='over';G.winner=p;if(!AUTO){const b0=stats().xp||0;recordResult(p===0);const b1=stats().xp||0;G.xpGot=b1-b0;G.lvUp=Math.floor(b0/200)!==Math.floor(b1/200)?1+Math.floor(b1/200):0}busy=false;ui.mode=null;log(`${nm(p)} ${p===0?'win':'wins'} with ${vp(p)} points!`);render();showWin();return true}return false}
+
+function placeOutpost(p,v,setup){const V=G.verts[v];V.own=p;V.lvl=1;G.players[p].outposts--;G.lastV=v;
+  if(setup&&G.step>=NP()){const g=zero();V.t.forEach(t=>{const r=TER[G.tiles[t].t].r;if(r)g[r]++});RES.forEach(r=>G.players[p].hand[r]+=g[r]);log(`${nm(p)} placed a settlement and got ${fmt(g)||'nothing'}.`)}
+  else log(`${nm(p)} built a settlement.`);
+  updateTitles()}
+function placeRoad(p,e){G.edges[e].own=p;G.players[p].roads--;updateTitles()}
+function buildRoad(p,e,free){if(!free)pay(p,'road');placeRoad(p,e);log(`${nm(p)} built a road${free?' (free)':''}.`);checkWin()}
+function buildOutpost(p,v){pay(p,'outpost');placeOutpost(p,v,false);checkWin()}
+function buildKeep(p,v){pay(p,'keep');G.verts[v].lvl=2;G.players[p].keeps--;G.players[p].outposts++;log(`${nm(p)} upgraded a settlement to a city (+1).`);checkWin()}
+function buyCard(p){pay(p,'card');const k=G.deck.pop();G.players[p].cards.push({k,fresh:true});log(p===0?`You drew a ${CARDS[k].n} card.`:`${nm(p)} bought a development card.`);if(k==='monument'&&p!==0)log(`${nm(p)} revealed a Victory Point (+1).`);checkWin()}
+function useCard(p,c){const P=G.players[p];P.cards.splice(P.cards.indexOf(c),1);G.played=true}
+function bounty(p,r){let n=0;G.players.forEach((Q,i)=>{if(i===p)return;n+=Q.hand[r];G.players[p].hand[r]+=Q.hand[r];Q.hand[r]=0});log(`${nm(p)} played Monopoly on ${RN[r]} and collected ${n}.`)}
+
+function drawWeather(){const x=Math.random(),r=RES[rnd(5)];G.weather=x<.4?{k:'clear'}:x<.7?{k:'bloom',r}:{k:'frost',r};
+  const land=Object.values(TER).find(t=>t.r===G.weather.r);
+  log(G.weather.k==='clear'?`Round ${G.round}: clear skies.`:G.weather.k==='bloom'?`Round ${G.round}: the ${land.n} bloom. +1 ${RN[r]} per building.`:`Round ${G.round}: frost on the ${land.n}. No ${RN[r]} this round.`)}
+
+function produce(n){const gains=G.players.map(()=>zero());
+  for(const T of G.tiles){if(T.n!==n||T.id===G.storm)continue;const r=TER[T.t].r;if(G.weather.k==='frost'&&G.weather.r===r)continue;
+    const bonus=G.weather.k==='bloom'&&G.weather.r===r?1:0;for(const v of T.v){const V=G.verts[v];if(V.own>=0)gains[V.own][r]+=V.lvl+bonus}}
+  let any=false;gains.forEach((g,i)=>{if(tot(g)){any=true;RES.forEach(r=>G.players[i].hand[r]+=g[r]);log(`${nm(i)} got ${fmt(g)}.`)}});if(!any)log('Nothing was produced.')}
+
+async function doRoll(p){let a=1+rnd(6),b=1+rnd(6);if(G.opt&&G.opt.balanced){if(!G.dd||G.dd.length<6){G.dd=[];for(let x=1;x<=6;x++)for(let y=1;y<=6;y++)G.dd.push([x,y]);shuffle(G.dd)}[a,b]=G.dd.pop()}G.rolled=true;await rollAnim(a,b,p);G.dice=[a,b];const n=a+b;log(`${nm(p)} rolled ${n}.`);render();
+  if(n===7)await sevenFlow(p);else produce(n);render()}
+
+async function sevenFlow(p){
+  for(let i=0;i<NP();i++){const P=G.players[i],n=tot(P.hand);if(n<=7)continue;const k=Math.floor(n/2);
+    if(P.bot){botDiscard(i,k);log(`${nm(i)} lost ${k} cards to the robber.`)}else{render();await humanDiscard(k)}}
+  if(G.players[p].bot){await sleep(450);await moveStorm(p,botStormTile(p))}
+  else{ui.mode='storm';render();await new Promise(res=>{pending={kind:'storm',res}})}
+}
+async function moveStorm(p,t){G.storm=t;const T=G.tiles[t];log(`${nm(p)} moved the robber to the ${TER[T.t].n}${T.n?' '+T.n:''}.`);
+  const vic=[...new Set(T.v.map(v=>G.verts[v].own).filter(o=>o>=0&&o!==p&&tot(G.players[o].hand)>0))];if(!vic.length)return;
+  let v=vic[0];if(vic.length>1)v=G.players[p].bot?vic.sort((a,b)=>vp(b)-vp(a)||tot(G.players[b].hand)-tot(G.players[a].hand))[0]:await chooseVictim(vic);
+  const h=G.players[v].hand,pool=RES.flatMap(r=>Array(h[r]).fill(r)),r=pool[rnd(pool.length)];h[r]--;G.players[p].hand[r]++;
+  log(`${nm(p)} took ${p===0||v===0?'1 '+RN[r]:'a card'} from ${nm(v)}.`)}
+
+/* ---------- turn flow ---------- */
+async function runSetup(){busy=true;
+  while(G.step<G.order.length){const p=G.order[G.step];G.cur=p;
+    if(!G.players[p].bot){busy=false;ui.mode='setupOutpost';render();return}
+    render();await sleep(550);if(!G||G.phase!=='setup')return;
+    const v=bestSetupV(p);placeOutpost(p,v,true);render();await sleep(380);
+    const e=bestSetupRoad(p,v);placeRoad(p,e);G.step++;}
+  busy=false;G.phase='play';G.cur=G.first||0;log('Setup is done. Let the game begin.');startTurn()}
+
+function startTurn(){ui.pend=null;const P=G.players[G.cur];if(G.cur===0){G.round++;G.weather={k:'clear'}}
+  G.rolled=false;G.played=false;G.offered=false;G.dice=null;P.cards.forEach(c=>c.fresh=false);ui={mode:null,free:0};
+  turnEnd=(!P.bot&&turnSecs)?Date.now()+turnSecs*1000:0;
+  if(P.bot)botTurn(G.cur);else render()}
+function endTurn(){if(G.phase!=='play')return;if(checkWin())return;G.cur=(G.cur+1)%NP();startTurn()}
+
+/* ---------- bots ---------- */
+function vScore(p,v){const V=G.verts[v],prod=prodOf(p),seen=new Set();let s=0;
+  for(const t of V.t){const T=G.tiles[t],r=TER[T.t].r;if(!r)continue;const pp=PIPS[T.n];s+=pp;if(t===G.storm)s-=pp*.6;if(!prod[r]&&!seen.has(r))s+=2.5;if(seen.has(r))s-=1;seen.add(r);if(r==='grain'||r==='stone')s+=.4}
+  if(V.h)s+=V.h==='any'?1:(prod[V.h]>=6?2.5:.4);return s}
+function pickBest(list,score){const sc=list.map(x=>({x,s:score(x)})).sort((a,b)=>b.s-a.s);if(D()==='easy')return sc[rnd(Math.min(5,sc.length))].x;if(D()==='normal'&&Math.random()<.25)return sc[rnd(Math.min(2,sc.length))].x;return sc[0].x}
+function bestSetupV(p){return pickBest(G.verts.filter(V=>canShape(V.id)).map(V=>V.id),v=>vScore(p,v))}
+function bestSetupRoad(p,v){const es=G.verts[v].e.filter(e=>G.edges[e].own===-1);return es.map(e=>{const E=G.edges[e],o=E.a===v?E.b:E.a;const best=Math.max(0,...G.verts[o].adj.filter(a=>a!==v&&canShape(a)).map(a=>vScore(p,a)));return {e,s:best+Math.random()}}).sort((a,b)=>b.s-a.s)[0].e}
+function botGoal(p){const P=G.players[p];if(P.outposts&&legalOut(p).length)return 'outpost';if(P.keeps&&G.verts.some(V=>V.own===p&&V.lvl===1))return 'keep';if(P.outposts&&P.roads)return 'road';return 'card'}
+function botDiscard(i,k){const h=G.players[i].hand;for(let n=0;n<k;n++){const r=RES.slice().sort((a,b)=>h[b]-h[a])[0];h[r]--}}
+function stormOk(t,p){if(t===G.storm)return false;if(!(G.opt&&G.opt.friendly))return true;const T=G.tiles[t];return !T.v.some(v=>{const o=G.verts[v].own;return o>=0&&o!==p&&vp(o)<=2})}
+function botStormTile(p){let best=-1,bs=-1e9;const any=G.tiles.some(T=>stormOk(T.id,p));for(const T of G.tiles){if(any?!stormOk(T.id,p):T.id===G.storm)continue;let s=0;
+  for(const v of T.v){const V=G.verts[v];if(V.own<0)continue;if(V.own===p){s-=100;continue}s+=V.lvl*(PIPS[T.n]||0)*(1+vp(V.own)/4)+(tot(G.players[V.own].hand)?1.5:0)}
+  if(D(p)==='easy')s+=Math.random()*8;if(s>bs){bs=s;best=T.id}}return best}
+function stormOnMe(p){return G.tiles[G.storm].v.some(v=>G.verts[v].own===p)}
+
+function roadToward(p){const start=new Set();
+  G.edges.forEach(E=>{if(E.own===p)[E.a,E.b].forEach(v=>{const o=G.verts[v].own;if(o===-1||o===p)start.add(v)})});G.verts.forEach(V=>{if(V.own===p)start.add(V.id)});
+  const prev=new Map(),dist=new Map(),q=[...start];start.forEach(v=>dist.set(v,0));let best=-1,bs=-1e9;
+  while(q.length){const v=q.shift(),d=dist.get(v);if(d>=4)continue;
+    for(const e of G.verts[v].e){const E=G.edges[e];if(E.own!==-1)continue;const nv=E.a===v?E.b:E.a;if(dist.has(nv))continue;const o=G.verts[nv].own;if(o!==-1&&o!==p)continue;
+      dist.set(nv,d+1);prev.set(nv,{v,e});q.push(nv);if(canShape(nv)){const s=vScore(p,nv)-(d+1)*1.6;if(s>bs){bs=s;best=nv}}}}
+  if(best<0)return -1;let cur=best,e=-1;while(prev.has(cur)){const pr=prev.get(cur);e=pr.e;cur=pr.v}return canRoad(p,e,false)?e:-1}
+
+function botTrade(p,goal){const h=G.players[p].hand,c=COST[goal];if(D(p)==='easy'&&tot(h)<7)return false;
+  const miss=RES.filter(r=>(c[r]||0)>h[r]),need=miss.reduce((s,r)=>s+(c[r]-h[r]),0);if(!need||need>(D(p)==='hard'?2:1))return false;
+  const r=miss[0];const opts=RES.filter(x=>x!==r).map(x=>({x,rt:rate(p,x),sp:h[x]-(c[x]||0)})).filter(o=>o.sp>=o.rt).sort((a,b)=>(b.sp-b.rt)-(a.sp-a.rt));
+  if(!opts.length)return false;const o=opts[0];h[o.x]-=o.rt;h[r]++;log(`${nm(p)} traded ${o.rt} ${RN[o.x]} to the bank for 1 ${RN[r]}.`);return true}
+
+function botWeights(b){const h=G.players[b].hand,c=COST[botGoal(b)],prod=prodOf(b),w={};
+  RES.forEach(r=>{w[r]=1;if((c[r]||0)>h[r])w[r]+=1.5;if(h[r]>=3)w[r]-=.4;if(h[r]>=5)w[r]-=.3;if(!prod[r])w[r]+=.4});return w}
+function botAccept(b,tg){const h=G.players[b].hand;if(!tot(tg.give)||!tot(tg.get))return false;if(RES.some(r=>h[r]<tg.get[r]||G.players[0].hand[r]<tg.give[r]))return false;
+  if(tot(tg.get)>tot(tg.give)+(D(b)==='easy'?1:0))return false;
+  const need=COST[botGoal(b)];if(RES.some(r=>h[r]>=(need[r]||0)&&h[r]-tg.get[r]<(need[r]||0)))return false;
+  const w=botWeights(b),val=x=>RES.reduce((s,r)=>s+x[r]*w[r],0),lead=vp(0);if(lead>=WINVP()-1)return false;
+  const margin=D(b)==='hard'?.6:D(b)==='easy'?-.3:.2;if(lead>=WINVP()-3&&D(b)!=='easy')return val(tg.give)>val(tg.get)+1.2;return val(tg.give)>val(tg.get)+margin}
+
+async function botOfferHuman(p){if(G.players[0].bot)return false;const h=G.players[p].hand,goal=botGoal(p);if(goal==='card')return false;const c=COST[goal];
+  const miss=RES.filter(r=>(c[r]||0)>h[r]);if(miss.reduce((s,r)=>s+(c[r]-h[r]),0)!==1)return false;const want=miss[0],H=G.players[0].hand;if(!H[want])return false;
+  const give=RES.filter(r=>r!==want&&h[r]-(c[r]||0)>=1).sort((a,b)=>(h[b]-(c[b]||0))-(h[a]-(c[a]||0)))[0];if(!give)return false;if(D(p)==='hard'&&vp(0)>=WINVP()-2)return false;
+  render();const r=await askHumanTrade(p,give,want);
+  if(r.ok){const tg=r.tg;if(RES.some(x=>H[x]<tg.give[x]||h[x]<tg.get[x]))return false;RES.forEach(x=>{H[x]+=tg.get[x]-tg.give[x];h[x]+=tg.give[x]-tg.get[x]});log(r.counter?`${nm(p)} accepted your counter: you gave ${fmt(tg.give)} for ${fmt(tg.get)}.`:`${nm(p)} traded 1 ${RN[give]} to you for 1 ${RN[want]}.`);return true}
+  log(r.timeout?`${nm(p)}'s offer ran out of time.`:`You turned down ${nm(p)}'s offer.`);return false}
+
+async function botPlay(p,c){const P=G.players[p];
+  if(c.k==='ranger'){useCard(p,c);P.rangers++;log(`${nm(p)} played a Knight.`);updateTitles();if(checkWin())return true;await moveStorm(p,botStormTile(p));return true}
+  if(c.k==='harvest'){const cs=COST[botGoal(p)],need=[];RES.forEach(r=>{for(let i=P.hand[r];i<(cs[r]||0);i++)need.push(r)});while(need.length<2)need.push(['grain','stone','wool'][rnd(3)]);
+    useCard(p,c);need.slice(0,2).forEach(r=>P.hand[r]++);log(`${nm(p)} played Year of Plenty.`);return true}
+  if(c.k==='pathfinder'){if(!P.roads)return false;const e1=roadToward(p);if(e1<0)return false;useCard(p,c);log(`${nm(p)} played Road Building.`);buildRoad(p,e1,true);if(G.phase!=='play')return true;const e2=P.roads?roadToward(p):-1;if(e2>=0)buildRoad(p,e2,true);return true}
+  if(c.k==='bounty'){const best=RES.map(r=>({r,n:G.players.reduce((s,Q,i)=>i===p?s:s+Q.hand[r],0)})).sort((a,b)=>b.n-a.n)[0];if(best.n<2)return false;useCard(p,c);bounty(p,best.r);return true}
+  return false}
+
+async function botAct(p){const P=G.players[p],h=P.hand;
+  if(!G.played){const c=P.cards.find(c=>!c.fresh&&c.k!=='ranger'&&c.k!=='monument');if(c&&await botPlay(p,c))return true}
+  const outs=G.verts.filter(V=>V.own===p&&V.lvl===1);
+  if(P.keeps&&outs.length&&afford(h,'keep')){buildKeep(p,outs.sort((a,b)=>vPips(b.id)-vPips(a.id))[0].id);return true}
+  const spots=P.outposts?legalOut(p):[];
+  if(spots.length&&afford(h,'outpost')){buildOutpost(p,pickBest(spots,v=>vScore(p,v)));return true}
+  if(spots.length&&botTrade(p,'outpost'))return true;
+  if(P.keeps&&outs.length&&botTrade(p,'keep'))return true;
+  if(!spots.length&&P.roads&&P.outposts&&afford(h,'road')){const e=roadToward(p);if(e>=0){buildRoad(p,e,false);return true}}
+  if(G.deck.length&&afford(h,'card')&&(tot(h)>=6||!spots.length&&!afford(h,'road'))){buyCard(p);return true}
+  if(!spots.length&&P.roads&&P.outposts&&roadToward(p)>=0&&botTrade(p,'road'))return true;
+  if(!G.offered&&D(p)!=='easy'){G.offered=true;if(await botOfferHuman(p))return true}
+  if(tot(h)>7&&G.deck.length&&afford(h,'card')){buyCard(p);return true}
+  return false}
+
+async function botTurn(p){busy=true;const g=G;render();await sleep(650);if(G!==g)return;const P=G.players[p];
+  if(!G.played){const c=P.cards.find(c=>c.k==='ranger'&&!c.fresh);if(c&&(stormOnMe(p)||P.rangers>=2||(D(p)==='hard'&&Math.random()<.5))){await botPlay(p,c);render();await sleep(450)}}
+  if(G!==g||G.phase!=='play')return;
+  await doRoll(p);await sleep(750);if(G!==g||G.phase!=='play')return;
+  for(let i=0;i<16;i++){const did=await botAct(p);if(G!==g||G.phase!=='play')return;if(!did)break;render();await sleep(600)}
+  busy=false;endTurn()}
+
+/* ---------- modals ---------- */
+function modal(html,h){$('#mbox').classList.remove('wide');$('#mbox').innerHTML=html;$('#modal').hidden=false;modalH=h;const f=$('#mbox button:not([disabled])');if(f)f.focus({preventScroll:true})}
+function closeModal(){$('#modal').hidden=true;modalH=null;$('#mbox').classList.remove('wide')}
+const chip=r=>`<span class="rc" style="--c:${RC[r]}"></span>`;
+
+function humanDiscard(k){return new Promise(res=>{const d=zero(),H=G.players[0].hand,T=15000;let dl=Date.now()+T;
+  const finish=auto=>{clearInterval(iv);if(auto){const pool=[];RES.forEach(r=>{for(let i=d[r];i<H[r];i++)pool.push(r)});while(tot(d)<k&&pool.length){const r=pool.splice(rnd(pool.length),1)[0];d[r]++}}
+    RES.forEach(r=>H[r]-=d[r]);log(auto?`Time ran out. The robber took ${fmt(d)} from you at random.`:`You lost ${fmt(d)} to the robber.`);closeModal();res();render()};
+  const iv=setInterval(()=>{if(paused){dl+=200;return}const left=Math.max(0,dl-Date.now());const t=$('#otm'),b=$('#obar');if(t)t.textContent=Math.ceil(left/1000)+'s';if(b)b.style.width=(left/T*100)+'%';if(left<=0)finish(true)},200);
+  const bar=`<div style="display:flex;align-items:center;gap:10px;margin:2px 0 10px"><div style="flex:1;height:8px;border-radius:4px;background:var(--line);overflow:hidden"><div id="obar" style="height:100%;width:${Math.max(0,dl-Date.now())/T*100}%;background:#c8402e;transition:width .2s linear"></div></div><b id="otm" style="font-family:Fredoka,sans-serif">${Math.ceil(Math.max(0,dl-Date.now())/1000)}s</b></div>`;
+  const left=()=>{const o=zero();RES.forEach(r=>o[r]=H[r]-d[r]);return o};
+  const draw=()=>{modal(`<h2>Robber! Discard ${k} cards</h2>${bar}<p>You hold more than 7 cards. Tap your cards to throw them away; tap a thrown card to take it back. If time runs out, the rest are picked at random.</p>
+    <div class="tgrid"><div class="tlab"><span class="av" style="--c:#c8402e">${TI.x}</span>Throw away</div>${cardRow(d,null,'t',r=>!d[r])}
+    <div class="tlab"><span class="av" style="--c:${PCOL[0]}">${TI.person}</span>You keep</div>${cardRow(left(),null,'h',r=>!(H[r]-d[r])||tot(d)>=k)}</div>
+    <div class="tfoot"><b>${tot(d)} of ${k} chosen</b><span class="sp"></span><button class="pri" data-m="ok" ${tot(d)===k?'':'disabled'}>Discard</button></div>`,m=>{
+    if(m==='ok'){if(tot(d)===k)finish(false);return}
+    const r=m.slice(1);if(m[0]==='h'&&d[r]<H[r]&&tot(d)<k)d[r]++;if(m[0]==='t'&&d[r]>0)d[r]--;draw()});$('#mbox').classList.add('wide')};
+  draw()})}
+function chooseVictim(vic){return new Promise(res=>modal(`<h2>Take a card</h2><p>Who do you take a card from?</p><div class="row">${vic.map(i=>`<button data-m="${i}"><span class="rc" style="--c:${PCOL[i]}"></span>${G.players[i].n} (${tot(G.players[i].hand)} cards)</button>`).join('')}</div>`,m=>{closeModal();res(+m)}))}
+function askHumanTrade(p,give,want){return new Promise(res=>{const H=G.players[0].hand,nmP=G.players[p].n,T=15000;let dl=Date.now()+T,note='';
+  const orig={give:{...zero(),[want]:1},get:{...zero(),[give]:1}},tg={give:{...orig.give},get:{...orig.get}};
+  const same=()=>RES.every(r=>tg.give[r]===orig.give[r]&&tg.get[r]===orig.get[r]);
+  const iv=setInterval(()=>{if(paused){dl+=200;return}const left=Math.max(0,dl-Date.now());const t=$('#otm'),b=$('#obar');if(t)t.textContent=Math.ceil(left/1000)+'s';if(b)b.style.width=(left/T*100)+'%';const b2=$('#obar2');if(b2)b2.style.width=(left/T*100)+'%';
+    if(left<=0)done({ok:false,timeout:true})},200);
+  let inModal=false;
+  function done(r){clearInterval(iv);if(inModal)closeModal();const o=$('#offer');o.hidden=true;o.innerHTML='';res(r)}
+  const panel=()=>{const left=Math.max(0,dl-Date.now()),P=G.players[p];inModal=false;const o=$('#offer');o.hidden=false;
+    o.innerHTML=`<div class="oh"><span>Offer from <b>${esc(nmP)}</b></span><span class="face" style="--c:${P.c};${faceStyle(CHARS[P.ch??seatChars()[p]][0])}"></span></div>
+    <div class="otime"><i id="obar2" style="width:${left/T*100}%"></i></div>
+    <div class="orow"><small>You get</small><b class="plus">+1</b><img src="${RIMG[give]}" alt="${RN[give]}" title="${RN[give]}"></div>
+    <div class="orow"><small>You give</small><b class="minus">−1</b><img src="${RIMG[want]}" alt="${RN[want]}" title="${RN[want]}"></div>
+    <div class="obtns"><button class="ibtn cl" data-o="n" title="Decline" aria-label="Decline">${TI.x}</button><button class="ibtn bk" data-o="c" title="Counter-offer" aria-label="Make a counter-offer"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8.5 2.5h7l-2 3.5h-3z"/><path d="M10 7h4c4 2.5 6.5 6 6.5 9.5 0 3-2.5 4.5-8.5 4.5s-8.5-1.5-8.5-4.5C3.5 13 6 9.5 10 7z"/></svg></button><button class="ibtn go" data-o="y" ${H[want]?'':'disabled'} title="Accept" aria-label="Accept"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg></button></div>`;
+    o.onclick=e=>{const b=e.target.closest('[data-o]');if(!b||b.disabled)return;const k=b.dataset.o;if(k==='n')done({ok:false});else if(k==='y')done({ok:true,tg:orig});else{o.hidden=true;draw()}}};
+  const bar=()=>{const left=Math.max(0,dl-Date.now());return `<div style="display:flex;align-items:center;gap:10px;margin:2px 0 10px"><div style="flex:1;height:8px;border-radius:4px;background:var(--line);overflow:hidden"><div id="obar" style="height:100%;width:${left/T*100}%;background:var(--acc);transition:width .2s linear"></div></div><b id="otm" style="font-family:Fredoka,sans-serif">${Math.ceil(left/1000)}s</b></div>`};
+  const draw=()=>{const ready=tot(tg.give)&&tot(tg.get)&&RES.every(r=>tg.give[r]<=H[r]),sm=same();inModal=true;modal(`<h2>Counter ${nmP}'s offer</h2>${bar()}
+    ${tradeGrid(tg,H,p)}
+    <p class="tnote">${note||(sm?`Tap ✓ to accept, or change the cards to make a counter-offer.`:`You changed the offer. Tap ✓ to send this counter to ${nmP}.`)}</p>
+    <div class="tfoot"><button data-m="back">Back</button>${sm?'':`<button data-m="reset">Reset</button>`}<span class="sp"></span>
+    <button class="ibtn go" data-m="y" ${ready?'':'disabled'} title="${sm?'Accept':'Send counter-offer'}" aria-label="${sm?'Accept':'Send counter-offer'}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg></button>
+    <button class="ibtn cl" data-m="n" title="Decline" aria-label="Decline">${TI.x}</button></div>`,h);$('#mbox').classList.add('wide')};
+  const h=m=>{if(m==='n'){done({ok:false});return}
+    if(m==='back'){closeModal();RES.forEach(r=>{tg.give[r]=orig.give[r];tg.get[r]=orig.get[r]});note='';panel();return}
+    if(m==='reset'){RES.forEach(r=>{tg.give[r]=orig.give[r];tg.get[r]=orig.get[r]});note='';draw();return}
+    if(m==='y'){if(same()){done({ok:true,tg:orig});return}
+      if(botAccept(p,tg)){done({ok:true,tg:{give:{...tg.give},get:{...tg.get}},counter:true});return}
+      note=`${nmP} said no to that. Change it again, go back to ${nmP}'s offer, or decline.`;draw();return}
+    tapTrade(tg,H,m);note='';draw()};
+  panel()})}
+
+
+const TI={group:'<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="7" cy="8" r="3"/><circle cx="17" cy="8" r="3"/><circle cx="12" cy="10" r="3.4"/><path d="M1.5 19c0-3.5 2.5-5.5 5.5-5.5 1.3 0 2.4.3 3.3 1-1.6 1.1-2.6 2.8-2.6 4.5zM22.5 19c0-3.5-2.5-5.5-5.5-5.5-1.3 0-2.4.3-3.3 1 1.6 1.1 2.6 2.8 2.6 4.5zM6.2 21c0-3.8 2.6-6 5.8-6s5.8 2.2 5.8 6z"/></svg>',
+ person:'<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="7" r="4.5"/><path d="M3.5 22c0-5 3.8-8 8.5-8s8.5 3 8.5 8z"/></svg>',
+ bank:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2 2 7v2h20V7zM4 10h3v8H4zm6.5 0h3v8h-3zM17 10h3v8h-3zM2 19h20v3H2z"/></svg>',
+ x:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>'};
+function cardRow(d,H,pre,dis){return `<div class="tcards">${RES.map(r=>`<div class="tc"><button class="tcb ${d[r]?'sel':''}" style="--c:${RC[r]}" data-m="${pre}${r}" ${dis&&dis(r)?'disabled':''} aria-label="${RN[r]}"><img src="${RIMG[r]}" alt=""><span class="nm">${RN[r]}</span></button><span class="ct ${d[r]?'':'z'}">${d[r]}</span>${H?`<span class="have">${H[r]}</span>`:''}</div>`).join('')}</div>`}
+// tap a card: in "get" row it adds what you get, unless you are giving that card (then it gives one less); in "give" row the mirror
+function tapTrade(tg,H,m){const r=m.slice(1);if(m[0]==='w'){if(tg.give[r])tg.give[r]--;else tg.get[r]++}else{if(tg.get[r])tg.get[r]--;else if(tg.give[r]<H[r])tg.give[r]++}}
+function tradeGrid(tg,H,who){return `<div class="tgrid"><div class="tlab"><span class="av" style="--c:${who?G.players[who].c:'#6b7a80'}">${who?TI.person:TI.group}</span>You get</div>${cardRow(tg.get,null,'w')}
+    <div class="tlab"><span class="av" style="--c:${PCOL[0]}">${TI.person}</span>You give</div>${cardRow(tg.give,H,'g',r=>!H[r]&&!tg.get[r])}</div>`}
+function tradeModal(){const H=G.players[0].hand,tg={give:zero(),get:zero()};let resp=null,note='';
+  const bankOk=()=>{let cr=0;for(const r of RES){const g=tg.give[r];if(!g)continue;const rt=rate(0,r);if(g%rt||H[r]<g||tg.get[r])return false;cr+=g/rt}return cr>0&&cr===tot(tg.get)};
+  const clear=()=>{RES.forEach(r=>{tg.give[r]=0;tg.get[r]=0});resp=null};
+  const draw=()=>{const ready=tot(tg.give)&&tot(tg.get);modal(`<h2>Trade</h2><p class="mute" style="margin-top:-4px">Tap a card to add it. Tap the same card in the other row to take one off.</p>
+    ${tradeGrid(tg,H,0)}
+    <p class="tnote">${note||`Bank rates: ${RES.map(r=>`${RN[r]} ${rate(0,r)}:1`).join(' · ')}`}</p>
+    <div class="tfoot">${RIV().map(i=>{const P=G.players[i],st=resp?resp.find(b=>b.i===i):null;return `<button class="rdot ${!st?'wait':st.ok?'yes':'no'}" style="--c:${P.c}" data-m="t${i}" ${st&&st.ok?'':'disabled'} aria-label="${P.n}${st?st.ok?' accepts, tap to trade':' declines':''}">${st?st.ok?'✓':'✕':''}<small>${P.n}</small></button>`}).join('')}<span class="sp"></span>
+    <button class="ibtn go" data-m="offer" ${ready?'':'disabled'} title="Offer to other players" aria-label="Offer to other players">${TI.person}</button>
+    <button class="ibtn bk" data-m="bank" ${bankOk()?'':'disabled'} title="Trade with the bank" aria-label="Trade with the bank">${TI.bank}</button>
+    <button class="ibtn cl" data-m="x" title="Close" aria-label="Close">${TI.x}</button></div>`,h);$('#mbox').classList.add('wide')};
+  const h=m=>{
+    if(m==='x'){closeModal();render();return}
+    if(m==='bank'){if(!bankOk())return;const gv={...tg.give},gt={...tg.get};RES.forEach(r=>H[r]+=gt[r]-gv[r]);log(`You traded ${fmt(gv)} to the bank for ${fmt(gt)}.`);note=`Traded ${fmt(gv)} to the bank for ${fmt(gt)}.`;clear();draw();render();return}
+    if(m==='offer'){resp=RIV().map(i=>({i,ok:botAccept(i,tg)}));note=resp.some(b=>b.ok)?'Tap a player with a ✓ to make the trade.':'Nobody wants that offer. Try changing it.';draw();return}
+    if(m[0]==='t'){const i=+m.slice(1);if(!botAccept(i,tg))return;const B=G.players[i].hand,gv={...tg.give},gt={...tg.get};RES.forEach(r=>{H[r]+=gt[r]-gv[r];B[r]+=gv[r]-gt[r]});log(`You traded ${fmt(gv)} to ${nm(i)} for ${fmt(gt)}.`);note=`Traded ${fmt(gv)} to ${G.players[i].n} for ${fmt(gt)}.`;clear();draw();render();return}
+    tapTrade(tg,H,m);resp=null;note='';draw()};
+  draw()}
+function harvestModal(c){let pick=[];const draw=()=>modal(`<h2>Year of Plenty</h2><p>Choose 2 resources from the bank.</p><div class="row">${RES.map(r=>`<button data-m="r${r}">${chip(r)}${RN[r]}</button>`).join('')}</div><p>Chosen: ${pick.map(r=>RN[r]).join(' and ')||'none yet'}</p><div class="row"><button class="pri" data-m="ok" ${pick.length===2?'':'disabled'}>Take them</button><button data-m="x">Cancel</button></div>`,m=>{
+  if(m==='x'){closeModal();return}if(m==='ok'){if(pick.length!==2)return;useCard(0,c);pick.forEach(r=>G.players[0].hand[r]++);log(`You played Year of Plenty for ${pick.map(r=>RN[r]).join(' and ')}.`);closeModal();render();return}
+  if(pick.length===2)pick=[];pick.push(m.slice(1));draw()});draw()}
+function bountyModal(c){modal(`<h2>Monopoly</h2><p>Name a resource. Every rival gives you all of theirs.</p><div class="row">${RES.map(r=>`<button data-m="${r}">${chip(r)}${RN[r]}</button>`).join('')}</div><div class="row"><button data-m="x">Cancel</button></div>`,m=>{closeModal();if(m==='x')return;useCard(0,c);bounty(0,m);render()})}
+
+const C=(...r)=>r.map(chip).join('');
+const RULES=[
+['How to win',`<p>Be the first to reach <b>10 points</b> on your own turn (you can change this on the New game screen).</p><table class="ctab"><tr><td>Settlement</td><td>1 point</td></tr><tr><td>City</td><td>2 points</td></tr><tr><td>Victory Point card</td><td>1 point</td></tr><tr><td>Longest Road (5+ roads in a row)</td><td>2 points</td></tr><tr><td>Largest Army (3+ Knights played)</td><td>2 points</td></tr></table>`],
+['Setup',`<p>Everyone places 2 settlements, each with a road touching it. Order goes 1-2-3-4, then back 4-3-2-1.</p><p>Your <b>second</b> settlement gives you one card from each tile around it, so you start with something.</p>`],
+['Dice rolls',`<p>Start your turn by rolling two dice. The total picks which tiles pay out this turn.</p><p>6 and 8 come up most often (they're in red), then 5 and 9. The dots under each number show how likely it is.</p>`],
+['Collecting resources',`<p>Every tile showing the rolled number pays its resource to each building on its corners: <b>1 card per settlement, 2 per city</b>. Everyone collects, not just the roller.</p><p>A tile with the robber on it pays nothing.</p>`],
+['Robber & discards',`<p>On a roll of <b>7</b> nothing pays out. Anyone holding more than 7 cards discards half (rounded down). You get 15 seconds to choose; after that the rest are picked at random.</p><p>The roller then moves the robber to any tile and steals one random card from a player with a building there.</p>`],
+['Building costs',`<table class="ctab"><tr><td><b>Road</b></td><td>${C('timber','clay')}</td><td>Links your buildings</td></tr><tr><td><b>Settlement</b></td><td>${C('timber','clay','wool','grain')}</td><td>1 point</td></tr><tr><td><b>City</b></td><td>${C('grain','grain','stone','stone','stone')}</td><td>Upgrades a settlement, 2 points</td></tr><tr><td><b>Dev card</b></td><td>${C('wool','grain','stone')}</td><td>Draw a development card</td></tr></table><p>Drag the board to move it, and use the scroll wheel, a pinch, or the + and − buttons to zoom. The target button puts it back.</p><p>You can build only after rolling. Places you can afford glow on the board: tap one to build. A new settlement must touch your road and needs every neighbouring corner empty.</p>`],
+['Development cards',`<ul><li><b>Knight</b>: move the robber and steal a card. Counts toward Largest Army.</li><li><b>Victory Point</b>: 1 point, counted right away.</li><li><b>Year of Plenty</b>: take any 2 resources from the bank.</li><li><b>Road Building</b>: build 2 roads for free.</li><li><b>Monopoly</b>: name a resource; every rival gives you all of theirs.</li></ul><p>Play one per turn, never on the turn you bought it. A Knight can be played before you roll.</p>`],
+['Trading',`<p>After rolling, tap <b>Trade</b>.</p><ul><li><b>Bank:</b> 4 of one resource for 1 of anything.</li><li><b>3:1 port:</b> build on one to trade 3 of any one resource for 1.</li><li><b>2:1 port:</b> trade 2 of the pictured resource for 1.</li><li><b>Rivals:</b> offer any swap; each rival accepts or declines. Rivals may also offer you a trade on their turn.</li></ul>`],
+['FAQ',`<p><b>Is there a time limit?</b> Your turn has a timer (1 minute by default). Change it or turn it off in Menu, Settings.</p><p><b>Why can't I build a settlement?</b> Every corner next to it must be empty, so build roads 2 steps out first.</p><p><b>Why are the buttons greyed out?</b> Roll first; each button says what you're missing.</p><p><b>Does the game save?</b> Yes, you can close the page and continue later.</p>`]];
+function showRules(back,sec=0){const draw=()=>{modal(`<h2>How to play</h2><div class="rbook"><div class="rnav">${RULES.map(([t],i)=>`<button data-m="s${i}" class="${i===sec?'on':''}"><i>${i+1}</i>${t}</button>`).join('')}</div><div class="rbody"><h3>${RULES[sec][0]}</h3>${RULES[sec][1]}</div></div><div class="row"><button class="pri" data-m="x">Got it</button></div>`,m=>{if(m[0]==='s'){sec=+m.slice(1);draw();return}$('#mbox').classList.remove('wide');if(back)showStart();else closeModal()});$('#mbox').classList.add('wide')};draw()}
+function showStart(){showSetup()}
+function showWin(){const W=$('#win'),won=G.winner===0,P=G.players[G.winner],st=G.players.map((Q,i)=>({i,v:vp(i)})).sort((a,b)=>b.v-a.v),place=st.findIndex(x=>x.i===0)+1,ord=['1st','2nd','3rd','4th'][place-1];
+  const ci=P.ch??seatChars()[G.winner];W.classList.toggle('lost',!won);W.hidden=false;
+  const conf=won?Array.from({length:46},(_,k)=>`<i style="left:${(k*37)%100}%;background:${['#ffd76a','#d62828','#2f6fd1','#e0359f','#7b3fc7','#5fd36a'][k%6]};animation-duration:${3+(k%5)*.7}s;animation-delay:${-(k%9)*.5}s;transform:rotate(${k*29}deg)"></i>`).join(''):'';
+  W.innerHTML=`<div class="wrays"></div><div class="wconf">${conf}</div><div class="wcard" role="dialog" aria-label="${won?'You won':esc(P.n)+' won'}">
+    <div class="whex"><i style="background-image:url('${charImg(CHARS[ci][0])}')"></i></div>
+    <div class="wrib">${won?'You’ve won!':esc(P.n)+' wins!'}</div>
+    <p class="wsub">${won?'The island is yours.':'Better luck on the next island.'} ${G.round} rounds, ${vp(G.winner)} points.</p>
+    <div class="wstats"><div><b>${AUTO?'+0':'+'+(G.xpGot||0)}</b><span>Experience</span></div><div><b>${ord}</b><span>Your place</span></div></div>
+    ${G.lvUp?`<div class="wlv">Level up! You are now level ${G.lvUp}.</div>`:''}
+    <div class="wlist">${st.map(x=>{const Q=G.players[x.i];return `<span><span class="face" style="--c:${Q.c};${faceStyle(CHARS[Q.ch??seatChars()[x.i]][0])}"></span>${x.i===0?'You':esc(Q.n)} · ${x.v}</span>`}).join('')}</div>
+    <div class="wbtns"><button data-w="prog">View progress</button><button data-w="new">New game</button><button class="ghost2" data-w="board">See the board</button></div></div>`;
+  W.querySelector('[data-w=new]').focus({preventScroll:true})}
+
+/* ---------- human ---------- */
+function humanPlay(i){const P=G.players[0],c=P.cards[i];if(!c||c.fresh||G.played||c.k==='monument'||busy||pending||ui.mode)return;
+  if(c.k==='ranger'){useCard(0,c);P.rangers++;log('You played a Knight.');updateTitles();if(checkWin())return;ui.mode='storm';pending={kind:'storm',res:()=>{}};render()}
+  else if(c.k==='harvest')harvestModal(c);
+  else if(c.k==='pathfinder'){if(!P.roads||!legalRoads(0).length)return;useCard(0,c);log('You played Road Building.');ui.mode='road';ui.free=Math.min(2,P.roads);render()}
+  else if(c.k==='bounty')bountyModal(c)}
+const autoOk=()=>G&&G.phase==='play'&&G.cur===0&&G.rolled&&!busy&&!pending&&!ui.mode;
+function askBuild(k,id,ok,go){ui.pend={k,id,ok,go};render()}
+function confirmBuild(){const p=ui.pend;ui.pend=null;if(p&&p.ok())p.go();else render()}
+function clickV(v){const me=G.players[0],V=G.verts[v];
+  if(ui.mode==='setupOutpost'&&canOutpost(0,v,true))askBuild('outpost',v,()=>ui.mode==='setupOutpost'&&canOutpost(0,v,true),()=>{placeOutpost(0,v,true);ui.mode='setupRoad';render()});
+  else if(ui.mode==='outpost'&&canOutpost(0,v,false)&&afford(me.hand,'outpost'))askBuild('outpost',v,()=>ui.mode==='outpost'&&canOutpost(0,v,false)&&afford(me.hand,'outpost'),()=>{ui.mode=null;buildOutpost(0,v);render()});
+  else if(ui.mode==='keep'&&V.own===0&&V.lvl===1&&afford(me.hand,'keep'))askBuild('keep',v,()=>ui.mode==='keep'&&V.own===0&&V.lvl===1&&afford(me.hand,'keep'),()=>{ui.mode=null;buildKeep(0,v);render()});
+  else if(autoOk()){if(V.own===0&&V.lvl===1&&me.keeps&&afford(me.hand,'keep'))askBuild('keep',v,()=>autoOk()&&V.own===0&&V.lvl===1&&afford(me.hand,'keep'),()=>{buildKeep(0,v);render()});
+    else if(me.outposts&&canOutpost(0,v,false)&&afford(me.hand,'outpost'))askBuild('outpost',v,()=>autoOk()&&canOutpost(0,v,false)&&afford(me.hand,'outpost'),()=>{buildOutpost(0,v);render()})}}
+function clickE(e){const me=G.players[0];
+  if(ui.mode==='setupRoad'&&canRoad(0,e,true))askBuild('road',e,()=>ui.mode==='setupRoad'&&canRoad(0,e,true),()=>{placeRoad(0,e);G.step++;ui.mode=null;runSetup()});
+  else if(ui.mode==='road'&&canRoad(0,e,false)&&(ui.free||afford(me.hand,'road')))askBuild('road',e,()=>ui.mode==='road'&&canRoad(0,e,false)&&(ui.free||afford(me.hand,'road')),()=>{
+    if(ui.free){ui.free--;if(!ui.free||me.roads<=1){ui.mode=null;ui.free=0}buildRoad(0,e,true);if(ui.mode&&!legalRoads(0).length){ui.mode=null;ui.free=0}}
+    else{ui.mode=null;buildRoad(0,e,false)}render()});
+  else if(autoOk()&&me.roads&&canRoad(0,e,false)&&afford(me.hand,'road'))askBuild('road',e,()=>autoOk()&&canRoad(0,e,false)&&afford(me.hand,'road'),()=>{buildRoad(0,e,false);render()})}
+function clickT(t){if(ui.mode==='storm'&&G.tiles.some(T=>stormOk(T.id,0))&&!stormOk(t,0))return;if(ui.mode==='storm'&&t!==G.storm&&pending&&pending.kind==='storm'){ui.mode=null;const pr=pending;pending=null;moveStorm(0,t).then(()=>{pr.res();render()})}}
+function act(a,i){if(!G)return;const me=G.players[0],my=G.cur===0&&G.phase==='play'&&!busy&&!pending;
+  if(a==='roll'&&my&&!G.rolled&&!ui.mode){busy=true;doRoll(0).then(()=>{busy=false;render()});return}
+  if(a==='end'&&my&&G.rolled){ui={mode:null,free:0};endTurn();return}
+  if(a==='cancel'&&!ui.free&&ui.mode&&ui.mode!=='storm'&&!ui.mode.startsWith('setup')){ui.mode=null;render();return}
+  if(!my)return;
+  if(['road','outpost','keep','card'].includes(a)&&ui.mode!==a){const w=why(a);if(w){ui.msg=WHYLONG[w]||(w.startsWith('Need')?`${w} to build that.`:w+'.');render();return}}
+  if(!G.rolled)return;
+  if(['road','outpost','keep'].includes(a)){if(ui.free)return;ui.mode=ui.mode===a?null:a;render();return}
+  if(a==='card'&&afford(me.hand,'card')&&G.deck.length&&!ui.mode){buyCard(0);render();return}
+  if(a==='trade'&&!ui.mode){tradeModal();return}}
+
+/* ---------- drawing ---------- */
+function art(k){
+  if(k==='woods')return [-16,0,16].map((dx,i)=>`<g transform="translate(${dx},${i===1?-7:2})"><rect x="-1.8" y="2" width="3.6" height="7" fill="#5b3a1e"/><path d="M0 -15 L10 4 L-10 4Z" fill="#1f5224"/><path d="M0 -15 L10 4 L0 4Z" fill="#173f1b"/></g>`).join('');
+  if(k==='meadow')return [[-11,1],[10,-4]].map(([dx,dy])=>`<g transform="translate(${dx},${dy})"><rect x="-5" y="4" width="2" height="5" fill="#333"/><rect x="3" y="4" width="2" height="5" fill="#333"/><ellipse rx="9.5" ry="7" fill="#fbfbf3"/><ellipse cy="2.5" rx="9" ry="4" fill="#e2e2d2"/><circle cx="9" cy="-2" r="3.6" fill="#383838"/></g>`).join('');
+  if(k==='fields')return `<g stroke="#8a610c" stroke-width="1.6">${[-15,-6,3,12].map(dx=>`<line x1="${dx}" y1="9" x2="${dx+2}" y2="-8"/><ellipse cx="${dx+2}" cy="-10" rx="2.8" ry="5.5" fill="#f8de82" stroke-width="1"/>`).join('')}</g>`;
+  if(k==='pits')return `<g stroke="#7d3417" stroke-width="1">${[[-17,-12],[-5,-12],[7,-12],[-11,-5],[1,-5],[-17,2],[-5,2],[7,2]].map(([x,y])=>`<rect x="${x}" y="${y}" width="11" height="6.5" rx="1" fill="#e48b5c"/>`).join('')}</g>`;
+  if(k==='quarry')return `<path d="M-21 9 L-12 -8 L-1 -1 L5 9Z" fill="#6c727a"/><path d="M-12 -8 L-1 -1 L5 9 L-5 9Z" fill="#575c63"/><path d="M-3 9 L8 -13 L21 9Z" fill="#c3c8ce"/><path d="M8 -13 L21 9 L10 9Z" fill="#a4aab1"/>`;
+  return `<g fill="#b39864"><rect x="-15" y="-10" width="6" height="18"/><rect x="-3" y="-3" width="6" height="11"/><rect x="9" y="-13" width="6" height="21"/></g><rect x="-19" y="8" width="38" height="3" fill="#9a8052"/>`}
+const FACE={1:[0,0],6:[0,180],3:[0,-90],4:[0,90],5:[-90,0],2:[90,0]},DORDER=[1,2,3,4,5,6];
+let diceBusy=false,diceShown=[5,3];
+function pipFace(n){const P={1:[[15,15]],2:[[9,9],[21,21]],3:[[8.5,8.5],[15,15],[21.5,21.5]],4:[[9,9],[21,9],[9,21],[21,21]],5:[[8.5,8.5],[21.5,8.5],[15,15],[8.5,21.5],[21.5,21.5]],6:[[9.5,8],[20.5,8],[9.5,15],[20.5,15],[9.5,22],[20.5,22]]};return `<svg viewBox="0 0 30 30" aria-hidden="true">${P[n].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="${n===1?3.6:2.9}" fill="${n===1?'#c8402e':'#1b1b1b'}"/>`).join('')}</svg>`}
+function buildCube(el){if(el.childElementCount)return;el.innerHTML=DORDER.map(n=>`<i>${pipFace(n)}</i>`).join('')}
+const tilt=(x,y,z=0)=>`rotateX(-9deg) rotateY(11deg) rotateX(${x}deg) rotateY(${y}deg) rotateZ(${z}deg)`;
+function setCube(el,n){buildCube(el);const [x,y]=FACE[n];el.style.transform=tilt(x,y)}
+function rollAnim(a,b,p){const A=$('#cubeA'),B=$('#cubeB'),sum=$('#dsum'),pad=$('#dice');if(pad&&!AUTO)pad.hidden=false;
+  if(!A||AUTO||!pad.offsetParent)return Promise.resolve();
+  const ms=Math.round(1100*Math.max(.6,Math.min(1,speed)));
+  diceBusy=true;sum.classList.remove('on');$('#dlbl').textContent=p===0?'Rolling…':G.players[p].n+' rolling…';pad.style.setProperty('--dc',PCOL[p]);
+  const spin=(el,n,dir)=>{buildCube(el);const [x,y]=FACE[n],sx=x+360*(2+rnd(2))*dir,sy=y+360*(1+rnd(2))*-dir,sz=360*dir;
+    const anim=el.animate([{transform:tilt(rnd(360),rnd(360),0)+' translateY(0)'},{transform:tilt(sx*.45,sy*.45,sz*.5)+' translateY(-26px)',offset:.35},{transform:tilt(sx*.85,sy*.85,sz*.9)+' translateY(0)',offset:.7},{transform:tilt(sx,sy,sz)+' translateY(-6px)',offset:.86},{transform:tilt(x,y,0)+' translateY(0)'}],{duration:ms,easing:'cubic-bezier(.25,.6,.35,1)'});
+    return Promise.race([anim.finished,new Promise(r=>setTimeout(r,ms+250))]).then(()=>{anim.cancel();el.style.transform=tilt(x,y)})};
+  return Promise.all([spin(A,a,1),spin(B,b,-1)]).then(()=>{diceShown=[a,b];diceBusy=false;showSum(a,b,p)}).catch(()=>{diceBusy=false})}
+function showSum(a,b,p){const sum=$('#dsum');if(!sum)return;const n=a+b;sum.textContent=n;sum.classList.toggle('hot',n===7);sum.classList.add('on');$('#dice').style.setProperty('--dc',PCOL[p])}
+function updDice(canRoll){const pad=$('#dice');if(!pad)return;const my=G&&G.cur===0&&G.phase==='play'&&!busy&&!pending,R=my&&G.rolled;
+  const bt=$('#bTrade'),br=$('#bRoll');
+  if(bt){bt.disabled=!(R&&!ui.mode);bt.classList.toggle('go',false)}
+  if(br){const end=G&&G.cur===0&&G.rolled&&G.phase==='play';br.dataset.act=end?'end':'roll';br.innerHTML=(end?ENDI:DICEI)+`<span class="bl">${end?'End turn':'Roll'}</span>`;
+    br.title=br.ariaLabel=end?'End turn':'Roll the dice';br.disabled=end?!R:!canRoll;br.classList.toggle('go',end?R:canRoll)}
+  if(diceBusy)return;pad.hidden=!G||!G.dice||G.phase==='setup';if(!G||!G.dice)return;diceShown=G.dice;setCube($('#cubeA'),diceShown[0]);setCube($('#cubeB'),diceShown[1]);
+  showSum(G.dice[0],G.dice[1],G.cur);$('#dlbl').textContent=G.cur===0?'You rolled':G.players[G.cur].n+' rolled'}
+const DICEI='<svg viewBox="0 0 48 48" aria-hidden="true"><rect x="3" y="6" width="22" height="22" rx="5" fill="currentColor"/><g fill="#f4b93f"><circle cx="9" cy="12" r="2.4"/><circle cx="19" cy="12" r="2.4"/><circle cx="14" cy="17" r="2.4"/><circle cx="9" cy="22" r="2.4"/><circle cx="19" cy="22" r="2.4"/></g><g transform="rotate(28 34 32)"><rect x="23" y="21" width="22" height="22" rx="5" fill="currentColor"/><g fill="#eda236"><circle cx="29" cy="27" r="2.4"/><circle cx="39" cy="37" r="2.4"/><circle cx="34" cy="32" r="2.4"/></g></g></svg>',ENDI='<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" aria-hidden="true"><path d="M38 17A16 16 0 1 0 40 30"/><path d="M40 7v11H29" stroke-linejoin="round"/></svg>';
+function die(n){const P={1:[[15,15]],2:[[9,9],[21,21]],3:[[8,8],[15,15],[22,22]],4:[[9,9],[21,9],[9,21],[21,21]],5:[[8,8],[22,8],[15,15],[8,22],[22,22]],6:[[9,8],[21,8],[9,15],[21,15],[9,22],[21,22]]};return `<svg viewBox="0 0 30 30" aria-label="die ${n}"><rect x="1" y="1" width="28" height="28" rx="6" fill="#fff" stroke="#0003"/>${P[n].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="2.6" fill="#222"/>`).join('')}</svg>`}
+const house=(c)=>`<g filter="url(#pcs)"><path d="M-10 9 V-1 L0 -10 L4.5 -6 V-10 H8 V-2.8 L10 -1 V9 Z" transform="translate(2.6,2.6)" fill="${shade(c)}" stroke="#1a110a" stroke-width="1.6" stroke-linejoin="round"/><path d="M-10 9 L-7.4 11.6 H12.6 V1.6 L10 -1 V9 Z" fill="${shade(c,.45)}"/><path d="M-10 9 V-1 L0 -10 L4.5 -6 V-10 H8 V-2.8 L10 -1 V9 Z" fill="${c}" stroke="#2a1d12" stroke-width="1.8" stroke-linejoin="round"/><path d="M-10 9 V-1 L0 -10 L4.5 -6 V-10 H8 V-2.8 L10 -1 V9 Z" fill="url(#shine)"/><path d="M-7 3 H7 M-7 6 H6" stroke="#0002" stroke-width="1"/></g>`;
+const keep=(c)=>`<g filter="url(#pcs)"><path d="M-15 10 V-2 L-9.5 -9.5 L-5 -3.5 V-9 H-7 L0 -19 L7 -9 H5 V-3.5 L9.5 -9.5 L15 -2 V10 Z" transform="translate(2.6,2.6)" fill="${shade(c)}" stroke="#1a110a" stroke-width="1.6" stroke-linejoin="round"/><path d="M-15 10 L-12.4 12.6 H17.6 V0.6 L15 -2 V10 Z" fill="${shade(c,.45)}"/><path d="M-15 10 V-2 L-9.5 -9.5 L-5 -3.5 V-9 H-7 L0 -19 L7 -9 H5 V-3.5 L9.5 -9.5 L15 -2 V10 Z" fill="${c}" stroke="#2a1d12" stroke-width="1.8" stroke-linejoin="round"/><path d="M-15 10 V-2 L-9.5 -9.5 L-5 -3.5 V-9 H-7 L0 -19 L7 -9 H5 V-3.5 L9.5 -9.5 L15 -2 V10 Z" fill="url(#shine)"/><path d="M-12 4 H12 M-12 7 H11" stroke="#0002" stroke-width="1"/></g>`;
+
+function drawBoard(){const svg=$('#board');let s=`<defs><radialGradient id="sea" cx="50%" cy="45%" r="70%"><stop offset="0" stop-color="#1f8aa5"/><stop offset="1" stop-color="#0b4458"/></radialGradient><linearGradient id="pawn" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#c9ced6"/><stop offset=".45" stop-color="#9aa1ab"/><stop offset="1" stop-color="#6c737d"/></linearGradient><linearGradient id="shine" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".38"/><stop offset=".45" stop-color="#fff" stop-opacity=".06"/><stop offset="1" stop-color="#000" stop-opacity=".18"/></linearGradient><filter id="pcs" filterUnits="userSpaceOnUse" x="-420" y="-420" width="840" height="840"><feDropShadow dx="0" dy="2.5" stdDeviation="1.6" flood-color="#000" flood-opacity=".45"/></filter><clipPath id="hexclip"><polygon points="${hexPts(0,0,S*.9)}"/></clipPath><clipPath id="portclip"><circle r="22"/></clipPath></defs>`;
+  s+=[[-280,-240],[230,-250],[-300,190],[250,230],[0,-285],[40,280]].map(([x,y])=>`<path d="M${x-18} ${y} q9 -7 18 0 t18 0" fill="none" stroke="#ffffff40" stroke-width="2.5" stroke-linecap="round"/>`).join('');
+  if(!G){svg.innerHTML=s;return}
+  const sum=G.dice?G.dice[0]+G.dice[1]:0;
+  s+=G.harbors.map(h=>{const E=G.edges[h.e],a=G.verts[E.a],b=G.verts[E.b],any=h.type==='any',tk=any?null:Object.keys(TER).find(k=>TER[k].r===h.type);
+    const tip=any?'3:1 port: trade 3 of any one resource for 1 of anything':`2:1 port: trade 2 ${RN[h.type]} for 1 of anything`;
+    const badge=any?`<circle r="24" fill="#fff" stroke="#1d2a2f" stroke-width="3"/><text y="10" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="600" font-size="30" fill="#1d2a2f">?</text><rect x="-17" y="19" width="34" height="16" rx="8" fill="#1d2a2f"/><text y="31" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="600" font-size="12" fill="#fff">3:1</text>`
+      :`<circle r="24" fill="${TER[tk].c}" stroke="#fff" stroke-width="3"/><circle r="22" fill="#fbf3dc"/><image href="${CIMG[tk]}" x="-21" y="-18" width="42" height="35" preserveAspectRatio="xMidYMid meet" clip-path="url(#portclip)"/><rect x="-17" y="19" width="34" height="16" rx="8" fill="#1d2a2f"/><text y="31" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="600" font-size="12" fill="#fff">2:1</text>`;
+    return `<line x1="${a.x}" y1="${a.y}" x2="${h.x}" y2="${h.y}" stroke="#8a6a3e" stroke-width="5"/><line x1="${b.x}" y1="${b.y}" x2="${h.x}" y2="${h.y}" stroke="#8a6a3e" stroke-width="5"/><g transform="translate(${h.x.toFixed(1)},${h.y.toFixed(1)})"><title>${tip}</title>${badge}</g>`}).join('');
+  s+=G.tiles.map(t=>`<polygon points="${hexPts(t.x,t.y,S*1.12)}" fill="#ecd59c"/>`).join('');
+  s+=G.tiles.map(t=>{const W=G.weather,r=TER[t.t].r,aff=W.k!=='clear'&&W.r===r;
+    return `<g><polygon points="${hexPts(t.x,t.y,S*.97)}" fill="${TER[t.t].c}" stroke="${sum&&t.n===sum?'#fff':'#00000026'}" stroke-width="${sum&&t.n===sum?4:1.5}"/><g transform="translate(${t.x},${t.y})"><image href="${IMG[t.t]}" x="${-S*.9*S3/2}" y="${-S*.9}" width="${S*.9*S3}" height="${S*1.8}" preserveAspectRatio="none" clip-path="url(#hexclip)"/></g>${aff&&W.k==='frost'?`<polygon points="${hexPts(t.x,t.y,S*.9)}" fill="none" stroke="#bfe6ff" stroke-width="4" stroke-dasharray="6 5"/><g transform="translate(${t.x+30},${t.y-24})"><circle r="12" fill="#2f7fc1" stroke="#fff" stroke-width="2"/><path d="M0 -7V7M-6 -3.5L6 3.5M-6 3.5L6 -3.5" stroke="#fff" stroke-width="2" stroke-linecap="round"/><title>Frost: pays nothing this round</title></g>`:''}${aff&&W.k==='bloom'?`<polygon points="${hexPts(t.x,t.y,S*.9)}" fill="none" stroke="#fff6a0" stroke-width="4" stroke-dasharray="6 5"/><g transform="translate(${t.x+30},${t.y-24})"><circle r="12" fill="#e0a100" stroke="#fff" stroke-width="2"/><text y="5" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="600" font-size="13" fill="#fff">+1</text><title>Bloom: pays +1 per building this round</title></g>`:''}${t.id===G.storm?`<polygon points="${hexPts(t.x,t.y,S*.97)}" fill="#1b2430" opacity=".25"/>`:''}${tokenSvg(t)}</g>`}).join('');
+  s+=G.edges.filter(E=>E.own>=0).map(E=>roadSvg(E,PCOL[E.own])).join('');
+  s+=G.verts.filter(V=>V.own>=0).map(V=>`<g transform="translate(${V.x},${V.y}) scale(1.35)">${V.lvl===2?keep(PCOL[V.own]):house(PCOL[V.own])}</g>`).join('');
+  const st=G.tiles[G.storm];s+=`<g transform="translate(${st.x},${st.y+4})" pointer-events="none" filter="url(#pcs)"><ellipse cx="0" cy="2" rx="16" ry="5" fill="#0004"/><path d="M-14 0 C-14 -6 -9 -8 -7 -10 C-9 -18 -9 -26 -5 -32 L5 -32 C9 -26 9 -18 7 -10 C9 -8 14 -6 14 0 Z" fill="url(#pawn)" stroke="#2b2f36" stroke-width="1.8" stroke-linejoin="round"/><rect x="-9" y="-35" width="18" height="5" rx="2.5" fill="url(#pawn)" stroke="#2b2f36" stroke-width="1.6"/><circle cx="0" cy="-45" r="10.5" fill="url(#pawn)" stroke="#2b2f36" stroke-width="1.8"/><path d="M-10.3 -47.5 H10.3 V-42.5 H-10.3Z" fill="#1d2127"/><circle cx="-4" cy="-45" r="1.6" fill="#f4f4f4"/><circle cx="4" cy="-45" r="1.6" fill="#f4f4f4"/><path d="M-6 -52 C-3 -55 3 -55 6 -52" stroke="#fff" stroke-opacity=".5" stroke-width="2" fill="none" stroke-linecap="round"/></g>`;
+  const mine=G.cur===0||G.phase==='setup'&&G.order[G.step]===0;
+  if(mine){const m=ui.mode,me=G.players[0],auto=autoOk(),h=me.hand;
+    if(m==='setupRoad'||m==='road'||auto&&me.roads&&afford(h,'road'))s+=G.edges.filter(E=>canRoad(0,E.id,m==='setupRoad')).map(E=>{const a=G.verts[E.a],b=G.verts[E.b],x1=a.x+(b.x-a.x)*.22,y1=a.y+(b.y-a.y)*.22,x2=a.x+(b.x-a.x)*.78,y2=a.y+(b.y-a.y)*.78;return `<g data-e="${E.id}" cursor="pointer"><line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="transparent" stroke-width="22"/><line class="spot" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#fff" stroke-width="9" stroke-linecap="round"/></g>`}).join('');
+    if(m==='setupOutpost'||((m==='outpost'||auto)&&me.outposts&&afford(h,'outpost')))s+=G.verts.filter(V=>canOutpost(0,V.id,m==='setupOutpost')).map(V=>`<circle class="spot" data-v="${V.id}" cx="${V.x}" cy="${V.y}" r="11" fill="#fff" stroke="#ff6b3d" stroke-width="3" cursor="pointer"/>`).join('');
+    if(m==='keep'||auto&&me.keeps&&afford(h,'keep'))s+=G.verts.filter(V=>V.own===0&&V.lvl===1).map(V=>`<circle class="spot" data-v="${V.id}" cx="${V.x}" cy="${V.y}" r="15" fill="#fff8" stroke="#ff6b3d" stroke-width="3" cursor="pointer"/>`).join('');
+    if(m==='storm')s+=G.tiles.filter(t=>G.tiles.some(T=>stormOk(T.id,0))?stormOk(t.id,0):t.id!==G.storm).map(t=>`<g data-t="${t.id}" cursor="pointer"><polygon points="${hexPts(t.x,t.y,S*.95)}" fill="transparent"/><circle class="spot" cx="${t.x}" cy="${t.y-26}" r="12" fill="#fff" stroke="#4d5561" stroke-width="3"/></g>`).join('')}
+  if(ui.pend&&!ui.pend.ok())ui.pend=null;
+  if(ui.pend){const P=ui.pend,c=PCOL[0];let x,y;
+    if(P.k==='road'){const E=G.edges[P.id],a=G.verts[E.a],b=G.verts[E.b];x=(a.x+b.x)/2;y=(a.y+b.y)/2;
+      s+=`<g class="ghost">${roadSvg(E,c)}</g>`}
+    else{const V=G.verts[P.id];x=V.x;y=V.y;s+=`<g class="ghost" transform="translate(${x},${y}) scale(1.35)">${P.k==='keep'?keep(c):house(c)}</g>`}
+    const by=y-62<-340?y+62:y-62,bx=Math.max(-310,Math.min(310,x));
+    s+=`<g transform="translate(${bx},${by})"><rect x="-58" y="-26" width="116" height="52" rx="14" fill="#1d2a2f" opacity=".85"/>
+      <g data-ok="1" cursor="pointer" role="button" aria-label="Confirm build"><rect x="-52" y="-21" width="50" height="42" rx="10" fill="#2e9b4f" stroke="#fff" stroke-width="2"/><path d="M-38 0l8 8 15-16" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></g>
+      <g data-no="1" cursor="pointer" role="button" aria-label="Cancel"><rect x="2" y="-21" width="50" height="42" rx="10" fill="#c8402e" stroke="#fff" stroke-width="2"/><path d="M18 -9l18 18M36 -9l-18 18" stroke="#fff" stroke-width="5" stroke-linecap="round"/></g></g>`}
+  svg.innerHTML=s}
+function roadSvg(E,c){const a=G.verts[E.a],b=G.verts[E.b],f=.16,x1=a.x+(b.x-a.x)*f,y1=a.y+(b.y-a.y)*f,x2=b.x+(a.x-b.x)*f,y2=b.y+(a.y-b.y)*f;
+  const L=(dx,dy,col,w)=>`<line x1="${(x1+dx).toFixed(1)}" y1="${(y1+dy).toFixed(1)}" x2="${(x2+dx).toFixed(1)}" y2="${(y2+dy).toFixed(1)}" stroke="${col}" stroke-width="${w}" stroke-linecap="butt"/>`;
+  return `<g filter="url(#pcs)">${L(1.5,3.2,'#1a110a',11)}${L(1.2,2.6,shade(c,.5),9)}${L(0,0,'#1a110a',11)}${L(0,0,c,8.4)}${L(-.6,-1.6,tint(c),2.4)}</g>`}
+function tokenSvg(t){if(!t.n)return '';const hot=t.n===6||t.n===8,p=PIPS[t.n],col=hot?'#c0291b':'#2a2a2a';
+  return `<g transform="translate(${t.x},${t.y+24})"><circle r="17" fill="#fbf3dc" stroke="#0003" stroke-width="1.5"/><text y="5" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="600" font-size="${hot?19:17}" fill="${col}">${t.n}</text><g fill="${col}">${Array.from({length:p},(_,i)=>`<circle cx="${(i-(p-1)/2)*4}" cy="11" r="1.4"/>`).join('')}</g></g>`}
+
+function statusText(){const P=G.players[G.cur];if(ui.pend&&G.cur===0)return `Build a ${ui.pend.k==='road'?'road':ui.pend.k==='keep'?'city':'settlement'} here? Tap ✓ to build or ✕ to cancel.`;
+  if(G.phase==='over')return `${G.winner===0?'You win!':G.players[G.winner].n+' wins.'} Start a new game any time.`;
+  if(G.phase==='setup'){if(G.order[G.step]!==0)return `${P.n} is choosing a spot.`;return ui.mode==='setupRoad'?'Now place a road touching that settlement.':`Place your ${G.step<NP()?'first':'second'} settlement on a glowing corner.${G.step>=NP()?' It pays out the tiles around it.':''}`}
+  if(G.cur!==0)return `${P.n} is taking a turn.`;
+  if(ui.mode==='storm')return 'Move the robber: tap a tile marker.';
+  if(ui.mode==='road')return ui.free?`Road Building: tap an edge for a free road (${ui.free} left).`:'Tap a glowing edge to build a road.';
+  if(ui.mode==='outpost')return 'Tap a glowing corner to build a settlement.';
+  if(ui.mode==='keep')return 'Tap one of your settlements to make it a city.';
+  if(!G.rolled)return 'Tap the yellow dice button to roll, or play a Knight first.';
+  const me=G.players[0],can=(me.roads&&afford(me.hand,'road')&&legalRoads(0).length)||(me.outposts&&afford(me.hand,'outpost')&&legalOut(0).length)||(me.keeps&&afford(me.hand,'keep')&&G.verts.some(V=>V.own===0&&V.lvl===1));
+  return can?'Tap any glowing spot on the board to build there, or trade, then end your turn.':'Trade or play a card, then end your turn.'}
+
+function why(k){const me=G.players[0];if(G.phase!=='play')return 'Not now';if(G.cur!==0)return 'Wait for your turn';if(!G.rolled)return 'Roll first';
+  const left={road:me.roads,outpost:me.outposts,keep:me.keeps,card:G.deck.length}[k];if(!left)return k==='card'?'Deck is empty':'No pieces left';
+  const miss=RES.filter(r=>(COST[k][r]||0)>me.hand[r]).map(r=>`${COST[k][r]-me.hand[r]} ${RN[r]}`);if(miss.length)return 'Need '+miss.join(', ');
+  if(k==='road'&&!legalRoads(0).length)return 'No free edge';
+  if(k==='outpost'&&!legalOut(0).length)return 'No open corner yet';
+  if(k==='keep'&&!G.verts.some(V=>V.own===0&&V.lvl===1))return 'Build a settlement first';return ''}
+const WHYLONG={'No open corner yet':'No open corner for a settlement yet. A settlement must touch your road and have no building on the next corner, so build roads out at least 2 steps from your buildings.','Roll first':'Roll the dice first, then you can build.','Build a settlement first':'A city upgrades one of your settlements. You have none left to upgrade.'};
+const IC={
+ trade:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h14l-3-3M20 16H6l3 3"/></svg>',
+ dev:'<svg viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="3" fill="#7b3fc7"/><path d="M12 7l1.5 3 3.3.5-2.4 2.3.6 3.2-3-1.6-3 1.6.6-3.2-2.4-2.3 3.3-.5z" fill="#fff"/></svg>',
+ cards:'<svg viewBox="0 0 24 24"><rect x="3" y="5" width="11" height="15" rx="2" fill="#c9b98f" stroke="#7a6a45" stroke-width="1.2" transform="rotate(-10 8 12)"/><rect x="9" y="4" width="11" height="15" rx="2" fill="#efe2bd" stroke="#7a6a45" stroke-width="1.2"/></svg>',
+ knight:'<svg viewBox="0 0 24 24"><path d="M12 2 L20 6 V12 C20 17 16 20 12 22 C8 20 4 17 4 12 V6Z" fill="#d9a514" stroke="#7a5a00" stroke-width="1.5"/></svg>',
+ road:'<svg viewBox="0 0 24 24"><path d="M4 18 L10 9 L15 14 L20 6" fill="none" stroke="#2a1d12" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 18 L10 9 L15 14 L20 6" fill="none" stroke="#e9d9b0" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+ end:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12M6 21h12M7 3c0 5 10 5 10 9s-10 4-10 9M17 3c0 5-10 5-10 9s10 4 10 9"/></svg>',
+ clock:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>'};
+function renderSide(){const me=G.players[0],my=G.cur===0&&G.phase==='play'&&!busy&&!pending,R=my&&G.rolled,cp=G.players[G.cur],pc=PCOL[0];
+  const okRoad=R&&me.roads&&afford(me.hand,'road')&&legalRoads(0).length,okOut=R&&me.outposts&&afford(me.hand,'outpost')&&legalOut(0).length,okKeep=R&&me.keeps&&afford(me.hand,'keep')&&G.verts.some(V=>V.own===0&&V.lvl===1),okCard=R&&afford(me.hand,'card')&&G.deck.length;
+  const canRoll=G.phase==='play'&&G.cur===0&&!G.rolled&&my&&!ui.mode;
+  const ab=(k,label,icon,ok,n)=>`<button class="ab ${ui.mode===k?'on':ok?'':'no'}" data-act="${k}" ${my?'':'disabled'} title="${label}${ok?'':': '+why(k)}">${icon}<span>${label}</span>${n!==undefined?`<span class="n">${n}</span>`:''}</button>`;
+  const piece=(f,vb)=>`<svg viewBox="${vb}">${f(pc)}</svg>`;
+  const roadIc=`<svg viewBox="0 0 24 24"><rect x="9" y="1" width="6" height="22" rx="2.5" fill="${pc}" stroke="#2a1d12" stroke-width="1.6" transform="rotate(25 12 12)"/></svg>`;
+  const who=G.phase==='over'?'':`<span class="av" style="--c:${cp.c};width:26px;height:26px;font-size:13px;box-shadow:none">${vp(G.cur)}</span>`;
+  const cancel=ui.mode&&!ui.free&&['road','outpost','keep'].includes(ui.mode)?' <button data-act="cancel" style="min-height:32px;padding:3px 10px;margin-left:auto">Cancel</button>':'';
+  const bar=`<div class="status"><div class="pill">${who}<span>${ui.msg?`<b>${ui.msg}</b> `:''}${G.phase==='over'?statusText():G.cur===0?statusText():`${cp.n} is taking a turn`}</span>${cancel}</div><div class="clock" title="Turn timer">${IC.clock}<span id="tmr"></span></div></div>
+   <div class="mid">${RES.map(r=>`<div class="hc ${me.hand[r]?'':'zero'}" style="--c:${RC[r]}" title="${RN[r]}"><img src="${RIMG[r]}" alt="${RN[r]}"><b>${me.hand[r]}</b></div>`).join('')}
+     <div class="dcs">${me.cards.map((c,i)=>{const ok=G.cur===0&&G.phase==='play'&&!busy&&!pending&&!ui.mode&&!c.fresh&&!G.played&&c.k!=='monument';return `<button class="dc" data-act="play" data-i="${i}" ${ok?'':'disabled'} title="${CARDS[c.k].d}">${CARDS[c.k].n}<small>${c.k==='monument'?'+1 counted':c.fresh?'next turn':'play'}</small></button>`}).join('')}</div></div>
+   <div class="actbar">${ab('card','Dev card',IC.dev,okCard,G.deck.length)}${ab('road','Road',roadIc,okRoad,me.roads)}${ab('outpost','Settlement',piece(house,'-13 -13 26 25'),okOut,me.outposts)}${ab('keep','City',piece(keep,'-17 -21 34 34'),okKeep,me.keeps)}</div>`;
+  $('#bar').innerHTML=bar;updDice(canRoll);
+  const bankLeft=r=>Math.max(0,19-G.players.reduce((n,P)=>n+P.hand[r],0));
+  const prow=i=>{const P=G.players[i];return `<div class="pr ${i===G.cur&&G.phase!=='over'?'cur':''}"><span class="av face" style="--c:${P.c};${faceStyle(CHARS[P.ch??seatChars()[i]][0])}" title="${vp(i)} points"><span class="pts">${vp(i)}</span></span><div class="pn">${P.n}${G.titles.road===i?'<span class="badge">Longest road</span>':''}${G.titles.army===i?'<span class="badge">Largest army</span>':''}</div>
+    <div class="st"><span title="Resource cards">${IC.cards}${tot(P.hand)}</span><span title="Development cards">${IC.dev}${P.cards.length}</span><span title="Knights played" class="${G.titles.army===i?'hot':''}">${IC.knight}${P.rangers}</span><span title="Longest road" class="${G.titles.road===i?'hot':''}">${IC.road}${G.lens[i]}</span></div></div>`};
+  $('#pbar').innerHTML=G.players.map((P,i)=>`<div class="pc ${i===G.cur&&G.phase!=='over'?'cur':''}" style="--c:${P.c}" title="${esc(P.n)}: ${vp(i)} points"><div class="pcf"><span class="face" style="${faceStyle(CHARS[P.ch??seatChars()[i]][0])}"></span><span class="rib" title="Points">${vp(i)}</span><div class="pcc"><span title="Resource cards">${tot(P.hand)}</span><span class="dv" title="Development cards">${P.cards.length}</span></div></div>
+    <div class="pci"><div class="pcn"><span style="overflow:hidden;text-overflow:ellipsis">${i===0?esc(myName()==='Guest'?'You':myName()):esc(P.n)}</span>${P.bot?'<svg viewBox="0 0 24 24" fill="currentColor" aria-label="bot"><rect x="4" y="8" width="16" height="12" rx="4"/><rect x="11" y="3" width="2" height="5"/><circle cx="12" cy="3" r="2"/><circle cx="9" cy="14" r="2" fill="#0006"/><circle cx="15" cy="14" r="2" fill="#0006"/></svg>':''}</div><div class="pcs"><span class="${G.titles.road===i?'hot':''}" title="Longest road${G.titles.road===i?' (holds the title)':''}">${G.lens[i]}${IC.road}</span><span class="${G.titles.army===i?'hot':''}" title="Knights played${G.titles.army===i?' (Largest army)':''}">${P.rangers}${IC.knight}</span></div></div></div>`).join('');
+  $('#bankbar').innerHTML=`<span class="bk">Bank</span>${RES.map(r=>`<span class="bc" style="--c:${RC[r]}" title="${RN[r]} left in the bank">${bankLeft(r)}</span>`).join('')}<span class="bc" style="--c:#7b3fc7" title="Development cards left">${G.deck.length}</span>`;
+  $('#side').innerHTML=`<div class="panel"><div class="bank"><span class="bk">Bank</span>${RES.map(r=>`<span class="bc" style="--c:${RC[r]}" title="${RN[r]} left in the bank">${bankLeft(r)}</span>`).join('')}<span class="bc" style="--c:#7b3fc7" title="Development cards left">${G.deck.length}</span></div></div>
+    <div class="panel">${[...RIV(),0].map(prow).join('')}</div>`;
+  if(popKind==='log')$('#logpop').innerHTML=G.log.slice(0,60).map(l=>`<div>${l}</div>`).join('')}
+function render(){drawBoard();if(G){renderSide();tmrText();ui.msg=null}else{$('#side').innerHTML='';$('#bar').innerHTML='';$('#pbar').innerHTML='';$('#bankbar').innerHTML=''}save()}
+function save(){if(AUTO||!G||busy||pending||ui.mode==='setupRoad'||ui.mode==='storm'||ui.free)return;try{lastSave=JSON.stringify(G);localStorage.setItem('hexhold-v1',lastSave)}catch(e){}}
+
+
+/* ---------- move & zoom the board ---------- */
+(()=>{const svg=$('#board'),HOME={x:-360,y:-352,w:720,h:704};let v={...HOME};const pts=new Map();let start=null,moved=false,lastDrag=0;
+  const apply=()=>{svg.setAttribute('viewBox',`${v.x.toFixed(1)} ${v.y.toFixed(1)} ${v.w.toFixed(1)} ${v.h.toFixed(1)}`);svg.classList.toggle('zoomed',v.w<HOME.w-1||Math.abs(v.x-HOME.x)>1||Math.abs(v.y-HOME.y)>1)};
+  const clamp=()=>{v.w=Math.min(HOME.w*1.25,Math.max(HOME.w*.3,v.w));v.h=v.w*HOME.h/HOME.w;const cx=v.x+v.w/2,cy=v.y+v.h/2,lim=330;
+    v.x=Math.max(-lim,Math.min(lim,cx))-v.w/2;v.y=Math.max(-lim,Math.min(lim,cy))-v.h/2};
+  const toSvg=(cx,cy)=>{const m=svg.getScreenCTM();return m?new DOMPoint(cx,cy).matrixTransform(m.inverse()):{x:0,y:0}};
+  const zoomAt=(f,px,py)=>{const nw=Math.min(HOME.w*1.25,Math.max(HOME.w*.3,v.w*f)),k=nw/v.w;v.x=px-(px-v.x)*k;v.y=py-(py-v.y)*k;v.w=nw;v.h=nw*HOME.h/HOME.w;clamp();apply()};
+  const unit=()=>{const r=svg.getBoundingClientRect();return Math.max(v.w/r.width,v.h/r.height)};
+  svg.addEventListener('wheel',e=>{e.preventDefault();const p=toSvg(e.clientX,e.clientY);zoomAt(Math.exp(e.deltaY*(e.ctrlKey?.01:.0018)),p.x,p.y)},{passive:false});
+  svg.addEventListener('pointerdown',e=>{if(e.button>0)return;pts.set(e.pointerId,{x:e.clientX,y:e.clientY});moved=false;start={v:{...v},pts:new Map([...pts].map(([k,q])=>[k,{...q}]))}});
+  svg.addEventListener('pointermove',e=>{if(!pts.has(e.pointerId))return;
+    if(e.pointerType==='touch'&&!svg.classList.contains('zoomed')&&pts.size<2&&getComputedStyle(svg).touchAction!=='none')return;
+    pts.set(e.pointerId,{x:e.clientX,y:e.clientY});const ids=[...pts.keys()];
+    if(ids.length===1){const s0=start.pts.get(ids[0]);if(!s0)return;const dx=e.clientX-s0.x,dy=e.clientY-s0.y;if(!moved&&Math.hypot(dx,dy)<7)return;
+      if(!moved){moved=true;try{svg.setPointerCapture(e.pointerId)}catch(_){}svg.classList.add('drag')}
+      const u=unit();v.x=start.v.x-dx*u;v.y=start.v.y-dy*u;clamp();apply()}
+    else if(ids.length===2){const [a,b]=ids.map(i=>pts.get(i)),[a0,b0]=ids.map(i=>start.pts.get(i));if(!a0||!b0)return;moved=true;
+      const d0=Math.hypot(a0.x-b0.x,a0.y-b0.y),d1=Math.hypot(a.x-b.x,a.y-b.y);if(d0<10)return;
+      v={...start.v};const m0=toSvg((a0.x+b0.x)/2,(a0.y+b0.y)/2);zoomAt(d0/d1,m0.x,m0.y);
+      const u=unit();v.x-=((a.x+b.x)-(a0.x+b0.x))/2*u;v.y-=((a.y+b.y)-(a0.y+b0.y))/2*u;clamp();apply()}});
+  const up=e=>{if(!pts.has(e.pointerId))return;pts.delete(e.pointerId);if(moved)lastDrag=Date.now();svg.classList.remove('drag');start={v:{...v},pts:new Map([...pts].map(([k,q])=>[k,{...q}]))};if(!pts.size)moved=false};
+  svg.addEventListener('pointerup',up);svg.addEventListener('pointercancel',up);
+  svg.addEventListener('click',e=>{if(Date.now()-lastDrag<250){e.stopPropagation();e.preventDefault()}},true);
+  $('#zoom').addEventListener('click',e=>{const b=e.target.closest('[data-z]');if(!b)return;const c={x:v.x+v.w/2,y:v.y+v.h/2};
+    if(b.dataset.z==='fit'){v={...HOME};apply()}else zoomAt(b.dataset.z==='in'?.75:1/.75,c.x,c.y)});
+  window.addEventListener('keydown',e=>{if(e.target.closest&&e.target.closest('input,textarea')||!$('#modal').hidden)return;if(e.key==='+'||e.key==='='){const c={x:v.x+v.w/2,y:v.y+v.h/2};zoomAt(.8,c.x,c.y)}else if(e.key==='-'){const c={x:v.x+v.w/2,y:v.y+v.h/2};zoomAt(1.25,c.x,c.y)}else if(e.key==='0'){v={...HOME};apply()}});
+})();
+$('#board').addEventListener('click',ev=>{if(!G)return;if(ev.target.closest('[data-ok]')){confirmBuild();return}if(ev.target.closest('[data-no]')){ui.pend=null;render();return}const el=ev.target.closest('[data-v],[data-e],[data-t]');if(!el)return;if(el.dataset.v!==undefined)clickV(+el.dataset.v);else if(el.dataset.e!==undefined)clickE(+el.dataset.e);else clickT(+el.dataset.t)});
+$('#acts').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;act(b.dataset.act)});
+new ResizeObserver(()=>document.documentElement.style.setProperty('--barh',$('#bar').offsetHeight+'px')).observe($('#bar'));
+$('#bar').addEventListener('click',ev=>{const b=ev.target.closest('[data-act]');if(!b||b.disabled)return;if(b.dataset.act==='play')humanPlay(+b.dataset.i);else act(b.dataset.act)});
+$('#modal').addEventListener('click',ev=>{const b=ev.target.closest('[data-m]');if(b&&!b.disabled&&modalH)modalH(b.dataset.m)});
+const POPI={house:'<svg viewBox="-12 -14 24 26">'+house(PCOL[0])+'</svg>',city:'<svg viewBox="-15 -19 30 31">'+keep(PCOL[0])+'</svg>',
+ vp:'<svg viewBox="0 0 24 24"><rect x="4" y="2" width="16" height="20" rx="3" fill="#7b3fc7"/><text x="12" y="16" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="10" fill="#fff">+1</text></svg>',
+ road:'<svg viewBox="0 0 24 24"><path d="M3 18 L9 9 L15 14 L21 5" fill="none" stroke="#1b1b1b" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M3 18 L9 9 L15 14 L21 5" fill="none" stroke="#ff6b3d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+ army:'<svg viewBox="0 0 24 24"><path d="M12 2 L20 6 V12 C20 17 16 20 12 22 C8 20 4 17 4 12 V6Z" fill="#d9a514" stroke="#7a5a00" stroke-width="1.5"/><path d="M8 12 L11 15 L16 9" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></svg>'};
+let popKind=null;
+function closePop(){$('#pop').hidden=true;popKind=null;document.querySelectorAll('.rb').forEach(b=>b.classList.remove('on'))}
+function openPop(kind,btn,html){if(popKind===kind){closePop();return}closePop();const P=$('#pop');P.innerHTML=html;P.hidden=false;popKind=kind;btn.classList.add('on');
+  const r=btn.getBoundingClientRect(),w=P.offsetWidth,h=P.offsetHeight;let x=r.right+10,y=r.top;if(x+w>innerWidth-8){x=Math.max(8,r.left);y=r.bottom+10}y=Math.min(y,innerHeight-h-8);P.style.left=x+'px';P.style.top=Math.max(8,y)+'px'}
+$('#rbMenu').addEventListener('click',e=>openPop('menu',e.currentTarget,`<button class="mi" data-p="home">Home</button><button class="mi" data-p="settings">Settings</button><button class="mi" data-p="pause" ${G&&G.phase==='play'?'':'disabled'}>Pause game</button><button class="mi" data-p="rules">How to play</button><button class="mi warn" data-p="new">New game</button>`));
+$('#rbBook').addEventListener('click',()=>{closePop();if(pending||!$('#modal').hidden)return;showRules(false)});
+$('#rbLog').addEventListener('click',e=>openPop('log',e.currentTarget,`<h3>Game log</h3><div id="logpop">${G?G.log.slice(0,60).map(l=>`<div>${l}</div>`).join(''):'No game yet.'}</div>`));
+$('#rbInfo').addEventListener('click',e=>{const me=G?vp(0):0;openPop('info',e.currentTarget,`<h3>Points</h3><p style="margin:0">Reach <b>${WINVP()} points</b> to win.${G?` You have <b>${me}</b>.`:''}</p><div class="pts"><span>${POPI.house}</span><span>Settlement</span><b>+1</b><span>${POPI.city}</span><span>City</span><b>+2</b><span>${POPI.vp}</span><span>Victory Point card</span><b>+1</b><span>${POPI.road}</span><span>Longest Road</span><b>+2</b><span>${POPI.army}</span><span>Largest Army</span><b>+2</b></div>`)});
+const fsOk=!!(document.fullscreenEnabled&&document.documentElement.requestFullscreen);if(!fsOk)$('#rbFull').hidden=true;
+$('#rbFull').addEventListener('click',()=>{closePop();try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{})}catch(e){}});
+$('#pop').addEventListener('click',ev=>{const b=ev.target.closest('[data-p]');if(!b||b.disabled)return;const k=b.dataset.p;closePop();
+  if(!$('#modal').hidden&&k!=='new')return;
+  if(k==='home'){HOME.save=null;showHome();return}if(k==='new')showStart();else if(k==='rules'){if(!pending)showRules(false)}else if(k==='pause')showPause();else if(k==='settings')showSettings()});
+document.addEventListener('click',ev=>{if(popKind&&!ev.target.closest('#pop,.rb'))closePop()});
+document.addEventListener('keydown',ev=>{if(ev.key==='Escape')closePop()});
+function showPause(){paused=true;if(turnEnd){pauseLeft=turnEnd-Date.now();turnEnd=0}modal(`<h2>Game paused</h2><p>The rivals are waiting for you.</p><div class="row"><button class="pri" data-m="x">Resume</button></div>`,()=>{paused=false;if(pauseLeft>0){turnEnd=Date.now()+pauseLeft;pauseLeft=0}closeModal()})}
+function showSettings(){const seg=(k,vals,cur)=>`<div class="seg">${vals.map(([v,l])=>`<button data-m="${k}:${v}" class="${String(cur)===String(v)?'on':''}">${l}</button>`).join('')}</div>`;
+  const draw=()=>modal(`<h2>Settings</h2><h3>Rival skill</h3>${seg('d',[['easy','Easy'],['normal','Normal'],['hard','Hard']],G?G.diff:pickDiff)}<h3>Rival speed</h3>${seg('s',[[1,'Relaxed'],[0.45,'Quick']],speed)}<h3>Your turn timer</h3>${seg('t',[[0,'Off'],[45,'45 sec'],[60,'1 min'],[180,'3 min']],turnSecs)}<p class="mute">When time runs out, the game rolls for you if needed and ends your turn.</p><p class="mute">Changes apply right away.</p><div class="row"><button class="pri" data-m="x">Done</button></div>`,m=>{
+    if(m==='x'){closeModal();render();return}const [k,v]=m.split(':');if(k==='t'){turnSecs=+v;try{localStorage.setItem('hexhold-timer',v)}catch(e){}if(G&&G.cur===0&&G.phase==='play')turnEnd=turnSecs?Date.now()+turnSecs*1000:0}else if(k==='d'){pickDiff=v;if(G){G.diff=v;G.players.forEach(P=>{if(P.bot)P.diff=v})}}else{speed=+v;pickSpeed=+v;if(G)G.spd=+v}draw()});draw()}
+
+function tmrText(){const el=$('#tmr');if(!el)return -1;if(paused&&pauseLeft>0){const l=Math.ceil(pauseLeft/1000);el.textContent=`${Math.floor(l/60)}:${String(l%60).padStart(2,'0')}`;return -1}if(!G||G.phase!=='play'||G.cur!==0||!turnEnd){el.textContent='';return -1}
+  const left=Math.max(0,Math.ceil((turnEnd-Date.now())/1000));el.textContent=`${Math.floor(left/60)}:${String(left%60).padStart(2,'0')}`;el.parentElement.classList.toggle('low',left<=10);return left}
+function tick(){if(!G||G.phase!=='play'||G.cur!==0||!turnEnd){tmrText();return}
+  const left=tmrText();
+  if(left!==0||busy||paused)return;
+  if(pending&&pending.kind==='storm'){ui.mode=null;const pr=pending;pending=null;log('Time ran out, so the robber was placed for you.');moveStorm(0,botStormTile(0)).then(()=>{pr.res();render()});return}
+  if(pending||ui.free)return;
+  if(!$('#modal').hidden){const h=$('#mbox h2')?.textContent||'';if(/Trade|Year of Plenty|Monopoly|Settings|How to play/.test(h))closeModal();else return}
+  ui={mode:null,free:0};
+  if(!G.rolled){busy=true;log('Time ran out, so the dice were rolled for you.');doRoll(0).then(()=>{busy=false;render()});return}
+  log('Time ran out. Your turn ended.');turnEnd=0;endTurn()}
+setInterval(tick,250);
+function resume(){G.players.forEach((P,i)=>P.c=PCOL[i]);if(!G.order){const f=G.players.map((_,i)=>i);G.order=[...f,...f.slice().reverse()]}G.weather={k:'clear'};speed=G.spd||1;pickDiff=G.diff;pickSpeed=speed;ui={mode:null,free:0};busy=false;pending=null;
+  if(G.phase==='setup')runSetup();else if(G.phase==='play'){if(G.players[G.cur].bot)botTurn(G.cur);else{turnEnd=turnSecs?Date.now()+turnSecs*1000:0;render()}}else{render();showWin()}}
+function start(data){let g=data&&data.G?JSON.parse(data.G):null;if(!g){try{g=JSON.parse(localStorage.getItem('hexhold-v1')||'null')}catch(e){g=null}}
+  HOME.save=g&&g.phase&&g.tiles&&g.phase!=='over'?g:null;render();showHome();whoAmI()}
+
+/* ---------- home screen ---------- */
+const STANDALONE=true;
+const HOME={mode:'solo',me:null,acct:null,guest:false,save:null};
+const lsGet=k=>{try{return localStorage.getItem(k)}catch(_){return null}},lsSet=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(_){}};
+const isOut=()=>lsGet('hexhold-out')==='1';
+function applyId(){HOME.me=(HOME.acct&&HOME.acct.id&&!isOut())?HOME.acct:null}
+const CHARS=[['woodcutter','Woodcutter'],['brickmaker','Brickmaker'],['shepherdess','Shepherdess'],['farmer','Farmer'],['miner','Miner'],['merchant','Merchant']];
+const charImg=k=>`assets/char-${k}.jpg`;
+function myChar(){let i=0;try{i=+(localStorage.getItem('hexhold-char')||0)}catch(e){}return (i>=0&&i<CHARS.length)?i:0}
+function seatChars(){const m=myChar(),rest=CHARS.map((_,i)=>i).filter(i=>i!==m);return [m,...rest]}
+const faceStyle=k=>`background-image:url('${charImg(k)}')`;
+function stats(){try{return JSON.parse(localStorage.getItem('hexhold-stats')||'{}')}catch(e){return {}}}
+function recordResult(won){const st=stats();st.games=(st.games||0)+1;st.wins=(st.wins||0)+(won?1:0);st.xp=(st.xp||0)+(won?100:25);st.streak=won?(st.streak||0)+1:0;st.best=Math.max(st.best||0,st.streak);st.ach=st.ach||{};
+  if(won&&G){if(!st.fast||G.round<st.fast)st.fast=G.round;if(G.players.some(P=>P.bot&&P.diff==='hard'))st.ach.tough=1;if(G.round<=12)st.ach.quick=1;if(G.titles.road===0)st.ach.roads=1;if(G.titles.army===0)st.ach.army=1}try{localStorage.setItem('hexhold-stats',JSON.stringify(st))}catch(e){}}
+function homeIsle(){const g=$('#hisle');if(!g||g.childNodes.length)return;const ks=['woods','fields','meadow','pits','quarry','fields','woods'],pos=[[0,0],[1,0],[-1,0],[.5,-1],[-.5,-1],[.5,1],[-.5,1]],r=46;
+  g.innerHTML=`<ellipse cx="0" cy="70" rx="260" ry="40" fill="#0005"/>`+pos.map(([q,rr],i)=>{const x=q*r*S3,y=rr*r*1.5;return `<g transform="translate(${x},${y})"><polygon points="${hexPts(0,0,r*1.1)}" fill="#ecd59c"/><image href="${IMG[ks[i]]}" x="${-r*.95*S3/2}" y="${-r*.95}" width="${r*.95*S3}" height="${r*1.9}" preserveAspectRatio="none" clip-path="url(#hclip)"/></g>`}).join('')
+   +`<g transform="translate(${.5*r*S3*.5},${-r*.5}) scale(2.4)" filter="url(#pcs)">${house(PCOL[0])}</g><g transform="translate(${-r*S3*.62},${r*.4}) scale(2.2)">${keep(PCOL[1])}</g>`;
+  const d=document.createElementNS('http://www.w3.org/2000/svg','clipPath');d.id='hclip';d.innerHTML=`<polygon points="${hexPts(0,0,r*.95)}"/>`;$('#home .hsky defs').append(d)}
+function drawHome(){const st=stats(),xp=st.xp||0,lv=1+Math.floor(xp/200),me=HOME.me,signed=!!(me&&me.id);
+  $('#hav').style.backgroundImage=`url('${charImg(CHARS[myChar()][0])}')`;$('#hname').textContent=myName();
+  $('#hlv').textContent='Level '+lv;$('#hxp').style.width=((xp%200)/2)+'%';
+  $('#hstat').textContent=st.games?`${st.wins||0} wins · ${st.games} games`:'No games yet';
+  if(!signed&&HOME.mode==='online')HOME.mode='solo';
+  document.querySelectorAll('.hmode [data-h]').forEach(b=>{b.setAttribute('aria-selected',b.dataset.h===HOME.mode);b.classList.toggle('lock',b.dataset.h==='online'&&!signed)});
+  const c=$('#hcenter'),go=$('#hgo'),nw=$('#hnew'),msg=$('#hmsg');
+  if(STANDALONE&&!HOME.guest){HOME.guest=true}
+  if(!signed&&!HOME.guest){$('#hisle').style.display='';c.innerHTML=`<div class="hcard"><h2>Welcome to Rob &amp; Roll</h2><p>Sign in with your Claude account to keep your name and play online with friends. Or jump straight in as a guest against bots.</p><div class="row"><button class="pri" data-h="signin">Sign in</button><button data-h="signup">Sign up</button></div><div class="row" style="margin-top:8px"><button data-h="guest">Play as guest</button></div><p class="mute" style="margin:12px 0 0;font-size:12px">Rob &amp; Roll uses your Claude account. You never type a password here.</p></div>`;
+    go.hidden=true;nw.hidden=true;msg.textContent='';return}
+  if(!c.querySelector('.chsel')){const ci=myChar();c.innerHTML=`<div class="chsel"><div class="chrow"><div class="stage hchar" data-h="avatar" title="Change your avatar in your profile"><div class="ccard idle" id="ccard"><div class="edge"></div><img id="cimg" alt=""><div class="glare"></div></div></div></div><p class="chname" id="cname"></p></div>`}
+  {const ci=myChar();$('#cimg').src=charImg(CHARS[ci][0]);$('#cimg').alt=CHARS[ci][1];$('#cname').textContent=CHARS[ci][1]}
+  $('#hisle').style.display='none';go.hidden=false;
+  if(HOME.mode==='online'){go.disabled=true;nw.hidden=true;msg.textContent='Online games with friends are coming in the next update.';return}
+  if(STANDALONE){go.disabled=false;const sv=HOME.save||(G&&G.tiles&&G.phase&&G.phase!=='over'&&!AUTO);go.firstChild.textContent=sv?'Continue ':'Play ';nw.hidden=!sv;msg.textContent='Play against bots right in your browser. Accounts and online games are coming soon.';return}
+  go.disabled=false;const sv=HOME.save||(G&&G.tiles&&G.phase&&G.phase!=='over'&&!AUTO);go.firstChild.textContent=sv?'Continue ':'Play ';nw.hidden=!sv;
+  msg.innerHTML=signed?'':'Playing as a guest: Solo against bots. <button class="lnk" data-h="signin">Sign in</button> to play online.'}
+function showHome(){closeModal();$('#win').hidden=true;closePop();paused=true;if(turnEnd){pauseLeft=turnEnd-Date.now();turnEnd=0}$('#home').hidden=false;homeIsle();drawHome()}
+function leaveHome(){$('#home').hidden=true;paused=false;if(pauseLeft>0){turnEnd=Date.now()+pauseLeft;pauseLeft=0}}
+$('#home').addEventListener('click',e=>{if(e.target.closest('.hprof')){showProfile();return}const b=e.target.closest('[data-h]');
+  if(b){const k=b.dataset.h;if(k==='signin'||k==='signup'){showAuth(k==='signin'?'in':'up');return}if(k==='avatar'){profPick=true;showProfile();return}if(k==='guest'){HOME.guest=true;try{sessionStorage.setItem('hexhold-guest','1')}catch(_){}drawHome();return}
+    if(k==='online'&&STANDALONE){$('#hmsg').textContent='Online games with friends are coming soon.';return}
+    if(k==='online'&&!(HOME.me&&HOME.me.id)){$('#hmsg').textContent='Sign in to play online with real players. Guests play Solo against bots.';return}
+    HOME.mode=k;drawHome();return}
+  if(e.target.closest('#hgo')){if(HOME.mode!=='solo')return;leaveHome();if(HOME.save){G=HOME.save;HOME.save=null;resume()}else if(G&&G.phase&&G.phase!=='over'){render()}else showStart();return}
+  if(e.target.closest('#hnew')){leaveHome();HOME.save=null;showStart()}});
+(()=>{const H=$('#home');let raf=0,last=null,idleT=0;
+  const tilt=()=>{raf=0;const c=$('#ccard');if(!c||!last)return;const r=c.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
+    const nx=Math.max(-1,Math.min(1,(last.x-cx)/(innerWidth/2))),ny=Math.max(-1,Math.min(1,(last.y-cy)/(innerHeight/2)));
+    c.classList.remove('idle');c.style.transform=`rotateY(${(nx*28).toFixed(1)}deg) rotateX(${(-ny*16).toFixed(1)}deg)`;
+    const g=c.querySelector('.glare');g.style.setProperty('--gx',(50+nx*40)+'%');g.style.setProperty('--gy',(35+ny*35)+'%')};
+  H.addEventListener('pointermove',e=>{last={x:e.clientX,y:e.clientY};if(!raf)raf=requestAnimationFrame(tilt);clearTimeout(idleT);idleT=setTimeout(()=>{const c=$('#ccard');if(c){c.style.transform='';c.classList.add('idle')}},2500)});
+  H.addEventListener('pointerleave',()=>{const c=$('#ccard');if(c){c.style.transform='';c.classList.add('idle')}});
+  H.addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){const b=H.querySelector(`[data-h=${e.key==='ArrowRight'?'next':'prev'}]`);if(b){e.preventDefault();b.click()}}});
+})();
+async function whoAmI(){try{HOME.guest=sessionStorage.getItem('hexhold-guest')==='1'}catch(_){}
+  drawHome();if(!window.claude?.use)return;
+  try{const u=await window.claude.use('user');if(u){const me=await u.me();HOME.acct=me&&me.id?me:null;applyId();drawHome();if(!$('#auth').hidden)drawAuth();if(!$('#profile').hidden)drawProfile()}}catch(_){}}
+
+/* ---------- new game setup screen ---------- */
+const BACK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H5M11 5l-7 7 7 7"/></svg>';
+const DIFFN={easy:'Easy',normal:'Normal',hard:'Hard'};
+function loadCfg(){let c=null;try{c=JSON.parse(localStorage.getItem('hexhold-setup')||'null')}catch(e){}
+  return Object.assign({vp:10,map:'classic',random:true,firstRandom:true,friendly:false,balanced:false,bots:[{diff:pickDiff},{diff:pickDiff},{diff:pickDiff}]},c||{})}
+const CFG=loadCfg();
+function saveCfg(){try{localStorage.setItem('hexhold-setup',JSON.stringify(CFG))}catch(e){}}
+function islePreview(mk){const b=genBoard(mk,mk==='classic'?11:mk==='shepherd'?22:33),r=14,k=r/S;
+  const tiles=b.tiles.map(t=>`<polygon points="${hexPts(t.x*k,t.y*k,r*.98)}" fill="${TER[t.t].c}" stroke="#fbf3dc" stroke-width="1.5"/>`).join('');
+  const ports=b.harbors.map(h=>`<circle cx="${(h.x*k).toFixed(1)}" cy="${(h.y*k).toFixed(1)}" r="4" fill="#fff" stroke="#1d2a2f" stroke-width="1.2"/>`).join('');
+  return `<svg viewBox="-80 -66 160 132" aria-hidden="true"><polygon points="${hexPts(0,0,r*5.4)}" fill="#2f8fa6" transform="rotate(30)"/>${tiles}${ports}</svg>`}
+function showSetup(){closeModal();$('#home').hidden=true;paused=true;const el=$('#setup');el.hidden=false;drawSetup()}
+function drawSetup(){const el=$('#setup'),sc=seatChars(),tog=(k,t,d)=>`<button class="tog" data-s="t:${k}" aria-pressed="${!!CFG[k]}"><span class="bx"></span><b>${t}</b><small>${d}</small></button>`;
+  el.innerHTML=`<div class="sbar"><button class="sback" data-s="back" aria-label="Back to home">${BACK}</button><h2>New game</h2><span style="width:56px"></span></div>
+  <div class="sbody"><div class="spanel"><div class="sgrid">
+   <div class="scol"><h3>Game options</h3>
+     <div class="vpbox"><label for="vpr"><span>Points to win</span><span id="vpv">${CFG.vp}</span></label><input id="vpr" type="range" min="6" max="15" step="1" value="${CFG.vp}"></div>
+     ${tog('firstRandom','Random first player','Anyone may go first, not always you.')}
+     ${tog('friendly','Friendly robber','The robber can’t be put next to anyone with 2 points or less.')}
+     ${tog('balanced','Balanced dice','Rolls come from a shuffled deck of all 36 dice results, so streaks are rarer.')}
+     ${tog('random','Random map','Off: the same island every game, good for learning.')}
+     <h3 style="margin-top:12px">Rival speed</h3><div class="sseg"><button data-s="spd:1" class="${pickSpeed===1?'on':''}">Relaxed</button><button data-s="spd:0.45" class="${pickSpeed!==1?'on':''}">Quick</button></div>
+     <div class="sseg" style="margin-top:10px"><button data-s="rules">How to play</button></div></div>
+   <div class="scol"><h3>Players (${CFG.bots.length+1})</h3>
+     <div class="prow2"><span class="face" style="--c:${PCOL[0]};${faceStyle(CHARS[sc[0]][0])}"></span><span class="who">${esc(myName())}<small>${CHARS[sc[0]][1]}</small></span><span></span><span></span></div>
+     ${CFG.bots.map((b,i)=>`<div class="prow2"><span class="face" style="--c:${PCOL[i+1]};${faceStyle(CHARS[sc[i+1]][0])}"></span><span class="who">${NAMES[i+1]}<small>${CHARS[sc[i+1]][1]} · bot</small></span><button class="dbtn ${b.diff}" data-s="d:${i}" aria-label="${NAMES[i+1]} skill: ${DIFFN[b.diff]}. Tap to change">${DIFFN[b.diff]}</button><button class="xbtn" data-s="x:${i}" ${CFG.bots.length<=2?'disabled':''} aria-label="Remove ${NAMES[i+1]}">✕</button></div>`).join('')}
+     ${CFG.bots.length<3?'<button class="addb" data-s="add">Add bot</button>':''}
+     <p style="font-size:12px;color:#c9d6d8;margin:8px 0 0">Tap a skill to change it. 3 or 4 players.</p></div>
+   <div class="scol isles">${Object.entries(MAPS).map(([k,M])=>`<button class="isle" data-s="map:${k}" aria-pressed="${CFG.map===k}"><b>${M.n}</b>${islePreview(k)}<p>${M.d}</p><small>3–4 players</small></button>`).join('')}</div>
+  </div></div></div>
+  <button class="hbig sgo" data-s="go">Start game</button>`;
+  const r=$('#vpr');r.addEventListener('input',()=>{CFG.vp=+r.value;$('#vpv').textContent=r.value;saveCfg()})}
+const esc=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function myName(){if(STANDALONE)return lsGet('hexhold-nick')||'Player';if(!(HOME.me&&HOME.me.id))return 'Guest';return lsGet('hexhold-nick')||HOME.me.name||'You'}
+$('#win').addEventListener('click',e=>{const b=e.target.closest('[data-w]');if(!b)return;const k=b.dataset.w;$('#win').hidden=true;if(k==='prog')showProfile();else if(k==='new')showStart()});
+$('#setup').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(!b||b.disabled)return;const [k,v]=b.dataset.s.split(':');
+  if(k==='back'){$('#setup').hidden=true;showHome();return}
+  if(k==='rules'){showRules(false);return}
+  if(k==='go'){saveCfg();$('#setup').hidden=true;paused=false;HOME.save=null;newGame(pickDiff,pickSpeed,JSON.parse(JSON.stringify(CFG)));return}
+  if(k==='t')CFG[v]=!CFG[v];else if(k==='spd')pickSpeed=+v;else if(k==='map')CFG.map=v;
+  else if(k==='d'){const o=['easy','normal','hard'],i=+v;CFG.bots[i].diff=o[(o.indexOf(CFG.bots[i].diff)+1)%3]}
+  else if(k==='x'){if(CFG.bots.length>2)CFG.bots.splice(+v,1)}else if(k==='add'){if(CFG.bots.length<3)CFG.bots.push({diff:'normal'})}
+  saveCfg();drawSetup()});
+
+/* ---------- profile ---------- */
+const ACH=[['first','First win','Win a game','🏆',st=>st.wins>=1],['settler','Settler','Play 5 games','🏠',st=>st.games>=5],['veteran','Veteran','Play 25 games','⭐',st=>st.games>=25],
+  ['champ','Champion','Win 10 games','👑',st=>st.wins>=10],['tough','Tough rival','Beat a Hard bot','💪',st=>st.ach&&st.ach.tough],['quick','Quick win','Win in 12 rounds or less','⚡',st=>st.ach&&st.ach.quick],
+  ['roads','Road builder','Win holding Longest Road','🛣️',st=>st.ach&&st.ach.roads],['army','General','Win holding Largest Army','🛡️',st=>st.ach&&st.ach.army]];
+function showProfile(){$('#home').hidden=true;$('#auth').hidden=true;$('#profile').hidden=false;drawProfile()}
+function drawProfile(){const st=stats(),xp=st.xp||0,lv=1+Math.floor(xp/200),ci=myChar(),signed=!!(HOME.me&&HOME.me.id),g=st.games||0,w=st.wins||0;
+  $('#profile').innerHTML=`<div class="sbar"><button class="sback" data-p2="back" aria-label="Back to home">${BACK}</button><h2>Player profile</h2><span style="width:56px"></span></div>
+  <div class="sbody"><div class="spanel"><div class="pgrid">
+    <div class="pchar ${profPick?'picking':''}"><img src="${charImg(CHARS[ci][0])}" alt="${CHARS[ci][1]}"><b style="font:600 20px Fredoka,sans-serif">${CHARS[ci][1]}</b>${profPick?`<p style="margin:0;font-weight:700;color:#c9d6d8">Pick your avatar</p>${avGrid(ci,'data-p2="av:',true)}<button data-p2="pickx" class="alt" style="background:#ffffff14;color:#fff;box-shadow:none">Done</button>`:`<button class="pchg" data-p2="pick">Change avatar</button>`}</div>
+    <div class="pinfo"><h3>${esc(myName())}</h3><p class="sub">${STANDALONE?'Solo player · Accounts are coming soon':signed?'Signed in with your Claude account':'Guest player · Solo against bots only'}</p>
+      <div class="hlvl" style="font-size:15px"><span>Level ${lv}</span><div class="hbar" style="width:180px;height:10px"><i style="width:${(xp%200)/2}%"></i></div><span style="color:#c9d6d8">${xp%200}/200 XP</span></div>
+      <div class="stats"><div class="stat"><b>${g}</b><span>Games</span></div><div class="stat"><b>${w}</b><span>Wins</span></div><div class="stat"><b>${g?Math.round(w/g*100):0}%</b><span>Win rate</span></div><div class="stat"><b>${st.best||0}</b><span>Best streak</span></div><div class="stat"><b>${st.fast||'–'}</b><span>Fastest win (rounds)</span></div></div>
+      <h3 style="font-size:18px;color:#ffd76a">Achievements</h3>
+      <div class="achs">${ACH.map(a=>`<div class="ach ${a[4](st)?'on':''}"><i aria-hidden="true">${a[3]}</i><span><b>${a[1]}</b><small>${a[2]}</small></span></div>`).join('')}</div>
+      <div class="pacts">${STANDALONE?'<button data-p2="rename">Change name</button>':signed?'<button data-p2="logout">Log out</button>':'<button data-p2="signin">Sign in</button><button data-p2="signup">Sign up</button>'}<button class="danger" data-p2="reset">Reset progress</button></div>
+      <p style="font-size:12px;color:#c9d6d8;margin:6px 0 0">Progress is saved in this browser.</p></div>
+  </div></div></div>`}
+function confirmBox(title,text,yes,fn){modal(`<h2>${title}</h2><p>${text}</p><div class="row"><button data-m="n">No</button><button class="pri" data-m="y">${yes}</button></div>`,m=>{closeModal();if(m==='y')fn()})}
+$('#profile').addEventListener('click',e=>{const b=e.target.closest('[data-p2]');if(!b)return;const k=b.dataset.p2;
+  if(k==='back'){profPick=false;$('#profile').hidden=true;showHome();return}
+  if(k==='rename'){modal(`<h2>Change name</h2><p>This is the name the bots and the player bar show.</p><input id="rnm" maxlength="20" value="${esc(lsGet('hexhold-nick')||'')}" placeholder="Your name" style="font:700 17px Nunito,sans-serif;padding:10px 12px;border-radius:10px;border:2px solid var(--line);width:100%;box-sizing:border-box"><div class="row" style="margin-top:12px"><button data-m="n">Cancel</button><button class="pri" data-m="y">Save</button></div>`,m=>{if(m==='y'){const v=($('#rnm').value||'').trim().slice(0,20);lsSet('hexhold-nick',v||null)}closeModal();drawProfile()});setTimeout(()=>$('#rnm')?.focus(),30);return}
+  if(k==='pick'){profPick=true;drawProfile();return}if(k==='pickx'){profPick=false;drawProfile();return}
+  if(k.startsWith('av:')){lsSet('hexhold-char',k.slice(3));drawProfile();return}
+  if(k==='signin'||k==='signup'){$('#profile').hidden=true;showAuth(k==='signin'?'in':'up');return}
+  if(k==='logout'){confirmBox('Log out','Do you really want to log out? You\u2019ll play as a guest on this device until you sign in again. Your level and stats stay saved here. This doesn\u2019t sign you out of claude.ai.','Yes, log out',()=>{lsSet('hexhold-out','1');applyId();HOME.guest=false;try{sessionStorage.removeItem('hexhold-guest')}catch(_){}HOME.mode='solo';profPick=false;$('#profile').hidden=true;showHome()});return}
+  if(k==='reset'){confirmBox('Reset progress','Do you really want to reset your level, stats and achievements? This can’t be undone.','Yes, reset',()=>{try{localStorage.removeItem('hexhold-stats')}catch(_){}drawProfile()});return}
+  if(k==='leave'){confirmBox('Leave guest mode','Do you really want to leave guest mode? Your progress on this browser stays.','Yes',()=>{HOME.guest=false;try{sessionStorage.removeItem('hexhold-guest')}catch(_){}$('#profile').hidden=true;showHome()});return}});
+
+/* ---------- sign in / sign up ---------- */
+let profPick=false,authMode='in',authAv=null;
+function avGrid(sel,attr,short){return `<div class="avgrid">${CHARS.map((c,i)=>`<button class="avpick" ${attr}${i}" aria-pressed="${i===sel}" aria-label="${c[1]}"><img src="${charImg(c[0])}" alt="">${c[1]}</button>`).join('')}</div>`}
+function showAuth(m){authMode=m||'in';authAv=null;$('#home').hidden=true;$('#profile').hidden=true;paused=true;$('#auth').hidden=false;drawAuth()}
+function drawAuth(){const A=HOME.acct,el=$('#auth'),up=authMode==='up',back=`<div class="sbar"><button class="sback" data-a="back" aria-label="Back to home">${BACK}</button><h2>${up?'Sign up':'Sign in'}</h2><span style="width:56px"></span></div>`;
+  const claudeLink=`<a class="hlink" href="https://claude.ai/login" target="_blank" rel="noopener">${up?'Create a free Claude account':'Sign in with Claude'}</a><button class="alt" data-a="recheck">I’ve signed in, check again</button>`;
+  if(!up){el.innerHTML=back+`<div class="sbody"><div class="spanel"><div class="acard"><h1>Rob <span class="amp">&amp;</span> Roll</h1>
+    ${A?`<p>Welcome back! We found your Claude account.</p><div class="aid"><span class="face" style="${faceStyle(CHARS[myChar()][0])}"></span><div><b>${esc(lsGet('hexhold-nick')||A.name||'Player')}</b><small>Claude account</small></div></div><button class="hbig" data-a="in">Continue as ${esc(lsGet('hexhold-nick')||A.name||'Player')}</button>`
+       :`<p>Rob &amp; Roll signs you in with your Claude account, so there’s no new password to remember.</p>${claudeLink}`}
+    <div class="aor">or</div>
+    <button class="alt" data-a="up">New here? Create your player</button>
+    <button class="alt" data-a="guest">Play without an account</button>
+    <p class="anote">Rob &amp; Roll never asks for your password. Signing in happens on claude.ai.</p></div></div></div>`;return}
+  const sel=authAv??myChar(),nick=lsGet('hexhold-nick')||(A&&A.name)||'';
+  el.innerHTML=back+`<div class="sbody"><div class="spanel"><div class="acard"><h1>Create your player</h1>
+    <div class="astep"><h3><i>1</i>Claude account</h3>${A?`<span class="ok">✓ Using your Claude account${A.name?' ('+esc(A.name)+')':''}</span>`:`<p>You need a free Claude account. It keeps your name and lets you play online with friends.</p>${claudeLink}`}</div>
+    <div class="astep"><h3><i>2</i>Player name</h3><input id="anick" maxlength="20" autocomplete="nickname" placeholder="Your name in games" value="${esc(nick)}"></div>
+    <div class="astep"><h3><i>3</i>Choose your avatar</h3>${avGrid(sel,'data-a="av:')}</div>
+    <button class="hbig" data-a="make" ${A?'':'disabled'}>Create player</button>
+    ${A?'':'<p class="anote">Sign in to Claude first (step 1), then tap “I’ve signed in, check again”.</p>'}
+    <button class="alt" data-a="in2">Already have a player? Sign in</button></div></div></div>`}
+$('#auth').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const k=b.dataset.a;
+  const home=()=>{$('#auth').hidden=true;showHome()};
+  if(k==='back'){home();return}
+  if(k==='up'){authMode='up';drawAuth();return}if(k==='in2'){authMode='in';drawAuth();return}
+  if(k==='recheck'){whoAmI();b.textContent='Checking…';setTimeout(()=>{if(!$('#auth').hidden)drawAuth()},1500);return}
+  if(k==='guest'){HOME.guest=true;try{sessionStorage.setItem('hexhold-guest','1')}catch(_){}home();return}
+  if(k==='in'){lsSet('hexhold-out',null);applyId();HOME.guest=false;home();return}
+  if(k.startsWith('av:')){const n=$('#anick')?.value;authAv=+k.slice(3);drawAuth();if(n!=null)$('#anick').value=n;return}
+  if(k==='make'){const n=($('#anick').value||'').trim().slice(0,20);lsSet('hexhold-nick',n||null);if(authAv!=null)lsSet('hexhold-char',authAv);lsSet('hexhold-out',null);applyId();HOME.guest=false;home();return}});
+window.hexholdSelfPlay=(d,cfg)=>{AUTO=true;closeModal();leaveHome();$('#setup').hidden=true;$('#profile').hidden=true;$('#auth').hidden=true;newGame(d||'hard',0.01,cfg);return ()=>G};
+if(window.claude?.hot?.snapshot)window.claude.hot.snapshot(()=>({G:lastSave}));
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
