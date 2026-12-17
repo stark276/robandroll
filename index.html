@@ -163,6 +163,19 @@ header h1+p{display:none}
 .pc.cur .pcf{box-shadow:0 0 0 3px #ffd76a,0 0 18px #ffd76a99}
 @media(min-width:900px){main{grid-template-columns:52px minmax(0,1fr)!important}#side{display:none}}
 @media(max-width:899px){#side{display:none}#pbar{order:3;flex:1 0 100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 10px;padding:14px 0 18px 10px}.pc{min-width:0}.pci{min-width:0;flex:1}.pcn{min-width:0;max-width:none;font-size:13px;padding-right:18px}.pcf{width:50px;height:50px}#bankbar{order:2}#bankbar .bc{min-width:22px;height:22px;font-size:12px}}
+@media(max-width:520px){#pbar{gap:20px 6px;padding-left:8px}.pcf{width:46px;height:46px}.pc .rib{width:23px;height:23px;font-size:12px;line-height:19px;left:-9px;top:-9px}
+  .pcc span{min-width:18px;height:21px;font-size:12px;line-height:17px}.pcn{font-size:12.5px;line-height:1.15;padding:3px 13px 3px 8px;white-space:normal;align-items:center}
+  .pcn>span:first-child{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;white-space:normal}.pcs span{min-width:24px;font-size:12px;padding:1px 3px 2px}}
+/* rob-who popup */
+.vlist{display:grid;gap:8px;margin:12px 0 4px}
+.vlist button{display:grid;grid-template-columns:48px 1fr auto;gap:12px;align-items:center;text-align:left;padding:8px 12px 8px 8px;min-height:64px;background:#fff;color:#1d2a2f;border-radius:14px;box-shadow:inset 0 0 0 3px var(--c),0 3px 0 #0002;font:600 17px Fredoka,sans-serif}
+.vlist button:not(:disabled):hover{transform:translateY(-1px);box-shadow:inset 0 0 0 3px var(--c),0 5px 10px #0003}
+.vlist button:disabled{opacity:.5}
+.vlist .face{width:48px;height:48px;box-shadow:0 0 0 3px var(--c)}
+.vlist .vn{overflow:hidden;text-overflow:ellipsis;overflow-wrap:anywhere}
+.vlist .vc{display:flex;align-items:center;gap:6px;font-size:20px;white-space:nowrap}
+.vlist .vc i{display:inline-block;width:20px;height:28px;border-radius:4px;background:linear-gradient(135deg,var(--c),#0005);border:2px solid #fff;box-shadow:0 0 0 1.5px var(--c);transform:rotate(-6deg)}
+.vlist .vc small{font-size:13px;color:#5a6b70;font-weight:600}
 /* ---- big yellow buttons ---- */
 #acts{display:flex;gap:16px;align-items:flex-end}
 .bigb{position:relative;width:78px;height:78px;min-height:0;padding:0;border-radius:16px;justify-content:center;background:linear-gradient(#f7c94a,#e3922c);color:#6b3a10;box-shadow:0 0 0 5px #3a3437,0 0 0 7px #0007,inset 0 -5px 0 #0002,0 10px 18px #0006}
@@ -606,8 +619,8 @@ async function sevenFlow(p){
   else{ui.mode='storm';render();await new Promise(res=>{pending={kind:'storm',res}})}
 }
 async function moveStorm(p,t){G.storm=t;const T=G.tiles[t];log(`${nm(p)} moved the robber to the ${TER[T.t].n}${T.n?' '+T.n:''}.`);
-  const vic=[...new Set(T.v.map(v=>G.verts[v].own).filter(o=>o>=0&&o!==p&&tot(G.players[o].hand)>0))];if(!vic.length)return;
-  let v=vic[0];if(vic.length>1)v=G.players[p].bot?vic.sort((a,b)=>vp(b)-vp(a)||tot(G.players[b].hand)-tot(G.players[a].hand))[0]:await chooseVictim(vic);
+  const near=[...new Set(T.v.map(v=>G.verts[v].own).filter(o=>o>=0&&o!==p))],vic=near.filter(o=>tot(G.players[o].hand)>0);if(!vic.length)return;
+  let v=vic[0];if(vic.length>1)v=G.players[p].bot||document.hidden?vic.sort((a,b)=>vp(b)-vp(a)||tot(G.players[b].hand)-tot(G.players[a].hand))[0]:await chooseVictim(vic,near);
   const h=G.players[v].hand,pool=RES.flatMap(r=>Array(h[r]).fill(r)),r=pool[rnd(pool.length)];h[r]--;G.players[p].hand[r]++;
   log(`${nm(p)} took ${p===0||v===0?'1 '+RN[r]:'a card'} from ${nm(v)}.`)}
 
@@ -717,7 +730,8 @@ function humanDiscard(k,remote){return new Promise(res=>{const d=zero(),H=G.play
     if(m==='ok'){if(tot(d)===k)finish(false);return}
     const r=m.slice(1);if(m[0]==='h'&&d[r]<H[r]&&tot(d)<k)d[r]++;if(m[0]==='t'&&d[r]>0)d[r]--;draw()});$('#mbox').classList.add('wide')};
   draw()})}
-function chooseVictim(vic){return new Promise(res=>modal(`<h2>Take a card</h2><p>Who do you take a card from?</p><div class="row">${vic.map(i=>`<button data-m="${i}"><span class="rc" style="--c:${PCOL[i]}"></span>${G.players[i].n} (${tot(G.players[i].hand)} cards)</button>`).join('')}</div>`,m=>{closeModal();res(+m)}))}
+function chooseVictim(vic,all){const row=i=>{const P=G.players[i],n=tot(P.hand);return `<button data-m="${i}" style="--c:${P.c}" ${n?'':'disabled'} aria-label="Rob ${esc(P.n)}, ${n} card${n===1?'':'s'}"><span class="face" style="${faceStyle(CHARS[P.ch??seatChars()[i]][0])}"></span><span class="vn">${esc(P.n)}</span><span class="vc">${n?`<i></i>${n} <small>card${n===1?'':'s'}</small>`:'<small>No cards</small>'}</span></button>`};
+  return new Promise(res=>modal(`<h2>Who do you rob?</h2><p>You take 1 random card from the player you pick.</p><div class="vlist">${(all||vic).map(row).join('')}</div>`,m=>{if(!vic.includes(+m))return;closeModal();res(+m)}))}
 function askHumanTrade(p,give,want){return new Promise(res=>{const H=G.players[0].hand,nmP=G.players[p].n,T=15000;let dl=Date.now()+T,note='';
   const orig={give:{...zero(),[want]:1},get:{...zero(),[give]:1}},tg={give:{...orig.give},get:{...orig.get}};
   const same=()=>RES.every(r=>tg.give[r]===orig.give[r]&&tg.get[r]===orig.get[r]);
@@ -908,8 +922,8 @@ function drawBoard(){const svg=$('#board');let s=`<defs><radialGradient id="sea"
 function roadSvg(E,c){const a=G.verts[E.a],b=G.verts[E.b],f=.16,x1=a.x+(b.x-a.x)*f,y1=a.y+(b.y-a.y)*f,x2=b.x+(a.x-b.x)*f,y2=b.y+(a.y-b.y)*f;
   const L=(dx,dy,col,w)=>`<line x1="${(x1+dx).toFixed(1)}" y1="${(y1+dy).toFixed(1)}" x2="${(x2+dx).toFixed(1)}" y2="${(y2+dy).toFixed(1)}" stroke="${col}" stroke-width="${w}" stroke-linecap="butt"/>`;
   return `<g filter="url(#pcs)">${L(1.5,3.2,'#1a110a',11)}${L(1.2,2.6,shade(c,.5),9)}${L(0,0,'#1a110a',11)}${L(0,0,c,8.4)}${L(-.6,-1.6,tint(c),2.4)}</g>`}
-function tokenSvg(t){if(!t.n)return '';const hot=t.n===6||t.n===8,p=PIPS[t.n],col=hot?'#c0291b':'#2a2a2a';
-  return `<g transform="translate(${t.x},${t.y+24})"><circle r="17" fill="#fbf3dc" stroke="#0003" stroke-width="1.5"/><text y="5" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="600" font-size="${hot?19:17}" fill="${col}">${t.n}</text><g fill="${col}">${Array.from({length:p},(_,i)=>`<circle cx="${(i-(p-1)/2)*4}" cy="11" r="1.4"/>`).join('')}</g></g>`}
+function tokenSvg(t){if(!t.n)return '';const hot=t.n===6||t.n===8,p=PIPS[t.n],col=hot?'#c0291b':'#141414';
+  return `<g transform="translate(${t.x},${t.y+24})"><circle r="19.5" cy="1.6" fill="#0006"/><circle r="19" fill="#fffdf6" stroke="#2b2118" stroke-width="2.2"/><text y="6.5" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="700" font-size="${hot?23:21}" fill="${col}">${t.n}</text><g fill="${col}">${Array.from({length:p},(_,i)=>`<circle cx="${(i-(p-1)/2)*4.4}" cy="13" r="1.7"/>`).join('')}</g></g>`}
 
 function statusText(){const P=G.players[G.cur];if(ui.pend&&G.cur===0)return `Build a ${ui.pend.k==='road'?'road':ui.pend.k==='keep'?'city':'settlement'} here? Tap ✓ to build or ✕ to cancel.`;
   if(G.phase==='over')return `${G.winner===0?'You win!':G.players[G.winner].n+' wins.'} Start a new game any time.`;
@@ -1027,7 +1041,7 @@ function tick(){if(!G||G.phase!=='play'||G.cur!==0||!turnEnd){tmrText();return}
   if(left!==0||busy||paused)return;
   if(pending&&pending.kind==='storm'){ui.mode=null;const pr=pending;pending=null;log('Time ran out, so the robber was placed for you.');moveStorm(0,botStormTile(0)).then(()=>{pr.res();render()});return}
   if(pending||ui.free)return;
-  if(!$('#modal').hidden){const h=$('#mbox h2')?.textContent||'';if(/Trade|Year of Plenty|Monopoly|Settings|How to play/.test(h))closeModal();else return}
+  if(!$('#modal').hidden){const h=$('#mbox h2')?.textContent||'';if(h==='Who do you rob?'){$('#mbox .vlist button:not(:disabled)')?.click();return}if(/Trade|Year of Plenty|Monopoly|Settings|How to play/.test(h))closeModal();else return}
   ui={mode:null,free:0};
   if(!G.rolled){busy=true;log('Time ran out, so the dice were rolled for you.');doRoll(0).then(()=>{busy=false;render()});return}
   log('Time ran out. Your turn ended.');turnEnd=0;endTurn()}
@@ -1266,7 +1280,7 @@ $('#auth').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='aem
 const ONL={beat:{},beatT:0,watchT:0,seenAt:0,code:null,room:null,unsub:null,me:0,auth:false,inGame:false,v:0,lastG:'',lastAsk:null,shownWin:false,waiters:{},pushT:0,err:'',busy:false,joinCode:''};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&ONL.code){sendBeat();if(G&&G.online)render()}});
 const TESTCID=/[?&]rrtest\b/.test(location.search);
-if(TESTCID)window.rrPeek=()=>({G,ONL:{...ONL,room:null},ui,busy,turnEnd});
+if(TESTCID)window.rrPeek=()=>({G,ONL:{...ONL,room:null},ui,busy,turnEnd});if(TESTCID)window.rrVictim=(v,a)=>chooseVictim(v,a);
 const tSecs=()=>G&&G.online?(turnSecs||90):turnSecs;
 const TRIV=()=>RIV().filter(i=>!G.online||G.players[i].bot);
 function myCid(){if(TESTCID){let c=null;try{c=sessionStorage.getItem('rr-cid')}catch(_){}if(!c){c='t'+Math.random().toString(36).slice(2,9);try{sessionStorage.setItem('rr-cid',c)}catch(_){}}return c}return FB.user?FB.user.uid:''}
