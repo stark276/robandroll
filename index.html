@@ -316,6 +316,10 @@ header h1+p{display:none}
 .aem{display:flex;gap:8px}.aem input{flex:1;min-width:0;font:700 17px Nunito,sans-serif;padding:11px 12px;border-radius:10px;border:2px solid #ffffff40;background:#0003;color:#fff}
 .aem input:focus{outline:none;border-color:#ffd76a}.aem button{flex:none}
 .ocode{font:600 1em Fredoka,sans-serif;letter-spacing:4px;color:#fff}
+.qrow{display:flex;gap:12px;justify-content:center;margin:16px 0 6px;flex-wrap:wrap}
+.qseat{width:54px;height:54px;border-radius:50%;display:grid;place-items:center;border:3px dashed #ffffff55;color:#ffffff88;font:600 24px Fredoka,sans-serif}
+.qcount{text-align:center;font-size:18px}.qdots i{display:inline-block;width:6px;height:6px;margin-left:4px;border-radius:50%;background:#ffd76a;animation:qd 1.2s infinite}
+.qdots i:nth-child(2){animation-delay:.2s}.qdots i:nth-child(3){animation-delay:.4s}@keyframes qd{50%{opacity:.2}}
 .ochips{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:center}
 .ochips button{background:#ffffff14;color:#fff;box-shadow:inset 0 0 0 2px #ffffff40;min-height:40px}
 #online .prow2{margin-bottom:0}#online .prow2 .mute{color:#c9d6d8;font-weight:800}
@@ -1368,11 +1372,50 @@ function onlineSnap(s){if(!s.exists()){onlineGone('This room no longer exists.')
   if(d.status==='closed'){onlineGone(ONL.inGame?'Everyone else left, so the game ended.':'This room was closed.');return}
   const mi=d.seats.findIndex(x=>x.cid===myCid());
   if(!ONL.inGame){if(mi<0){onlineGone('You are no longer in this room.');return}
+    if(d.auto&&d.status==='lobby'&&d.hostCid===myCid()&&!ONL.autoGo){ONL.autoGo=true;onlineStart().catch(e=>console.warn(e));return}
     if((d.status==='play'||d.status==='over')&&d.g){enterOnline(d,mi);return}
     if(!$('#online').hidden)drawOnline();return}
   applyRoom(d)}
 function enterOnline(d,mi){Object.assign(ONL,{inGame:true,me:mi,auth:false,v:0,lastG:'',shownWin:false});
   $('#online').hidden=true;$('#home').hidden=true;$('#setup').hidden=true;$('#win').hidden=true;closeModal();paused=false;HOME.save=null;applyRoom(d)}
+
+/* ---------- public matchmaking: wait in line, 4 players make a game ----------
+   One shared doc match/public holds the waiting line. Every waiter checks in every 12 s.
+   When 4 live players are waiting, whoever notices first makes a room with them (as its host) and starts it. */
+const MQ={on:false,unsub:null,beatT:0,doc:null,since:0,busy:false,err:''};
+const QN=4,QSTALE=40000;
+async function mqRef(){const f=await fdb();return [f,f.doc(FB.db,'match','public')]}
+function mqLive(w,now){return (w||[]).filter(x=>x&&now-(+x.t||0)<QSTALE)}
+async function mqTx(mode){const [f,ref]=await mqRef(),me=myCid(),now=Date.now();let made=null;
+  await f.runTransaction(FB.db,async tx=>{const sn=await tx.get(ref),d=sn.exists()?sn.data():{wait:[],rooms:{}};
+    let wait=mqLive(d.wait,now).filter(x=>x.cid!==me),rooms={...(d.rooms||{})};
+    for(const k in rooms)if(now-(+rooms[k].t||0)>120000)delete rooms[k];
+    if(mode==='leave'){tx.set(ref,{wait,rooms});return}
+    if(rooms[me]){tx.set(ref,{wait,rooms});return}
+    const mine={...meSeat(),t:now};
+    const group=mode==='bots'?[mine,...wait.slice(0,QN-1)]:wait.length>=QN-1?[mine,...wait.slice(0,QN-1)]:null;
+    if(!group){wait.push(mine);tx.set(ref,{wait,rooms});return}
+    let code=mkCode();const rref=f.doc(FB.db,'rooms',code);if((await tx.get(rref)).exists()){code=mkCode()}
+    const cr=f.doc(FB.db,'rooms',code),gc=new Set(group.map(x=>x.cid));
+    tx.set(cr,{code,host:FB.user.uid,hostCid:me,status:'lobby',auto:true,created:f.serverTimestamp(),seats:group.map(({t,...x})=>x),
+      bots:Array.from({length:Math.max(0,QN-group.length)},()=>({diff:'normal'})),cfg:{map:'classic',vp:10,friendly:true,balanced:true,random:true,firstRandom:true},
+      g:'',v:0,hold:0,ask:null,resp:null,left:[]});
+    group.forEach(x=>{if(x.cid!==me)rooms[x.cid]={code,t:now}});
+    tx.set(ref,{wait:wait.filter(x=>!gc.has(x.cid)),rooms});made=code});
+  return made}
+async function mqStart(){await onlineUser();MQ.on=true;MQ.since=Date.now();MQ.err='';drawOnline();
+  const [f,ref]=await mqRef();if(MQ.unsub)MQ.unsub();
+  MQ.unsub=f.onSnapshot(ref,sn=>{MQ.doc=sn.exists()?sn.data():null;mqCheck();if(MQ.on&&!$('#online').hidden)drawOnline()},e=>{console.warn(e);MQ.err='Lost the connection. Please try again.';mqStop(true)});
+  const code=await mqTx('join');if(code)return mqGo(code);
+  clearInterval(MQ.beatT);MQ.beatT=setInterval(()=>{if(MQ.on&&!MQ.busy){MQ.busy=true;mqTx('join').then(c=>{if(c)mqGo(c)}).catch(e=>console.warn(e)).finally(()=>MQ.busy=false)}},12000)}
+function mqCheck(){const d=MQ.doc;if(!MQ.on||!d)return;const r=(d.rooms||{})[myCid()];if(r){mqGo(r.code);return}
+  const live=mqLive(d.wait,Date.now());if(live.length>=QN&&live.some(x=>x.cid===myCid())&&!MQ.busy){MQ.busy=true;mqTx('join').then(c=>{if(c)mqGo(c)}).catch(e=>console.warn(e)).finally(()=>MQ.busy=false)}}
+function mqStop(keepErr){MQ.on=false;clearInterval(MQ.beatT);if(MQ.unsub)MQ.unsub();MQ.unsub=null;MQ.doc=null;if(!keepErr)MQ.err=''}
+async function mqLeave(){mqStop();try{await mqTx('leave')}catch(e){console.warn(e)}}
+async function mqGo(code){if(!MQ.on)return;mqStop();
+  try{const [f,ref]=await mqRef(),me=myCid();await f.runTransaction(FB.db,async tx=>{const sn=await tx.get(ref);if(!sn.exists())return;const d=sn.data(),rooms={...(d.rooms||{})};if(rooms[me]){delete rooms[me];tx.update(ref,{rooms})}})}catch(e){}
+  await openRoom(code);drawOnline()}
+async function mqBots(){if(MQ.busy)return;MQ.busy=true;try{const c=await mqTx('bots');if(c)await mqGo(c)}finally{MQ.busy=false}}
 async function openRoom(code){if(ONL.unsub)ONL.unsub();ONL.code=code;lsSet('rr-room',code);const f=await fdb();
   startBeats();ONL.unsub=f.onSnapshot(f.doc(FB.db,'rooms',code),onlineSnap,e=>{console.warn(e);ONL.err='Lost the connection to the room.';if(!$('#online').hidden)drawOnline()})}
 async function createRoom(){await onlineUser();const f=await fdb();
@@ -1410,7 +1453,7 @@ async function onlineLeave(){const d=ONL.room,cid=myCid();
   catch(e){console.warn('leave failed',e)}
   onlineExit()}
 function onlineExit(){if(ONL.unsub)ONL.unsub();clearTimeout(ONL.pushT);clearInterval(ONL.beatT);clearInterval(ONL.watchT);const ing=ONL.inGame;
-  Object.assign(ONL,{pend:null,beat:{},seenAt:0,code:null,room:null,unsub:null,auth:false,inGame:false,v:0,lastG:'',lastAsk:null,shownWin:false,waiters:{}});lsSet('rr-room',null);
+  Object.assign(ONL,{autoGo:false,pend:null,beat:{},seenAt:0,code:null,room:null,unsub:null,auth:false,inGame:false,v:0,lastG:'',lastAsk:null,shownWin:false,waiters:{}});lsSet('rr-room',null);
   if(ing||(G&&G.online)){G=null;busy=false;pending=null;turnEnd=0;ui={mode:null,free:0};closeModal();$('#win').hidden=true;render()}}
 function onlineGone(msg){const was=ONL.inGame&&G&&G.phase!=='over';onlineExit();ONL.err=msg;
   if(was){showHome();modal(`<h2>Online game ended</h2><p>${esc(msg)}</p><div class="row"><button class="pri" data-m="x">OK</button></div>`,()=>closeModal())}
@@ -1422,10 +1465,24 @@ async function onlineDo(fn){ONL.busy=true;ONL.err='';drawOnline();try{await fn()
 function drawOnline(){const el=$('#online');if(el.hidden)return;const d=ONL.code?ONL.room:null,cid=FB.user?myCid():'',host=!!(d&&d.hostCid===cid);
   const back=`<div class="sbar"><button class="sback" data-o2="back" aria-label="Back to home">${BACK}</button><h2>Play online</h2><span style="width:56px"></span></div>`;
   const err=ONL.err?`<p class="aerr" role="alert">${esc(ONL.err)}</p>`:'';
+  if(MQ.on&&!d){const live=mqLive(MQ.doc&&MQ.doc.wait,Date.now()),n=Math.max(1,live.length),secs=Math.floor((Date.now()-MQ.since)/1000);
+    const faces=live.slice(0,QN).map((x,i)=>`<span class="face" title="${esc(x.n)}" style="--c:${BASEC[i]};width:54px;height:54px;box-shadow:0 0 0 3px var(--c);${faceStyle((CHARS[x.ch]||CHARS[0])[0])}"></span>`).join('')+Array.from({length:Math.max(0,QN-live.length)},()=>'<span class="qseat">?</span>').join('');
+    el.innerHTML=back+`<div class="sbody"><div class="spanel"><div class="acard"><h1>Finding players…</h1>
+      <p>The game starts by itself when ${QN} players are waiting.</p>
+      <div class="qrow" aria-label="${n} of ${QN} players waiting">${faces}</div>
+      <p class="qcount"><b>${n} of ${QN}</b> players waiting<span class="qdots"><i></i><i></i><i></i></span></p>
+      <button class="hbig" data-o2="qbots" ${MQ.busy?'disabled':''}>Start now with bots</button>
+      <p class="anote">${secs<60?'Bots take the empty seats, and anyone waiting joins you.':'Not many players right now. Start with bots, or keep waiting.'}</p>
+      ${MQ.err?`<p class="aerr" role="alert">${esc(MQ.err)}</p>`:''}<button class="alt" data-o2="qcancel">Stop waiting</button></div></div></div>`;
+    clearTimeout(MQ.drawT);MQ.drawT=setTimeout(()=>{if(MQ.on)drawOnline()},5000);return}
+  if(d&&d.auto&&d.status==='lobby'){el.innerHTML=back+`<div class="sbody"><div class="spanel"><div class="acard"><h1>Game found!</h1><p>Starting the game…</p>${err}</div></div></div>`;return}
   if(!d){const last=lsGet('rr-room'),wait=ONL.busy||(ONL.code&&!d);
-    el.innerHTML=back+`<div class="sbody"><div class="spanel"><div class="acard"><h1>Play with friends</h1>
-      <p>Make a room and send the code to your friends. Empty seats get bots.</p>
-      <button class="hbig" data-o2="create" ${wait?'disabled':''}>${wait?'Please wait…':'Create a room'}</button>
+    el.innerHTML=back+`<div class="sbody"><div class="spanel"><div class="acard"><h1>Play online</h1>
+      <p>Play against real people. Empty seats get bots.</p>
+      <button class="hbig" data-o2="queue" ${wait?'disabled':''}>Find players</button>
+      <p class="anote" style="margin-top:-4px">Wait in line and play with the next ${QN-1} people who join.</p>
+      <div class="aor">or play with friends</div>
+      <button class="alt" data-o2="create" ${wait?'disabled':''} style="min-height:52px;font-weight:800">${wait?'Please wait…':'Create a room'}</button>
       <div class="aor">or join a friend’s room</div>
       <div class="aem"><input id="ocode" maxlength="5" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Room code" aria-label="Room code" value="${esc(ONL.joinCode||'')}" style="text-transform:uppercase;letter-spacing:5px;text-align:center"><button class="pri" data-o2="join" ${wait?'disabled':''}>Join</button></div>
       ${last&&!wait?`<button class="alt" data-o2="rejoin">Rejoin room ${esc(last)}</button>`:''}
@@ -1441,7 +1498,10 @@ function drawOnline(){const el=$('#online');if(el.hidden)return;const d=ONL.code
     ${host?`<button class="hbig" data-o2="start" ${n>=2&&!ONL.busy?'':'disabled'}>Start game</button>${n<2?'<p class="anote">Add a bot or wait for a friend to join.</p>':''}`:'<p class="aok">Waiting for the host to start the game…</p>'}
     ${err}<button class="alt" data-o2="leave">Leave room</button></div></div></div>`}
 $('#online').addEventListener('click',e=>{const b=e.target.closest('[data-o2]');if(!b||b.disabled)return;const k=b.dataset.o2,d=ONL.room;
-  if(k==='back'){if(ONL.code){onlineDo(onlineLeave).then(()=>{$('#online').hidden=true;showHome()});return}$('#online').hidden=true;showHome();return}
+  if(k==='back'){if(MQ.on){mqLeave();$('#online').hidden=true;showHome();return}if(ONL.code){onlineDo(onlineLeave).then(()=>{$('#online').hidden=true;showHome()});return}$('#online').hidden=true;showHome();return}
+  if(k==='queue'){onlineDo(mqStart);return}
+  if(k==='qcancel'){mqLeave().then(()=>drawOnline());drawOnline();return}
+  if(k==='qbots'){onlineDo(mqBots);return}
   if(k==='create'){onlineDo(createRoom);return}
   if(k==='join'){const c=$('#ocode').value;ONL.joinCode=c;onlineDo(()=>joinRoom(c));return}
   if(k==='rejoin'){onlineDo(()=>joinRoom(lsGet('rr-room')));return}
