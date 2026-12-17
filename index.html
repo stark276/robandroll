@@ -493,7 +493,8 @@ let AUTO=false,G=null,ui={mode:null,free:0},busy=false,pending=null,speed=1,moda
 const $=s=>document.querySelector(s);
 let paused=false,turnSecs=60,turnEnd=0,pauseLeft=0;
 try{const t=localStorage.getItem('hexhold-timer');if(t!==null)turnSecs=+t}catch(e){}
-const sleep=async ms=>{await new Promise(r=>setTimeout(r,ms*speed));while(paused)await new Promise(r=>setTimeout(r,200))};
+const BGNOW=()=>new Promise(r=>{const c=new MessageChannel();c.port1.onmessage=()=>r();c.port2.postMessage(0)}),bgFast=()=>document.hidden&&G&&G.online;
+const sleep=async ms=>{if(bgFast()){await BGNOW();return}await new Promise(r=>setTimeout(r,ms*speed));while(paused&&!(G&&G.online))await new Promise(r=>setTimeout(r,200))};
 const rnd=n=>Math.floor(Math.random()*n);
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
 const zero=()=>({timber:0,clay:0,wool:0,grain:0,stone:0});
@@ -611,7 +612,7 @@ async function moveStorm(p,t){G.storm=t;const T=G.tiles[t];log(`${nm(p)} moved t
   log(`${nm(p)} took ${p===0||v===0?'1 '+RN[r]:'a card'} from ${nm(v)}.`)}
 
 /* ---------- turn flow ---------- */
-async function runSetup(){busy=true;
+async function runSetup(){if(G&&G.online&&!ONL.auth)return;busy=true;
   while(G.step<G.order.length){const p=G.order[G.step];G.cur=p;
     if(!G.players[p].bot){busy=false;if(G.online&&p!==0){handoff(p);return}ui.mode='setupOutpost';render();return}
     render();await sleep(550);if(!G||G.phase!=='setup')return;
@@ -619,11 +620,11 @@ async function runSetup(){busy=true;
     const e=bestSetupRoad(p,v);placeRoad(p,e);G.step++;}
   busy=false;G.phase='play';G.cur=G.first||0;log('Setup is done. Let the game begin.');startTurn()}
 
-function startTurn(){ui.pend=null;const P=G.players[G.cur];if(G.cur===(G.r0??0)){G.round++;G.weather={k:'clear'}}
+function startTurn(){if(G&&G.online&&!ONL.auth)return;ui.pend=null;const P=G.players[G.cur];if(G.cur===(G.r0??0)){G.round++;G.weather={k:'clear'}}
   G.rolled=false;G.played=false;G.offered=false;G.dice=null;P.cards.forEach(c=>c.fresh=false);ui={mode:null,free:0};
   turnEnd=(!P.bot&&G.cur===0&&tSecs())?Date.now()+tSecs()*1000:0;
   if(P.bot)botTurn(G.cur);else if(G.online&&G.cur!==0)handoff(G.cur);else render()}
-function endTurn(){if(G.phase!=='play')return;if(checkWin())return;G.cur=(G.cur+1)%NP();startTurn()}
+function endTurn(){if(G&&G.online&&!ONL.auth)return;if(G.phase!=='play')return;if(checkWin())return;G.cur=(G.cur+1)%NP();startTurn()}
 
 /* ---------- bots ---------- */
 function vScore(p,v){const V=G.verts[v],prod=prodOf(p),seen=new Set();let s=0;
@@ -853,7 +854,7 @@ function buildCube(el){if(el.childElementCount)return;el.innerHTML=DORDER.map(n=
 const tilt=(x,y,z=0)=>`rotateX(-9deg) rotateY(11deg) rotateX(${x}deg) rotateY(${y}deg) rotateZ(${z}deg)`;
 function setCube(el,n){buildCube(el);const [x,y]=FACE[n];el.style.transform=tilt(x,y)}
 function rollAnim(a,b,p){const A=$('#cubeA'),B=$('#cubeB'),sum=$('#dsum'),pad=$('#dice');if(pad&&!AUTO)pad.hidden=false;
-  if(!A||AUTO||!pad.offsetParent)return Promise.resolve();
+  if(!A||AUTO||!pad.offsetParent||bgFast())return Promise.resolve();
   const ms=Math.round(1100*Math.max(.6,Math.min(1,speed)));
   diceBusy=true;sum.classList.remove('on');$('#dlbl').textContent=p===0?'Rolling…':G.players[p].n+' rolling…';pad.style.setProperty('--dc',PCOL[p]);
   const spin=(el,n,dir)=>{buildCube(el);const [x,y]=FACE[n],sx=x+360*(2+rnd(2))*dir,sy=y+360*(1+rnd(2))*-dir,sz=360*dir;
@@ -1262,7 +1263,8 @@ $('#auth').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='aem
    The device of the human whose turn it is runs the game ("holds" it) and writes the state to the room.
    Bots are run by whichever device holds the game. Everyone else only shows the state.
    State is stored with seats in room order; each device rotates it so its own seat is player 0. */
-const ONL={code:null,room:null,unsub:null,me:0,auth:false,inGame:false,v:0,lastG:'',lastAsk:null,shownWin:false,waiters:{},pushT:0,err:'',busy:false,joinCode:''};
+const ONL={beat:{},beatT:0,watchT:0,seenAt:0,code:null,room:null,unsub:null,me:0,auth:false,inGame:false,v:0,lastG:'',lastAsk:null,shownWin:false,waiters:{},pushT:0,err:'',busy:false,joinCode:''};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&ONL.code){sendBeat();if(G&&G.online)render()}});
 const TESTCID=/[?&]rrtest\b/.test(location.search);
 if(TESTCID)window.rrPeek=()=>({G,ONL:{...ONL,room:null},ui,busy,turnEnd});
 const tSecs=()=>G&&G.online?(turnSecs||90):turnSecs;
@@ -1281,10 +1283,15 @@ function rot(g,k){const N=g.players.length;k=((k%N)+N)%N;if(!k)return g;const f=
   g.players=ra(g.players);if(g.lens)g.lens=ra(g.lens);g.verts.forEach(V=>V.own=f(V.own));g.edges.forEach(E=>E.own=f(E.own));
   g.cur=f(g.cur);g.first=f(g.first);g.order=g.order.map(f);g.titles.road=f(g.titles.road);g.titles.army=f(g.titles.army);g.winner=f(g.winner);g.r0=f(g.r0??0);return g}
 async function roomUpd(x){const f=await fdb();return f.updateDoc(f.doc(FB.db,'rooms',ONL.code),x)}
+async function holdUpd(x){const f=await fdb(),ref=f.doc(FB.db,'rooms',ONL.code);let lost=null;
+  await f.runTransaction(FB.db,async tx=>{const s=await tx.get(ref);const d=s.data();if(!d||d.hold!==ONL.me||(d.v||0)>=x.v){lost=d;return}lost=null;tx.update(ref,x)});
+  if(lost){ONL.pend=null;ONL.auth=false;busy=false;turnEnd=0;console.warn('another player took over the game');if(lost.v>ONL.v||lost.hold!==ONL.me){ONL.v=Math.min(ONL.v,(lost.v||0)-1);applyRoom(lost)}}}
 function onlinePush(now,extra){if(!G||!G.online||!ONL.auth||!ONL.code)return;clearTimeout(ONL.pushT);
   const go=()=>{if(!ONL.auth||!G||!G.online)return;const a=rot(JSON.parse(JSON.stringify(G)),-ONL.me);delete a.xpGot;delete a.lvUp;const s=JSON.stringify(a);
-    if(s===ONL.lastG&&!extra)return;ONL.lastG=s;ONL.v++;return roomUpd({g:s,v:ONL.v,status:a.phase==='over'?'over':'play',...(extra||{})}).catch(e=>console.warn('sync failed',e))};
-  if(now)return go();ONL.pushT=setTimeout(go,250)}
+    if(s===ONL.lastG&&!extra)return;ONL.lastG=s;ONL.v++;ONL.seenAt=Date.now();ONL.pend={...(ONL.pend||{}),g:s,v:ONL.v,status:a.phase==='over'?'over':'play',...(extra||{})};return sendPend()};
+  if(now||document.hidden)return go();ONL.pushT=setTimeout(go,250)}
+function sendPend(){if(ONL.sending)return ONL.sending;ONL.sending=(async()=>{try{while(ONL.pend&&ONL.code){const x=ONL.pend;ONL.pend=null;
+  try{await holdUpd(x)}catch(e){console.warn('sync failed',e);if(!ONL.pend)ONL.pend=x;else ONL.pend={...x,...ONL.pend};await new Promise(r=>setTimeout(r,1500))}}}finally{ONL.sending=null}})();return ONL.sending}
 function handoff(p){const abs=(p+ONL.me)%NP();busy=false;ui={mode:null,free:0};turnEnd=0;onlinePush(true,{hold:abs,ask:null});ONL.auth=false;render()}
 function takeOver(){busy=false;pending=null;ui={mode:null,free:0};speed=G.spd||1;absorbLeavers(ONL.room);
   if(G.phase==='setup'){const p=G.order[G.step];G.cur=p;if(G.players[p].bot){runSetup();return}ui.mode='setupOutpost';render();return}
@@ -1303,13 +1310,35 @@ function absorbLeavers(d){if(!d||!G||!d.left||!d.left.length)return;let ch=false
   if(ch)render()}
 function applyRoom(d){
   if(ONL.auth){if(d.resp&&ONL.waiters[d.resp.id])ONL.waiters[d.resp.id](d.resp);absorbLeavers(d);return}
-  if(!d.g||d.v<=ONL.v)return;ONL.v=d.v;ONL.lastG=d.g;const prev=G;G=rot(JSON.parse(d.g),ONL.me);
+  if(!d.g||d.v<=ONL.v)return;ONL.v=d.v;ONL.seenAt=Date.now();ONL.lastG=d.g;const prev=G;G=rot(JSON.parse(d.g),ONL.me);
   const newRoll=G.phase==='play'&&G.dice&&G.rolled&&(!prev||!prev.dice||!prev.rolled||prev.cur!==G.cur||prev.dice[0]!==G.dice[0]||prev.dice[1]!==G.dice[1]);
   if(d.hold===ONL.me){ONL.auth=true;takeOver()}else{busy=false;pending=null;render();if(newRoll){const g=G;rollAnim(G.dice[0],G.dice[1],G.cur).then(()=>{if(G===g)render()})}}
   if(d.ask&&d.ask.seat===ONL.me&&ONL.lastAsk!==d.ask.id){ONL.lastAsk=d.ask.id;answerAsk(d.ask)}
   if(G.phase==='over'&&!ONL.shownWin){ONL.shownWin=true;const b0=stats().xp||0;recordResult(G.winner===0);const b1=stats().xp||0;G.xpGot=b1-b0;G.lvUp=Math.floor(b0/200)!==Math.floor(b1/200)?1+Math.floor(b1/200):0;render();showWin()}}
-function onlineSnap(s){if(!s.exists()){onlineGone('This room no longer exists.');return}const d=s.data();ONL.room=d;
-  if(d.status==='closed'){onlineGone(ONL.inGame?'Everyone else left, so the game ended.':'The host closed this room.');return}
+function noteBeats(d){const now=Date.now(),b=d.seen||{};for(const k in b){const t=b[k]&&b[k].toMillis?b[k].toMillis():+b[k]||0;const o=ONL.beat[k];if(!o||o.t!==t)ONL.beat[k]={t,at:now}}}
+const aliveCid=cid=>cid===myCid()||(ONL.beat[cid]&&Date.now()-ONL.beat[cid].at<50000);
+async function sendBeat(){if(!ONL.code||!FB.user)return;const f=await fdb();roomUpd({['seen.'+myCid()]:f.serverTimestamp()}).catch(()=>{})}
+function startBeats(){clearInterval(ONL.beatT);clearInterval(ONL.watchT);ONL.beat={};sendBeat();ONL.beatT=setInterval(sendBeat,20000);ONL.watchT=setInterval(watchdog,3000)}
+/* lobby: if the host is gone, the next player becomes host. game: if the device holding the game stops, the next player takes it over */
+async function watchdog(){const d=ONL.room;if(!d||!ONL.code||document.hidden||ONL.busy)return;const me=myCid();
+  const firstAlive=from=>{for(let j=1;j<=d.seats.length;j++){const x=d.seats[(from+j)%d.seats.length];if(x&&!(d.left||[]).includes(x.cid)&&aliveCid(x.cid))return x.cid}return null};
+  if(d.status==='lobby'){if(d.hostCid===me||aliveCid(d.hostCid))return;const hi=d.seats.findIndex(x=>x.cid===d.hostCid);if(firstAlive(Math.max(0,hi))!==me)return;
+    const f=await fdb(),ref=f.doc(FB.db,'rooms',ONL.code);
+    await f.runTransaction(FB.db,async tx=>{const s=await tx.get(ref),x=s.data();if(!x||x.hostCid!==d.hostCid||x.status!=='lobby')return;
+      tx.update(ref,{host:FB.user.uid,hostCid:me,seats:x.seats.filter(y=>y.cid!==d.hostCid)})}).catch(e=>console.warn(e));return}
+  if(!ONL.inGame||ONL.auth||!G||G.online!==true||(G.phase!=='play'&&G.phase!=='setup'))return;
+  const h=d.hold,hc=d.seats[h]&&d.seats[h].cid,quiet=Date.now()-(ONL.seenAt||Date.now()),curAbs=(G.cur+ONL.me)%NP(),hisTurn=curAbs===h&&!G.players[G.cur].bot;
+  const gone=!aliveCid(hc)||(d.left||[]).includes(hc);
+  // the holder is running bots and stopped, or the holder's own turn stalled and the holder is gone
+  const stuck=hisTurn?(gone&&quiet>15000)||(G.phase==='play'&&quiet>(tSecs()+30)*1000):quiet>(gone?8000:20000);
+  if(!stuck||firstAlive(h)!==me)return;
+  const f=await fdb(),ref=f.doc(FB.db,'rooms',ONL.code);let won=false,snap=null;
+  await f.runTransaction(FB.db,async tx=>{const s=await tx.get(ref),x=s.data();if(!x||x.hold!==h||x.v!==ONL.v||x.status!=='play')return;won=true;snap=x;tx.update(ref,{hold:ONL.me})}).catch(e=>console.warn(e));
+  if(!won)return;ONL.room={...snap,hold:ONL.me};G=rot(JSON.parse(snap.g),ONL.me);ONL.auth=true;
+  if(hisTurn){const i=G.cur;if(gone){G.players[i].bot=true;G.players[i].diff='normal';log(`${nm(i)} lost connection. A bot takes over.`)}else if(G.phase==='play'){log(`${nm(i)}’s turn timed out.`);busy=false;pending=null;endTurn();return}}
+  takeOver()}
+function onlineSnap(s){if(!s.exists()){onlineGone('This room no longer exists.');return}const d=s.data();ONL.room=d;noteBeats(d);
+  if(d.status==='closed'){onlineGone(ONL.inGame?'Everyone else left, so the game ended.':'This room was closed.');return}
   const mi=d.seats.findIndex(x=>x.cid===myCid());
   if(!ONL.inGame){if(mi<0){onlineGone('You are no longer in this room.');return}
     if((d.status==='play'||d.status==='over')&&d.g){enterOnline(d,mi);return}
@@ -1318,7 +1347,7 @@ function onlineSnap(s){if(!s.exists()){onlineGone('This room no longer exists.')
 function enterOnline(d,mi){Object.assign(ONL,{inGame:true,me:mi,auth:false,v:0,lastG:'',shownWin:false});
   $('#online').hidden=true;$('#home').hidden=true;$('#setup').hidden=true;$('#win').hidden=true;closeModal();paused=false;HOME.save=null;applyRoom(d)}
 async function openRoom(code){if(ONL.unsub)ONL.unsub();ONL.code=code;lsSet('rr-room',code);const f=await fdb();
-  ONL.unsub=f.onSnapshot(f.doc(FB.db,'rooms',code),onlineSnap,e=>{console.warn(e);ONL.err='Lost the connection to the room.';if(!$('#online').hidden)drawOnline()})}
+  startBeats();ONL.unsub=f.onSnapshot(f.doc(FB.db,'rooms',code),onlineSnap,e=>{console.warn(e);ONL.err='Lost the connection to the room.';if(!$('#online').hidden)drawOnline()})}
 async function createRoom(){await onlineUser();const f=await fdb();
   for(let i=0;i<6;i++){const code=mkCode(),ref=f.doc(FB.db,'rooms',code);let ok=false;
     await f.runTransaction(FB.db,async tx=>{const s=await tx.get(ref);if(s.exists())return;ok=true;
@@ -1345,15 +1374,16 @@ async function onlineLeave(){const d=ONL.room,cid=myCid();
   try{const f=await fdb();
     if(ONL.inGame&&G&&G.online&&G.phase!=='over'){
       if(ONL.auth){G.players[0].bot=true;G.players[0].diff='normal';log(`${nm(0)} left the game. A bot takes over.`);
-        const hs=G.players.map((_,i)=>i).filter(i=>i>0&&!G.players[i].bot);
+        const hs=G.players.map((_,i)=>i).filter(i=>i>0&&!G.players[i].bot).sort((a,b)=>aliveCid(d.seats[(b+ONL.me)%NP()].cid)-aliveCid(d.seats[(a+ONL.me)%NP()].cid));
         if(hs.length)await onlinePush(true,{hold:(hs[0]+ONL.me)%NP(),ask:null,left:f.arrayUnion(cid)});else await roomUpd({status:'closed'})}
       else await roomUpd({left:f.arrayUnion(cid)})}
-    else if(d&&d.status==='lobby'){if(d.hostCid===cid)await roomUpd({status:'closed'});
-      else{const ref=f.doc(FB.db,'rooms',ONL.code);await f.runTransaction(FB.db,async tx=>{const s=await tx.get(ref);if(s.exists())tx.update(ref,{seats:s.data().seats.filter(x=>x.cid!==cid)})})}}}
+    else if(d&&d.status==='lobby'){const ref=f.doc(FB.db,'rooms',ONL.code);await f.runTransaction(FB.db,async tx=>{const s=await tx.get(ref);if(!s.exists())return;const x=s.data(),rest=x.seats.filter(y=>y.cid!==cid);
+        if(!rest.length){tx.update(ref,{status:'closed',seats:[]});return}
+        tx.update(ref,x.hostCid===cid?{seats:rest,host:rest[0].uid,hostCid:rest[0].cid}:{seats:rest})})}}
   catch(e){console.warn('leave failed',e)}
   onlineExit()}
-function onlineExit(){if(ONL.unsub)ONL.unsub();clearTimeout(ONL.pushT);const ing=ONL.inGame;
-  Object.assign(ONL,{code:null,room:null,unsub:null,auth:false,inGame:false,v:0,lastG:'',lastAsk:null,shownWin:false,waiters:{}});lsSet('rr-room',null);
+function onlineExit(){if(ONL.unsub)ONL.unsub();clearTimeout(ONL.pushT);clearInterval(ONL.beatT);clearInterval(ONL.watchT);const ing=ONL.inGame;
+  Object.assign(ONL,{pend:null,beat:{},seenAt:0,code:null,room:null,unsub:null,auth:false,inGame:false,v:0,lastG:'',lastAsk:null,shownWin:false,waiters:{}});lsSet('rr-room',null);
   if(ing||(G&&G.online)){G=null;busy=false;pending=null;turnEnd=0;ui={mode:null,free:0};closeModal();$('#win').hidden=true;render()}}
 function onlineGone(msg){const was=ONL.inGame&&G&&G.phase!=='over';onlineExit();ONL.err=msg;
   if(was){showHome();modal(`<h2>Online game ended</h2><p>${esc(msg)}</p><div class="row"><button class="pri" data-m="x">OK</button></div>`,()=>closeModal())}
