@@ -621,7 +621,7 @@ function sfxIcon(){const b=$('#rbSnd');if(!b)return;b.innerHTML=`<svg viewBox="0
 const MUS={on:localStorage.getItem('hexhold-music')!=='off',el:null,g:null,vol:.2,want:false};
 function musEl(){if(MUS.el)return MUS.el;const a=new Audio('music/home.mp3');a.loop=true;a.preload='none';MUS.el=a;const ac=sndCtx();
   try{if(!ac)throw 0;const src=ac.createMediaElementSource(a),g=ac.createGain();g.gain.value=0;src.connect(g);g.connect(ac.destination);MUS.g=g}catch(e){a.volume=MUS.vol}return a}
-function musHere(){const h=$('#home'),st=$('#setup'),on=$('#online');return !!h&&!h.hidden&&(!st||st.hidden)&&(!on||on.hidden)&&!document.hidden&&!AUTO}
+function musHere(){const menu=['#home','#setup','#online','#profile','#auth'].some(q=>{const e=$(q);return e&&!e.hidden});return menu&&!document.hidden&&!AUTO}
 function musSync(){const want=MUS.on&&musHere();musIcon();if(want===MUS.want&&(!want||(MUS.el&&!MUS.el.paused)))return;MUS.want=want;
   if(want){const a=musEl(),ac=SND.ac;if(MUS.g&&ac){const t=ac.currentTime;MUS.g.gain.cancelScheduledValues(t);MUS.g.gain.setValueAtTime(MUS.g.gain.value,t);MUS.g.gain.linearRampToValueAtTime(MUS.vol,t+1.2)}clearTimeout(MUS.tm);a.play().catch(()=>{MUS.want=false})}
   else if(MUS.el){const a=MUS.el,ac=SND.ac;if(MUS.g&&ac){const t=ac.currentTime;MUS.g.gain.cancelScheduledValues(t);MUS.g.gain.setValueAtTime(MUS.g.gain.value,t);MUS.g.gain.linearRampToValueAtTime(0,t+.5);clearTimeout(MUS.tm);MUS.tm=setTimeout(()=>{if(!MUS.want)a.pause()},550)}else a.pause()}}
@@ -1146,7 +1146,7 @@ function openPop(kind,btn,html){if(popKind===kind){closePop();return}closePop();
 $('#rbMenu').addEventListener('click',e=>openPop('menu',e.currentTarget,`<button class="mi" data-p="home">Home</button><button class="mi" data-p="settings">Settings</button><button class="mi" data-p="pause" ${G&&G.phase==='play'&&!G.online?'':'disabled'}>Pause game</button><button class="mi" data-p="rules">How to play</button><button class="mi warn" data-p="new">New game</button>`));
 $('#rbBook').addEventListener('click',()=>{closePop();if(pending||!$('#modal').hidden)return;showRules(false)});
 sfxIcon();$('#hmus').addEventListener('click',e=>{e.stopPropagation();MUS.on=!MUS.on;localStorage.setItem('hexhold-music',MUS.on?'on':'off');if(MUS.on)sndCtx();musSync()});
-{const mo=new MutationObserver(()=>musSync());['#home','#setup','#online'].forEach(q=>{const el=$(q);if(el)mo.observe(el,{attributes:true,attributeFilter:['hidden']})})}musIcon();
+{const mo=new MutationObserver(()=>musSync());['#home','#setup','#online','#profile','#auth'].forEach(q=>{const el=$(q);if(el)mo.observe(el,{attributes:true,attributeFilter:['hidden']})})}musIcon();
 $('#rbSnd').addEventListener('click',()=>{SND.on=!SND.on;localStorage.setItem('hexhold-sound',SND.on?'on':'off');sfxIcon();if(SND.on){sndCtx();setTimeout(()=>sfx('click'),30)}});
 $('#rbLog').addEventListener('click',e=>openPop('log',e.currentTarget,`<h3>Game log</h3><div id="logpop">${G?G.log.slice(0,60).map(l=>`<div>${logView(l)}</div>`).join(''):'No game yet.'}</div>`));
 $('#rbInfo').addEventListener('click',e=>{const me=G?vp(0):0;openPop('info',e.currentTarget,`<h3>Points</h3><p style="margin:0">Reach <b>${WINVP()} points</b> to win.${G?` You have <b>${me}</b>.`:''}</p><div class="pts"><span>${POPI.house}</span><span>Settlement</span><b>+1</b><span>${POPI.city}</span><span>City</span><b>+2</b><span>${POPI.vp}</span><span>Victory Point card</span><b>+1</b><span>${POPI.road}</span><span>Longest Road</span><b>+2</b><span>${POPI.army}</span><span>Largest Army</span><b>+2</b></div>`)});
