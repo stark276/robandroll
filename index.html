@@ -253,6 +253,11 @@ header h1+p{display:none}
 .scr{position:fixed;inset:0;z-index:45;overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;color:#fff;background:radial-gradient(120% 90% at 50% 0%,#c2412d,#7a1f2b 60%,#4a1420);}
 .scr::before{content:'';position:fixed;inset:0;pointer-events:none;opacity:.09;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='104' viewBox='0 0 120 104'%3E%3Cpath d='M30 2h60l30 50-30 50H30L0 52z' fill='none' stroke='%23fff' stroke-width='3'/%3E%3C/svg%3E");background-size:120px 104px}
 .scr[hidden]{display:none}
+#setup,#online{background:transparent}#setup::before,#online::before{display:none}
+#setup .sbar,#online .sbar{background:none}
+#setup .sback,#online .sback{background:linear-gradient(#5a3519,#3c2210);border:3px solid #a8763a;outline:2px solid #2a170a;color:#f6e6c8}
+#setup .sbar h2,#online .sbar h2{justify-self:center;background:linear-gradient(#5a3519,#3c2210);border:3px solid #a8763a;outline:2px solid #2a170a;border-radius:14px;padding:6px 26px;color:#ffd96b;box-shadow:0 8px 20px #0006;font-size:clamp(18px,2.4vw,26px)}
+#online .spanel{background:linear-gradient(#5a3519f2,#3c2210f2);border:4px solid #c9974c;outline:3px solid #3a2210}
 .sbar{position:sticky;top:0;z-index:2;background:linear-gradient(#5a1824f2 70%,#5a182400);display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:12px;padding:12px max(14px,2vw)}
 .sbar h2{margin:0;text-align:center;font:600 clamp(20px,3vw,30px) Fredoka,sans-serif;letter-spacing:.04em;text-transform:uppercase;text-shadow:0 2px 8px #0006}
 .sback{width:56px;height:44px;min-height:0;padding:0;justify-content:center;background:#1d2a2fcc;color:#fff;box-shadow:0 4px 12px #0005;border-radius:12px}
@@ -339,8 +344,8 @@ header h1+p{display:none}
 .hmsg button.lnk{display:inline;min-height:0;padding:0 2px;background:none;box-shadow:none;color:#ffd76a;text-decoration:underline;font:inherit;font-weight:800}
 h1 .amp{color:#ffd76a;font-weight:700;margin:0 .04em}
 #home [hidden]{display:none!important}
-#home{position:fixed;inset:0;z-index:40;color:#fff;overflow-x:hidden;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;background:#e98a5a;--gold:#f2c14e}
-#home .hsky{position:fixed;inset:0;width:100%;height:100%}
+#home{position:fixed;inset:0;z-index:40;color:#fff;overflow-x:hidden;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;background:transparent;--gold:#f2c14e}
+.mbg{position:fixed;inset:0;width:100%;height:100%;z-index:39;display:block}.mbg[hidden]{display:none}
 .sway{transform-box:fill-box;transform-origin:50% 100%;animation:tsway 4s ease-in-out infinite alternate}
 @keyframes tsway{from{transform:rotate(-1.8deg)}to{transform:rotate(1.8deg)}}
 .hcloud{animation:hcloud 60s linear infinite alternate}@keyframes hcloud{from{transform:translateX(-40px)}to{transform:translateX(40px)}}
@@ -432,6 +437,50 @@ h1 .amp{color:#ffd76a;font-weight:700;margin:0 .04em}
   .hbig{width:100%;justify-content:center;min-height:58px;padding:6px 12px}.hgdice{width:40px;height:34px}.hgt b{font-size:22px}
   .hmsg{font-size:12px;order:-1}
 }
+.mwrap{max-width:1180px;margin:0 auto;padding:4px max(14px,2vw) 0;position:relative;z-index:1}
+.mgrid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(12px,1.6vw,24px);align-items:start}
+.sc{padding-bottom:10px}.sc h3{font-size:clamp(17px,1.6vw,22px)}
+.sbox{background:#00000038;border-radius:10px;padding:18px 10px 10px;margin-top:-12px;box-shadow:inset 0 0 0 1px #ffffff14}
+.sbox h4{margin:10px 0 6px;font:600 15px Fredoka,sans-serif;color:#ffd96b;text-transform:uppercase;letter-spacing:.03em}
+.sc .isles{grid-template-columns:1fr;gap:8px}
+.sc .isle{grid-template-columns:96px 1fr;justify-items:start;text-align:left;align-items:center;padding:8px 10px;gap:2px 10px;min-height:0}
+.sc .isle svg{width:96px;height:78px;grid-row:span 3}.sc .isle b{font-size:16px}.sc .isle p{font-size:12px}.sc .isle small{font-size:11px}
+.sc .tog{padding:7px 9px;margin-bottom:6px}.sc .tog b{font-size:14px}.sc .tog small{font-size:11.5px}
+.sc .prow2{grid-template-columns:42px 1fr auto auto;gap:8px;padding:6px}.sc .prow2 .face{width:40px;height:40px}.sc .dbtn{min-width:78px;min-height:34px;font-size:13px}.sc .xbtn{width:34px;height:34px}
+.mgo{position:sticky;bottom:0;display:flex;justify-content:center;padding:14px 10px calc(14px + env(safe-area-inset-bottom));margin-top:10px;z-index:3;background:linear-gradient(#0000,#2a1a0c99 40%)}
+.mgo .hquick{min-width:min(520px,100%)}
+.mlink{background:none;box-shadow:none;color:#ffe8b0;text-decoration:underline;font-weight:800;min-height:0;padding:4px}
+.mlist{list-style:none;margin:0;padding:0;display:grid;gap:7px}
+.mlist li{display:grid;grid-template-columns:34px 1fr;align-items:center;gap:10px;background:#ffffff0f;border-radius:10px;padding:7px 9px;font-weight:700;font-size:14px}
+.mlist li i{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(#ffe27a,#e59a1e);color:#4a2a10;font:600 17px Fredoka,sans-serif;font-style:normal;box-shadow:0 2px 0 #8a5414}
+.mlist li small{display:block;font-weight:600;color:#d8c9ad;font-size:12px}
+.mhero{display:grid;justify-items:center;gap:8px}.mhero .mart{width:100%}.mhero b{font:600 20px Fredoka,sans-serif}
+.mwood{min-height:46px;border-radius:12px;background:linear-gradient(#5a3519,#3c2210);color:#f6e6c8;border:2px solid #a8763a;outline:2px solid #2a170a;font:600 17px Fredoka,sans-serif;text-transform:uppercase;justify-content:center;box-shadow:0 4px 10px #0005}
+.mprev svg{width:100%;height:auto;max-height:170px;display:block;margin:0 auto}
+/* searching */
+.msearch{max-width:640px;margin:0 auto;padding:0 16px 18px}
+.mradar{position:relative;width:min(220px,48vw);aspect-ratio:1;margin:10px auto 4px;display:grid;place-items:center}
+.mradar::before{content:"";position:absolute;inset:8%;border-radius:50%;background:radial-gradient(circle,#ffd96b33,#ffd96b00 70%)}
+.mradar i{position:absolute;inset:0;border-radius:50%;border:3px solid #ffd96b;opacity:0;animation:mping 2.4s ease-out infinite}
+.mradar i:nth-child(2){animation-delay:.8s}.mradar i:nth-child(3){animation-delay:1.6s}
+@keyframes mping{0%{transform:scale(.35);opacity:.9}100%{transform:scale(1.05);opacity:0}}
+.mradar svg{width:46%;position:relative;animation:mroll 1.8s cubic-bezier(.4,0,.2,1) infinite;filter:drop-shadow(0 8px 10px #0007)}
+@keyframes mroll{0%{transform:rotate(0) translateY(0)}35%{transform:rotate(200deg) translateY(-18px)}70%{transform:rotate(340deg) translateY(0)}85%{transform:rotate(355deg) translateY(-4px)}100%{transform:rotate(360deg) translateY(0)}}
+.mseats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:10px 0 6px}
+.mseat{display:grid;justify-items:center;gap:6px;background:#00000038;border-radius:12px;padding:12px 6px 10px;box-shadow:inset 0 0 0 2px #ffffff18;min-width:0}
+.mseat .face{width:58px;height:58px;box-shadow:0 0 0 3px var(--c)}
+.mseat b{font-size:13px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mseat small{font-size:11px;color:#d8c9ad;font-weight:700}
+.mseat.empty .q{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;border:3px dashed #ffffff55;color:#ffffffaa;font:600 26px Fredoka,sans-serif;animation:mq 1.6s ease-in-out infinite}
+.mseat.empty{background:linear-gradient(100deg,#00000038 30%,#ffffff1a 50%,#00000038 70%) 0 0/300% 100%;animation:mshim 2.2s linear infinite}
+@keyframes mshim{to{background-position:-300% 0}}@keyframes mq{50%{transform:scale(.92);opacity:.6}}
+.mseat.pop{animation:mpop .5s cubic-bezier(.3,1.6,.5,1)}@keyframes mpop{from{transform:scale(.4);opacity:0}}
+.mcount{text-align:center;margin:4px 0 0;font-size:17px;font-weight:700}.mcount b{color:#ffd96b}
+.mtip{text-align:center;margin:8px auto 0;max-width:460px;color:#f1dcc0;font-weight:700;font-size:14px;min-height:2.6em;animation:mfade .6s}@keyframes mfade{from{opacity:0;transform:translateY(4px)}}
+.mrow{display:grid;grid-template-columns:1.4fr 1fr;gap:10px;margin-top:14px}
+.mfound{text-align:center;font:600 clamp(26px,4vw,40px) Fredoka,sans-serif;color:#ffd96b;margin:8px 0 0;animation:mpop .6s cubic-bezier(.3,1.6,.5,1)}
+@media(prefers-reduced-motion:reduce){.mradar i,.mradar svg,.mseat.empty,.mseat.empty .q,.mseat.pop{animation:none}}
+@media(max-width:980px){.mgrid3{grid-template-columns:1fr 1fr}.mgrid3>.mcard:last-child{grid-column:1/-1}}
+@media(max-width:640px){.mgrid3{grid-template-columns:1fr}.sc .mart{aspect-ratio:1.8/1}.sc .mart img{object-position:50% 25%}.mprev svg{max-height:120px}.mseats{grid-template-columns:repeat(2,1fr)}.mrow{grid-template-columns:1fr}.mradar{width:min(170px,44vw)}}
 .hcard a.hlink,.acard a.hlink{display:flex;align-items:center;justify-content:center;min-height:50px;border-radius:12px;font-weight:800;background:var(--acc);color:#fff;text-decoration:none;box-shadow:0 4px 0 #0002}
 .hcard a.hlink:hover,.acard a.hlink:hover{filter:brightness(1.05)}
 #rail{display:flex;gap:10px}
@@ -532,8 +581,8 @@ main>section{position:relative}
   <aside id="side"></aside>
 </main>
 <div id="pop" hidden></div>
+<svg id="hscene" class="mbg" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice" aria-hidden="true" hidden></svg>
 <div id="home" hidden>
-  <svg id="hscene" class="hsky" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg>
   <div class="hwrap">
     <div class="htop"><div class="hprof" title="Your profile"><span id="hav" class="face" role="img" aria-label="Your character"></span><div><b id="hname">Guest</b><div class="hlvl"><span id="hlv">Level 1</span><div class="hbar"><i id="hxp"></i></div></div><small id="hstat"></small></div><svg class="hedit" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M14 6l4 4"/></svg></div>
       <nav class="hnav" aria-label="Home menu"><div class="hnavb"><button class="on" data-h="navhome" aria-current="page">Home</button><button data-h="avatar">Heroes</button><button data-h="rules">Rules</button><button data-h="settings">Settings</button></div><button class="hico" data-h="online" title="Play online with friends" aria-label="Play online with friends"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="7" cy="8" r="3"/><circle cx="17" cy="8" r="3"/><circle cx="12" cy="10" r="3.4"/><path d="M6.2 21c0-3.8 2.6-6 5.8-6s5.8 2.2 5.8 6zM1.5 19c0-3.5 2.5-5.5 5.5-5.5 1.3 0 2.4.3 3.3 1-1.6 1.1-2.6 2.8-2.6 4.5zM22.5 19c0-3.5-2.5-5.5-5.5-5.5-1.3 0-2.4.3-3.3 1 1.6 1.1 2.6 2.8 2.6 4.5z"/></svg></button><button id="hmus" class="hico hmus" aria-label="Music on"></button></nav></div>
@@ -622,7 +671,7 @@ const MUS={on:localStorage.getItem('hexhold-music')!=='off',el:null,g:null,vol:.
 function musEl(){if(MUS.el)return MUS.el;const a=new Audio('music/home.mp3');a.loop=true;a.preload='none';MUS.el=a;const ac=sndCtx();
   try{if(!ac)throw 0;const src=ac.createMediaElementSource(a),g=ac.createGain();g.gain.value=0;src.connect(g);g.connect(ac.destination);MUS.g=g}catch(e){a.volume=MUS.vol}return a}
 function musHere(){const menu=['#home','#setup','#online','#profile','#auth'].some(q=>{const e=$(q);return e&&!e.hidden});return menu&&!document.hidden&&!AUTO}
-function musSync(){const want=MUS.on&&musHere();musIcon();if(want===MUS.want&&(!want||(MUS.el&&!MUS.el.paused)))return;MUS.want=want;
+function musSync(){{const bg=$('#hscene');if(bg){const m=['#home','#setup','#online'].some(q=>{const e=$(q);return e&&!e.hidden});if(m){homeIsle()}bg.toggleAttribute('hidden',!m)}}const want=MUS.on&&musHere();musIcon();if(want===MUS.want&&(!want||(MUS.el&&!MUS.el.paused)))return;MUS.want=want;
   if(want){const a=musEl(),ac=SND.ac;if(MUS.g&&ac){const t=ac.currentTime;MUS.g.gain.cancelScheduledValues(t);MUS.g.gain.setValueAtTime(MUS.g.gain.value,t);MUS.g.gain.linearRampToValueAtTime(MUS.vol,t+1.2)}clearTimeout(MUS.tm);a.play().catch(()=>{MUS.want=false})}
   else if(MUS.el){const a=MUS.el,ac=SND.ac;if(MUS.g&&ac){const t=ac.currentTime;MUS.g.gain.cancelScheduledValues(t);MUS.g.gain.setValueAtTime(MUS.g.gain.value,t);MUS.g.gain.linearRampToValueAtTime(0,t+.5);clearTimeout(MUS.tm);MUS.tm=setTimeout(()=>{if(!MUS.want)a.pause()},550)}else a.pause()}}
 function musIcon(){const b=$('#hmus');if(!b||b.dataset.st===String(MUS.on))return;b.dataset.st=MUS.on;b.innerHTML=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>${MUS.on?'':'<path d="M3 3l18 18"/>'}</svg>`;b.title=b.ariaLabel=MUS.on?'Music on':'Music off';b.classList.toggle('off',!MUS.on)}
@@ -1278,8 +1327,8 @@ $('#home').addEventListener('click',e=>{if(e.target.closest('.hprof')){showProfi
   if(b){const k=b.dataset.h;if(k==='signin'||k==='signup'){showAuth(k==='signin'?'in':'up');return}if(k==='avatar'){profPick=true;showProfile();return}if(k==='guest'){HOME.guest=true;guestSet(true);drawHome();return}
     if(k==='navhome')return;if(k==='rules'){showRules(false);return}if(k==='settings'){showSettings();return}
     if(k==='solo'){HOME.mode='solo';leaveHome();showStart();return}
-    if(k==='queue'){showOnline();onlineDo(mqStart);return}if(k==='friends'){showOnline();return}
-    if(k==='online'&&STANDALONE){showOnline();return}
+    if(k==='queue'){ONL.view='mm';showOnline();return}if(k==='friends'){ONL.view='';showOnline();return}
+    if(k==='online'&&STANDALONE){ONL.view='';showOnline();return}
     if(k==='online'&&!(HOME.me&&HOME.me.id)){$('#hmsg').textContent='Sign in to play online with real players. Guests play Solo against bots.';return}
     HOME.mode=k;drawHome();return}
   if(e.target.closest('#hgo')){if(HOME.mode!=='solo')return;leaveHome();if(HOME.save){G=HOME.save;HOME.save=null;resume()}else if(G&&G.phase&&G.phase!=='over'){render()}else{paused=false;newGame(pickDiff,pickSpeed,JSON.parse(JSON.stringify(CFG)))}return}
@@ -1308,27 +1357,28 @@ function islePreview(mk){const b=genBoard(mk,mk==='classic'?11:mk==='shepherd'?2
   const tiles=b.tiles.map(t=>`<polygon points="${hexPts(t.x*k,t.y*k,r*.98)}" fill="${TER[t.t].c}" stroke="#fbf3dc" stroke-width="1.5"/>`).join('');
   const ports=b.harbors.map(h=>`<circle cx="${(h.x*k).toFixed(1)}" cy="${(h.y*k).toFixed(1)}" r="4" fill="#fff" stroke="#1d2a2f" stroke-width="1.2"/>`).join('');
   return `<svg viewBox="-80 -66 160 132" aria-hidden="true"><polygon points="${hexPts(0,0,r*5.4)}" fill="#2f8fa6" transform="rotate(30)"/>${tiles}${ports}</svg>`}
-function showSetup(){closeModal();$('#home').hidden=true;paused=true;const el=$('#setup');el.hidden=false;drawSetup()}
+function showSetup(){closeModal();homeIsle();$('#home').hidden=true;paused=true;const el=$('#setup');el.hidden=false;drawSetup()}
 function drawSetup(){const el=$('#setup'),sc=seatChars(),tog=(k,t,d)=>`<button class="tog" data-s="t:${k}" aria-pressed="${!!CFG[k]}"><span class="bx"></span><b>${t}</b><small>${d}</small></button>`;
-  el.innerHTML=`<div class="sbar"><button class="sback" data-s="back" aria-label="Back to home">${BACK}</button><h2>New game</h2><span style="width:56px"></span></div>
-  <div class="sbody"><div class="spanel"><div class="sgrid">
-   <div class="scol"><h3>Game options</h3>
+  const nP=CFG.bots.length+1,M=MAPS[CFG.map]||MAPS.classic;
+  el.innerHTML=`<div class="sbar"><button class="sback" data-s="back" aria-label="Back to home">${BACK}</button><h2>Solo game</h2><span style="width:56px"></span></div>
+  <div class="mwrap"><div class="mgrid3">
+   <section class="mcard m-online sc"><h3>Island</h3><p class="mrib"><span>Pick your map</span></p><div class="sbox"><div class="isles">${Object.entries(MAPS).map(([k,M])=>`<button class="isle" data-s="map:${k}" aria-pressed="${CFG.map===k}">${islePreview(k)}<b>${M.n}</b><p>${M.d}</p><small>3–4 players</small></button>`).join('')}</div></div></section>
+   <section class="mcard m-solo sc"><h3>Rivals</h3><p class="mrib"><span>${nP} players</span></p><div class="sbox">
+     <div class="prow2"><span class="face" style="--c:${PCOL[0]};${faceStyle(CHARS[sc[0]][0])}"></span><span class="who">${esc(myName())}<small>${CHARS[sc[0]][1]} · you</small></span><span></span><span></span></div>
+     ${CFG.bots.map((b,i)=>`<div class="prow2"><span class="face" style="--c:${PCOL[i+1]};${faceStyle(CHARS[sc[i+1]][0])}"></span><span class="who">${NAMES[i+1]}<small>${CHARS[sc[i+1]][1]} · bot</small></span><button class="dbtn ${b.diff}" data-s="d:${i}" aria-label="${NAMES[i+1]} skill: ${DIFFN[b.diff]}. Tap to change">${DIFFN[b.diff]}</button><button class="xbtn" data-s="x:${i}" ${CFG.bots.length<=2?'disabled':''} aria-label="Remove ${NAMES[i+1]}">✕</button></div>`).join('')}
+     ${CFG.bots.length<3?'<button class="addb" data-s="add">Add bot</button>':''}
+     <h4>Rival speed</h4><div class="sseg"><button data-s="spd:1" class="${pickSpeed===1?'on':''}">Relaxed</button><button data-s="spd:0.45" class="${pickSpeed!==1?'on':''}">Quick</button></div>
+     <p style="font-size:12px;color:#d8c9ad;margin:8px 0 0">Tap a skill to change it.</p></div></section>
+   <section class="mcard m-friends sc"><h3>Rules</h3><p class="mrib"><span>House rules</span></p><div class="sbox">
      <div class="vpbox"><label for="vpr"><span>Points to win</span><span id="vpv">${CFG.vp}</span></label><input id="vpr" type="range" min="6" max="15" step="1" value="${CFG.vp}"></div>
      ${tog('firstRandom','Random first player','Anyone may go first, not always you.')}
      ${tog('friendly','Friendly robber','The robber can’t be put next to anyone with 2 points or less.')}
-     ${tog('balanced','Balanced dice','Rolls come from a shuffled deck of all 36 dice results, so streaks are rarer.')}
+     ${tog('balanced','Balanced dice','Rolls come from a shuffled deck of all 36 results, so streaks are rarer.')}
      ${tog('random','Random map','Off: the same island every game, good for learning.')}
-     <h3 style="margin-top:12px">Rival speed</h3><div class="sseg"><button data-s="spd:1" class="${pickSpeed===1?'on':''}">Relaxed</button><button data-s="spd:0.45" class="${pickSpeed!==1?'on':''}">Quick</button></div>
-     <div class="sseg" style="margin-top:10px"><button data-s="rules">How to play</button></div></div>
-   <div class="scol"><h3>Players (${CFG.bots.length+1})</h3>
-     <div class="prow2"><span class="face" style="--c:${PCOL[0]};${faceStyle(CHARS[sc[0]][0])}"></span><span class="who">${esc(myName())}<small>${CHARS[sc[0]][1]}</small></span><span></span><span></span></div>
-     ${CFG.bots.map((b,i)=>`<div class="prow2"><span class="face" style="--c:${PCOL[i+1]};${faceStyle(CHARS[sc[i+1]][0])}"></span><span class="who">${NAMES[i+1]}<small>${CHARS[sc[i+1]][1]} · bot</small></span><button class="dbtn ${b.diff}" data-s="d:${i}" aria-label="${NAMES[i+1]} skill: ${DIFFN[b.diff]}. Tap to change">${DIFFN[b.diff]}</button><button class="xbtn" data-s="x:${i}" ${CFG.bots.length<=2?'disabled':''} aria-label="Remove ${NAMES[i+1]}">✕</button></div>`).join('')}
-     ${CFG.bots.length<3?'<button class="addb" data-s="add">Add bot</button>':''}
-     <p style="font-size:12px;color:#c9d6d8;margin:8px 0 0">Tap a skill to change it. 3 or 4 players.</p></div>
-   <div class="scol isles">${Object.entries(MAPS).map(([k,M])=>`<button class="isle" data-s="map:${k}" aria-pressed="${CFG.map===k}"><b>${M.n}</b>${islePreview(k)}<p>${M.d}</p><small>3–4 players</small></button>`).join('')}</div>
-  </div></div></div>
-  <button class="hbig sgo" data-s="go">Start game</button>`;
-  const r=$('#vpr');r.addEventListener('input',()=>{CFG.vp=+r.value;$('#vpv').textContent=r.value;saveCfg()})}
+     <button class="mwood" data-s="rules" style="width:100%;margin-top:4px">How to play</button></div></section>
+  </div></div>
+  <div class="mgo"><div class="hquick"><p id="sgoT">${esc(M.n)} · ${nP} players · ${CFG.vp} points</p><button class="hbig" data-s="go"><svg class="hgdice" viewBox="0 0 48 40" aria-hidden="true"><g transform="rotate(-14 14 22)"><rect x="2" y="8" width="24" height="24" rx="5" fill="#fff6dc" stroke="#7a5230" stroke-width="2"/><g fill="#3a2414"><circle cx="9" cy="15" r="2.2"/><circle cx="19" cy="25" r="2.2"/><circle cx="14" cy="20" r="2.2"/></g></g><g transform="rotate(12 34 20)"><rect x="22" y="4" width="24" height="24" rx="5" fill="#fff6dc" stroke="#7a5230" stroke-width="2"/><g fill="#3a2414"><circle cx="29" cy="11" r="2.2"/><circle cx="39" cy="11" r="2.2"/><circle cx="29" cy="21" r="2.2"/><circle cx="39" cy="21" r="2.2"/></g></g></svg><span class="hgt"><b>Start game</b></span></button></div></div>`;
+  const r=$('#vpr');r.addEventListener('input',()=>{CFG.vp=+r.value;$('#vpv').textContent=r.value;const t=$('#sgoT');if(t)t.textContent=`${(MAPS[CFG.map]||MAPS.classic).n} · ${CFG.bots.length+1} players · ${CFG.vp} points`;saveCfg()})}
 const esc=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function myName(){if(STANDALONE)return lsGet('hexhold-nick')||'Player';if(!(HOME.me&&HOME.me.id))return 'Guest';return lsGet('hexhold-nick')||HOME.me.name||'You'}
 $('#win').addEventListener('click',e=>{const b=e.target.closest('[data-w]');if(!b)return;const k=b.dataset.w;$('#win').hidden=true;if(k==='prog')showProfile();else if(k==='new'){if(G&&G.online){onlineExit();showHome()}else showStart()}});
@@ -1595,23 +1645,42 @@ function onlineGone(msg){const was=ONL.inGame&&G&&G.phase!=='over';onlineExit();
   if(was){showHome();modal(`<h2>Online game ended</h2><p>${esc(msg)}</p><div class="row"><button class="pri" data-m="x">OK</button></div>`,()=>closeModal())}
   else if(!$('#online').hidden)drawOnline()}
 function onlineLeaveAsk(){confirmBox('Leave game','Do you really want to leave this online game? A bot takes your seat and the game goes on without you.','Yes, leave',async()=>{await onlineLeave();showHome()})}
-function showOnline(code){$('#home').hidden=true;$('#profile').hidden=true;$('#auth').hidden=true;$('#setup').hidden=true;closeModal();paused=true;ONL.err='';if(code)ONL.joinCode=code;$('#online').hidden=false;drawOnline();
+function showOnline(code){homeIsle();$('#home').hidden=true;$('#profile').hidden=true;$('#auth').hidden=true;$('#setup').hidden=true;closeModal();paused=true;ONL.err='';if(code)ONL.joinCode=code;$('#online').hidden=false;drawOnline();
   if(code&&!ONL.code)onlineDo(()=>joinRoom(code))}
 async function onlineDo(fn){ONL.busy=true;ONL.err='';drawOnline();try{await fn()}catch(e){console.warn(e);ONL.err=(e&&e.message&&!/^(FirebaseError|Missing or insufficient)/.test(e.message)&&!e.code)?e.message:'Something went wrong. Please try again.'}ONL.busy=false;if(!$('#online').hidden)drawOnline()}
 function drawOnline(){const el=$('#online');if(el.hidden)return;const d=ONL.code?ONL.room:null,cid=FB.user?myCid():'',host=!!(d&&d.hostCid===cid);
   const back=`<div class="sbar"><button class="sback" data-o2="back" aria-label="Back to home">${BACK}</button><h2>Play online</h2><span style="width:56px"></span></div>`;
   const err=ONL.err?`<p class="aerr" role="alert">${esc(ONL.err)}</p>`:'';
+  const mmBar=`<div class="sbar"><button class="sback" data-o2="back" aria-label="Back to home">${BACK}</button><h2>Matchmaking</h2><span style="width:56px"></span></div>`;
+  const seatsHtml=(list,prev)=>list.slice(0,QN).map((x,i)=>`<div class="mseat${i>=prev?' pop':''}"><span class="face" style="--c:${BASEC[i]};${faceStyle((CHARS[x.ch]||CHARS[0])[0])}"></span><b>${esc(x.n)}</b><small>${x.cid===cid?'You':'Ready'}</small></div>`).join('')+Array.from({length:Math.max(0,QN-list.length)},()=>`<div class="mseat empty"><span class="q">?</span><b>Searching…</b><small>Open seat</small></div>`).join('');
   if(MQ.on&&!d){const live=mqLive(MQ.doc&&MQ.doc.wait,Date.now()),n=Math.max(1,live.length),secs=Math.floor((Date.now()-MQ.since)/1000);
-    const faces=live.slice(0,QN).map((x,i)=>`<span class="face" title="${esc(x.n)}" style="--c:${BASEC[i]};width:54px;height:54px;box-shadow:0 0 0 3px var(--c);${faceStyle((CHARS[x.ch]||CHARS[0])[0])}"></span>`).join('')+Array.from({length:Math.max(0,QN-live.length)},()=>'<span class="qseat">?</span>').join('');
-    el.innerHTML=back+`<div class="sbody"><div class="spanel"><div class="acard"><h1>Finding players…</h1>
-      <p>The game starts by itself when ${QN} players are waiting.</p>
-      <div class="qrow" aria-label="${n} of ${QN} players waiting">${faces}</div>
-      <p class="qcount"><b>${n} of ${QN}</b> players waiting<span class="qdots"><i></i><i></i><i></i></span></p>
-      <button class="hbig" data-o2="qbots" ${MQ.busy?'disabled':''}>Start now with bots</button>
-      <p class="anote">${secs<60?'Bots take the empty seats, and anyone waiting joins you.':'Not many players right now. Start with bots, or keep waiting.'}</p>
-      ${MQ.err?`<p class="aerr" role="alert">${esc(MQ.err)}</p>`:''}<button class="alt" data-o2="qcancel">Stop waiting</button></div></div></div>`;
-    clearTimeout(MQ.drawT);MQ.drawT=setTimeout(()=>{if(MQ.on)drawOnline()},5000);return}
-  if(d&&d.auto&&d.status==='lobby'){el.innerHTML=back+`<div class="sbody"><div class="spanel"><div class="acard"><h1>Game found!</h1><p>Starting the game…</p>${err}</div></div></div>`;return}
+    const tips=['6 and 8 are rolled most often, so build next to them.','Harbors let you trade 3:1, or 2:1 for one resource.','Hold 7 cards or fewer, or a 7 takes half your hand.','A road of 5 or more is worth 2 points.','Cities give twice the harvest of a settlement.','Knights move the robber and count toward Largest Army.'];
+    const tip='Tip: '+tips[Math.floor(secs/6)%tips.length],cnt=`<b>${n} of ${QN}</b> players found · <span id="mqt">${Math.floor(secs/60)}:${String(secs%60).padStart(2,'0')}</span>`;
+    const box=el.querySelector('.msearch');
+    if(box){const pv=+box.dataset.n||0;box.querySelector('.mseats').innerHTML=seatsHtml(live,pv);box.dataset.n=live.length;box.querySelector('.mcount').innerHTML=cnt;const tp=box.querySelector('.mtip');if(tp.textContent!==tip){tp.textContent=tip;tp.style.animation='none';void tp.offsetWidth;tp.style.animation=''}box.querySelector('[data-o2=qbots]').disabled=!!MQ.busy;const er=box.querySelector('.merr');er.textContent=MQ.err||'';er.hidden=!MQ.err}
+    else{el.innerHTML=mmBar+`<div class="mwrap"><section class="mcard m-online msearch" data-n="${live.length}"><h3>Finding players</h3><p class="mrib"><span>Public match · Classic Island</span></p>
+      <div class="mradar"><i></i><i></i><i></i><svg viewBox="0 0 40 40" aria-hidden="true"><rect x="3" y="3" width="34" height="34" rx="8" fill="#fff6dc" stroke="#7a5230" stroke-width="2.5"/><g fill="#3a2414"><circle cx="12" cy="12" r="3.3"/><circle cx="28" cy="12" r="3.3"/><circle cx="20" cy="20" r="3.3"/><circle cx="12" cy="28" r="3.3"/><circle cx="28" cy="28" r="3.3"/></g></svg></div>
+      <div class="mseats" aria-live="polite">${seatsHtml(live,QN)}</div>
+      <p class="mcount">${cnt}</p><p class="mtip">${tip}</p>
+      <div class="mrow"><button class="mbtn" data-o2="qbots" ${MQ.busy?'disabled':''}>Start now with bots</button><button class="mwood" data-o2="qcancel">Cancel</button></div>
+      <p class="aerr merr" role="alert" ${MQ.err?'':'hidden'}>${esc(MQ.err||'')}</p></section></div>`}
+    clearTimeout(MQ.drawT);MQ.drawT=setTimeout(()=>{if(MQ.on)drawOnline()},1000);return}
+  if(d&&d.auto&&d.status==='lobby'){el.innerHTML=mmBar+`<div class="mwrap"><section class="mcard m-online msearch"><h3>Match found!</h3><p class="mrib"><span>Get ready</span></p><p class="mfound">Starting the game…</p><div class="mseats">${seatsHtml([...d.seats,...d.bots.map((b,j)=>({n:'Bot',ch:(d.seats.length+j)%CHARS.length,cid:''}))],0)}</div>${err}</section></div>`;return}
+  if(!d&&ONL.view==='mm'){const ci=myChar();
+    el.innerHTML=mmBar+`<div class="mwrap"><div class="mgrid3">
+      <section class="mcard m-solo sc"><h3>Your hero</h3><p class="mrib"><span>${esc(CHARS[ci][1])}</span></p><div class="mart"><img src="${charImg(CHARS[ci][0])}" alt=""></div><span class="mpill">${esc(myName())}</span><button class="mwood" data-o2="hero" style="margin-top:12px">Change hero</button></section>
+      <section class="mcard m-online sc"><h3>Match rules</h3><p class="mrib"><span>Same for everyone</span></p><div class="sbox"><div class="mprev">${islePreview('classic')}</div><ul class="mlist">
+        <li><i>4</i><span>4 players<small>Bots fill seats if you start early</small></span></li>
+        <li><i>10</i><span>10 points to win<small>Classic Island, random layout</small></span></li>
+        <li><i>✓</i><span>Friendly robber<small>Can’t hit anyone with 2 points or less</small></span></li>
+        <li><i>✓</i><span>Balanced dice<small>Fewer lucky or unlucky streaks</small></span></li></ul></div></section>
+      <section class="mcard m-rules sc"><h3>How it works</h3><p class="mrib"><span>Ready in seconds</span></p><div class="sbox"><ul class="mlist">
+        <li><i>1</i><span>Tap Find match<small>You join the line of waiting players</small></span></li>
+        <li><i>2</i><span>We match 4 players<small>The game starts by itself</small></span></li>
+        <li><i>3</i><span>In a hurry?<small>Start early, and bots take the empty seats</small></span></li>
+        <li><i>!</i><span>If someone leaves<small>A bot takes over, so the game goes on</small></span></li></ul></div></section>
+    </div></div>
+    <div class="mgo"><div class="hquick"><p>Public match · 4 players</p><button class="hbig" data-o2="queue" ${ONL.busy?'disabled':''}><svg class="hgdice" viewBox="0 0 48 40" aria-hidden="true"><g transform="rotate(-14 14 22)"><rect x="2" y="8" width="24" height="24" rx="5" fill="#fff6dc" stroke="#7a5230" stroke-width="2"/><g fill="#3a2414"><circle cx="9" cy="15" r="2.2"/><circle cx="19" cy="25" r="2.2"/><circle cx="14" cy="20" r="2.2"/></g></g><g transform="rotate(12 34 20)"><rect x="22" y="4" width="24" height="24" rx="5" fill="#fff6dc" stroke="#7a5230" stroke-width="2"/><g fill="#3a2414"><circle cx="29" cy="11" r="2.2"/><circle cx="39" cy="11" r="2.2"/><circle cx="29" cy="21" r="2.2"/><circle cx="39" cy="21" r="2.2"/></g></g></svg><span class="hgt"><b>${ONL.busy?'Please wait…':'Find match'}</b></span></button>${err}<button class="mlink" data-o2="friendsview">Play with friends instead</button></div></div>`;return}
   if(!d){const last=lsGet('rr-room'),wait=ONL.busy||(ONL.code&&!d);
     el.innerHTML=back+`<div class="sbody"><div class="spanel"><div class="acard"><h1>Play online</h1>
       <p>Play against real people. Empty seats get bots.</p>
@@ -1636,6 +1705,8 @@ function drawOnline(){const el=$('#online');if(el.hidden)return;const d=ONL.code
 $('#online').addEventListener('click',e=>{const b=e.target.closest('[data-o2]');if(!b||b.disabled)return;const k=b.dataset.o2,d=ONL.room;
   if(k==='back'){if(MQ.on){mqLeave();$('#online').hidden=true;showHome();return}if(ONL.code){onlineDo(onlineLeave).then(()=>{$('#online').hidden=true;showHome()});return}$('#online').hidden=true;showHome();return}
   if(k==='queue'){onlineDo(mqStart);return}
+  if(k==='hero'){profPick=true;$('#online').hidden=true;showProfile();return}
+  if(k==='friendsview'){ONL.view='';drawOnline();return}
   if(k==='qcancel'){mqLeave().then(()=>drawOnline());drawOnline();return}
   if(k==='qbots'){onlineDo(mqBots);return}
   if(k==='create'){onlineDo(createRoom);return}
