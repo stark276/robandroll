@@ -3,7 +3,7 @@
 const RR=require('../rules.js');
 const N=+process.argv[2]||2000;
 const maps=['classic','shepherd','harbor'],diffs=['easy','normal','hard'];
-let rounds=0,moves=0,fails=0,wins=[0,0,0,0],maxR=0,errs={};
+let rounds=0,moves=0,fails=0,wins=[0,0,0,0,0,0],maxR=0,errs={};
 const t0=Date.now();
 function check(g){ // the game state must stay sound
   const tot=RR.RES.map(r=>g.players.reduce((s,P)=>s+P.hand[r],0));
@@ -14,7 +14,7 @@ function check(g){ // the game state must stay sound
   g.verts.forEach(V=>{if(V.own>=0&&V.adj.some(a=>g.verts[a].own>=0))throw new Error('settlements too close')});
 }
 for(let n=0;n<N;n++){
-  const np=n%5===0?3:4;
+  const np=[3,4,5,6,4][n%5];
   const cfg={seed:1000+n,map:maps[n%3],diff:diffs[n%3],random:true,firstRandom:true,friendly:n%2===0,balanced:n%4===0,vp:10,
     roster:[...Array(np)].map((_,i)=>({n:'Bot'+i,bot:true,diff:diffs[(n+i)%3],c:'#000'}))};
   try{let k=0;const {g,moves:m}=RR.simulate({...cfg,onMove:(g)=>{if(++k%25===0)check(g)}});check(g);

@@ -51,12 +51,17 @@ const cleanHand=x=>{const o=zero();if(!x||typeof x!=='object')return null;for(co
 const cardName=(c,i=0)=>c.k==='monument'?VPN[((c.a??i)%5+5)%5]:CARDS[c.k].n;
 
 /* ---------- board ---------- */
-function genBoard(mk='classic',seed=0,g=null){const M=MAPS[mk]||MAPS.classic,sr=seed?seeded(seed):null;
+/* big: the wider island for 5-6 players: rows of 3-4-5-6-5-4-3 tiles, 2 more of each terrain,
+   a second desert, 2 more harbors (one 3:1, one Sheep) */
+function genBoard(mk='classic',seed=0,g=null,big=false){const M=MAPS[mk]||MAPS.classic,sr=seed?seeded(seed):null;
   const rr=n=>Math.floor((sr?sr():rand(g))*n),sh=a=>{for(let i=a.length-1;i>0;i--){const j=rr(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
   const tiles=[],verts=[],edges=[],vk={},ek={};
-  const coords=[];for(let q=-2;q<=2;q++)for(let r=-2;r<=2;r++)if(Math.abs(q+r)<=2)coords.push([q,r]);
-  const bag=sh([...Object.entries(M.bag).flatMap(([k,n])=>Array(n).fill(k)),'ruins']);
-  coords.forEach(([q,r],i)=>tiles.push({id:i,q,r,x:S*S3*(q+r/2),y:S*1.5*r,t:bag[i],n:0,v:[]}));
+  const coords=[];
+  if(big){for(let r=-3;r<=3;r++){const len=6-Math.abs(r),q0=Math.round(.5-(len-1)/2-r/2);for(let q=q0;q<q0+len;q++)coords.push([q,r])}}
+  else for(let q=-2;q<=2;q++)for(let r=-2;r<=2;r++)if(Math.abs(q+r)<=2)coords.push([q,r]);
+  const bag=sh([...Object.entries(M.bag).flatMap(([k,n])=>Array(n+(big?2:0)).fill(k)),'ruins',...(big?['ruins']:[])]);
+  const dx=big?-S*S3/2:0;
+  coords.forEach(([q,r],i)=>tiles.push({id:i,q,r,x:S*S3*(q+r/2)+dx,y:S*1.5*r,t:bag[i],n:0,v:[]}));
   for(const t of tiles){
     const vs=[];
     for(let k=0;k<6;k++){const a=Math.PI/180*(60*k-90);const x=t.x+S*Math.cos(a),y=t.y+S*Math.sin(a);const key=Math.round(x)+','+Math.round(y);let v=vk[key];
@@ -65,12 +70,12 @@ function genBoard(mk='classic',seed=0,g=null){const M=MAPS[mk]||MAPS.classic,sr=
     for(let k=0;k<6;k++){const a=Math.min(vs[k],vs[(k+1)%6]),b=Math.max(vs[k],vs[(k+1)%6]);const key=a+'-'+b;let e=ek[key];
       if(e===undefined){e=edges.length;ek[key]=e;edges.push({id:e,a,b,own:-1,t:[]});verts[a].adj.push(b);verts[b].adj.push(a);verts[a].e.push(e);verts[b].e.push(e)}edges[e].t.push(t.id)}
   }
-  const nums=[2,3,3,4,4,5,5,6,6,8,8,9,9,10,10,11,11,12];
+  const nums=big?[2,2,3,3,3,4,4,4,5,5,5,6,6,6,8,8,8,9,9,9,10,10,10,11,11,11,12,12]:[2,3,3,4,4,5,5,6,6,8,8,9,9,10,10,11,11,12];
   const land=tiles.filter(t=>t.t!=='ruins');
   const nb=(a,b)=>{const dq=a.q-b.q,dr=a.r-b.r;return (Math.abs(dq)+Math.abs(dr)+Math.abs(dq+dr))/2===1};
-  for(let i=0;i<800;i++){sh(nums);land.forEach((t,j)=>t.n=nums[j]);const hot=land.filter(t=>t.n===6||t.n===8);if(!hot.some(a=>hot.some(b=>a!==b&&nb(a,b))))break}
+  for(let i=0;i<(big?3000:800);i++){sh(nums);land.forEach((t,j)=>t.n=nums[j]);const hot=land.filter(t=>t.n===6||t.n===8);if(!hot.some(a=>hot.some(b=>a!==b&&nb(a,b))))break}
   const coast=edges.filter(e=>e.t.length===1).map(e=>{const a=verts[e.a],b=verts[e.b];const mx=(a.x+b.x)/2,my=(a.y+b.y)/2;return {e:e.id,mx,my,ang:Math.atan2(my,mx)}}).sort((p,q)=>p.ang-q.ang);
-  const types=sh([...M.ports]),NH=types.length;
+  const types=sh([...M.ports,...(big?['any','wool']:[])]),NH=types.length;
   const harbors=[],off=rr(3);
   for(let i=0;i<NH;i++){const c=coast[(Math.round(i*coast.length/NH)+off)%coast.length];const e=edges[c.e];verts[e.a].h=types[i];verts[e.b].h=types[i];harbors.push({e:c.e,type:types[i],x:c.mx*1.25,y:c.my*1.25})}
   return {tiles,verts,edges,harbors};
@@ -80,12 +85,13 @@ function genBoard(mk='classic',seed=0,g=null){const M=MAPS[mk]||MAPS.classic,sr=
    roster:[{n,bot,diff,ch,c}]}. With cfg.seed every roll and shuffle is repeatable. */
 function createGame(cfg){
   const pre={rs:cfg.seed!=null?(cfg.seed>>>0)||1:null};
-  const b=genBoard(cfg.map,cfg.random?0:20251216,pre);
+  const N0=cfg.roster.length,big=N0>=5;
+  const b=genBoard(cfg.map,cfg.random?0:20251216,pre,big);
   const roster=cfg.roster,N=roster.length,first=cfg.firstRandom?rnd(pre,N):0,fw=[...Array(N)].map((_,i)=>(first+i)%N);
-  const g={...b,storm:b.tiles.find(t=>t.t==='ruins').id,diff:cfg.diff||'normal',spd:cfg.spd,vp:cfg.vp||10,map:cfg.map,opt:{friendly:!!cfg.friendly,balanced:!!cfg.balanced},first,order:[...fw,...fw.slice().reverse()],
+  const g={...b,big,bank:big?24:BANK,sb:null,storm:b.tiles.find(t=>t.t==='ruins').id,diff:cfg.diff||'normal',spd:cfg.spd,vp:cfg.vp||10,map:cfg.map,opt:{friendly:!!cfg.friendly,balanced:!!cfg.balanced},first,order:[...fw,...fw.slice().reverse()],
     players:roster.map((r,i)=>({n:r.n,c:r.c,bot:!!r.bot,diff:r.diff,ch:r.ch,hand:zero(),cards:[],rangers:0,roads:15,outposts:5,keeps:4})),cur:first,phase:'setup',step:0,round:0,weather:{k:'clear'},dice:null,rolled:false,played:false,offered:false,
     deck:null,titles:{road:-1,army:-1},lens:Array(N).fill(0),log:[],winner:-1,lastV:-1,r0:0,online:!!cfg.online,rs:pre.rs,need:null,offer:null,su:'o',acts:0};
-  g.deck=shuffle(g,[...Array(14).fill('ranger'),...Array(5).fill('monument'),...Array(2).fill('harvest'),...Array(2).fill('pathfinder'),...Array(2).fill('bounty')]);
+  const x=big?1:0;g.deck=shuffle(g,[...Array(14+6*x).fill('ranger'),...Array(5).fill('monument'),...Array(2+x).fill('harvest'),...Array(2+x).fill('pathfinder'),...Array(2+x).fill('bounty')]);
   if(g.rs==null)delete g.rs;
   return g;
 }
@@ -119,7 +125,7 @@ function updateTitles(g){
   if(ma>=3&&!(ha>=0&&A[ha]===ma)){const top=A.map((a,i)=>a===ma?i:-1).filter(i=>i>=0);if(top.length===1){g.titles.army=top[0];log(g,`Largest Army goes to ${nm(g,top[0])} (+2).`)}}
 }
 /* only the player whose turn it is can win, on their own turn */
-function checkWin(g){if(g.phase!=='play')return false;const p=g.cur;if(vp(g,p)<WINVP(g))return false;
+function checkWin(g){if(g.phase!=='play'||g.sb)return false;const p=g.cur;if(vp(g,p)<WINVP(g))return false;
   g.phase='over';g.winner=p;g.need=null;g.offer=null;H.beforeWin(g,p);log(g,`${nm(g,p)} ${p===H.me(g)&&!g.online?'win':'wins'} with ${vp(g,p)} points!`);H.afterWin(g,p);return true}
 
 /* ---------- changes to the game ---------- */
@@ -158,7 +164,16 @@ function swap(g,a,b,aGives,aGets){const A=g.players[a].hand,B=g.players[b].hand;
 /* the state part of starting a turn: new round, flags reset, fresh cards become playable */
 function beginTurn(g){const P=g.players[g.cur];if(g.cur===(g.r0??0)){g.round++;g.weather={k:'clear'}}
   g.rolled=false;g.played=false;g.offered=false;g.dice=null;g.need=null;g.offer=null;g.acts=0;g.bk=false;P.cards.forEach(c=>c.fresh=false);g.tAt=Date.now()}
-function nextTurn(g){if(g.phase!=='play')return;if(checkWin(g))return;g.cur=(g.cur+1)%NP(g);beginTurn(g)}
+function nextTurn(g){if(g.phase!=='play')return;if(checkWin(g))return;g.cur=(g.cur+1)%NP(g);beginTurn(g);checkWin(g)}
+/* the build phase (5-6 players): after a turn ends, each other player in order gets a short turn
+   to build or buy development cards only. Players who can't afford anything are skipped. */
+function canSb(g,p){const P=g.players[p],h=P.hand;return (P.roads&&afford(h,'road')&&legalRoads(g,p).length)||(P.outposts&&afford(h,'outpost')&&legalOut(g,p).length)||
+  (P.keeps&&afford(h,'keep')&&g.verts.some(V=>V.own===p&&V.lvl===1))||(g.deck.length&&afford(h,'card'))}
+function sbNext(g){const N=NP(g);while(g.sb.left.length){const p=g.sb.left.shift();if(canSb(g,p)){g.cur=p;g.acts=0;g.tAt=Date.now();return}}
+  g.cur=g.sb.main;g.sb=null;nextTurn(g)}
+function endTurn(g){if(g.phase!=='play')return;if(g.sb){sbNext(g);return}
+  if(g.big&&!checkWin(g)){const N=NP(g),m=g.cur;g.sb={main:m,left:[...Array(N-1)].map((_,i)=>(m+1+i)%N)};g.need=null;g.offer=null;g.played=true;log(g,'Build phase: everyone else may build or buy a card.');sbNext(g);return}
+  nextTurn(g)}
 
 /* ---------- bots: pure "what would this bot do" functions ---------- */
 function vScore(g,p,v){const V=g.verts[v],prod=prodOf(g,p),seen=new Set();let s=0;
@@ -208,7 +223,16 @@ function botCardPick(g,p){const P=g.players[p];if(g.played)return null;const i=P
   if(c.k==='bounty'){const best=RES.map(r=>({r,n:g.players.reduce((s,Q,j)=>j===p?s:s+Q.hand[r],0)})).sort((a,b)=>b.n-a.n)[0];if(best.n<2)return null;return {t:'card',i,r:best.r}}
   return null}
 /* the bot's next move after rolling; {t:'end'} when it is done */
-function botActPick(g,p){const P=g.players[p],h=P.hand;if(g.acts>=MAXACTS)return {t:'end'};
+/* the bot's move in the build phase: build what it can afford, else end */
+function botSbPick(g,p){const P=g.players[p],h=P.hand;if(g.acts>=MAXACTS)return {t:'end'};
+  const outs=g.verts.filter(V=>V.own===p&&V.lvl===1);
+  if(P.keeps&&outs.length&&afford(h,'keep'))return {t:'build',k:'keep',at:outs.sort((a,b)=>vPips(g,b.id)-vPips(g,a.id))[0].id};
+  const spots=P.outposts?legalOut(g,p):[];
+  if(spots.length&&afford(h,'outpost'))return {t:'build',k:'outpost',at:pickBest(g,spots,v=>vScore(g,p,v),p)};
+  if(!spots.length&&P.roads&&P.outposts&&afford(h,'road')){const e=roadToward(g,p);if(e>=0)return {t:'build',k:'road',at:e}}
+  if(g.deck.length&&afford(h,'card')&&tot(h)>=6)return {t:'buy'};
+  return {t:'end'}}
+function botActPick(g,p){const P=g.players[p],h=P.hand;if(g.sb)return botSbPick(g,p);if(g.acts>=MAXACTS)return {t:'end'};
   const cp=botCardPick(g,p);if(cp)return cp;
   const outs=g.verts.filter(V=>V.own===p&&V.lvl===1);
   if(P.keeps&&outs.length&&afford(h,'keep'))return {t:'build',k:'keep',at:outs.sort((a,b)=>vPips(g,b.id)-vPips(g,a.id))[0].id};
@@ -289,6 +313,7 @@ function apply(g,p,a){
       if(RES.some(r=>P.hand[r]<o.give[r]||Q.hand[r]<o.get[r]))return bad('someone no longer has the cards');swap(g,p,q,o.give,o.get);log(g,`${nm(g,p)} traded ${fmt(o.give)} to ${nm(g,q)} for ${fmt(o.get)}.`);g.offer=null;g.acts++;return OK}
     return bad('answer or cancel the offer first')}
   if(g.cur!==p)return bad('not your turn');
+  if(g.sb&&!['build','buy','end'].includes(a.t))return bad('in the build phase you can only build or buy a card');
   switch(a.t){
     case 'roll':{if(g.rolled)return bad('you already rolled');const [x,y]=rollDice(g);g.rolled=true;g.dice=[x,y];const s=x+y;log(g,`${nm(g,p)} rolled ${s}.`);
       if(s===7){const due=discardsDue(g);g.need=Object.keys(due).length?{k:'discard',due,p}:{k:'robber',p}}else produce(g,s);return OK}
@@ -311,7 +336,7 @@ function apply(g,p,a){
       const to=(Array.isArray(a.to)&&a.to.length?a.to:g.players.map((_,i)=>i)).filter((i,x,arr)=>Number.isInteger(i)&&i!==p&&g.players[i]&&arr.indexOf(i)===x);if(!to.length)return bad('nobody to trade with');
       g.offered=true;g.offer={from:p,give,get,to,resp:{}};return OK}
     case 'nooffer':{g.offered=true;return OK}
-    case 'end':{if(!g.rolled)return bad('roll first');nextTurn(g);return OK}
+    case 'end':{if(!g.rolled)return bad('roll first');endTurn(g);return OK}
   }
   return bad('unknown move')}
 
@@ -327,6 +352,7 @@ function botNext(g,p){const P=g.players[p];if(!P||g.phase==='over')return null;
   if(g.offer){const o=g.offer;if(o.to.includes(p)&&!(p in o.resp))return {t:'respond',ok:botAccept(g,p,{give:o.give,get:o.get},o.from)};
     if(o.from===p){const q=o.to.find(i=>o.resp[i]);return q!=null?{t:'confirm',with:q}:{t:'cancel'}}return null}
   if(g.cur!==p)return null;
+  if(g.sb)return botSbPick(g,p);
   if(!g.rolled){if(!g.bk){g.bk=true;const i=botKnightFirst(g,p);if(i>=0)return {t:'card',i}}return {t:'roll'}}
   return botActPick(g,p)}
 
@@ -342,7 +368,7 @@ const RR={RES,RN,TER,COST,PIPS,CARDS,VPN,MAPS,S,S3,BANK,H,
   genBoard,createGame,canShape,canOutpost,canRoad,legalRoads,legalOut,rate,vp,prodOf,vPips,stormOk,robberOk,stormOnMe,bankOk,longest,updateTitles,checkWin,
   pay,placeOutpost,placeRoad,buildRoad,buildOutpost,buildKeep,buyCard,useCard,bounty,knight,plenty,produce,rollDice,discardsDue,discard,randomDiscard,placeRobber,steal,swap,beginTurn,nextTurn,
   vScore,pickBest,bestSetupV,bestSetupRoad,botGoal,botDiscardPick,botStormTile,botVictim,roadToward,botTradePick,botWeights,botAccept,botOfferPick,botKnightFirst,botCardPick,botActPick,
-  waitingFor,apply,botNext,simulate};
+  waitingFor,apply,botNext,simulate,canSb,sbNext,endTurn,botSbPick};
 root.RR=RR;
 if(typeof module!=='undefined'&&module.exports)module.exports=RR;
 })(typeof globalThis!=='undefined'?globalThis:this);

@@ -169,6 +169,8 @@ header h1+p{display:none}
 .pc.cur::before{content:'';position:absolute;left:18px;top:-17px;border:11px solid transparent;border-top-color:#ffd76a;border-bottom:0;z-index:3;filter:drop-shadow(0 2px 2px #0007)}
 .pc.cur .pcf{box-shadow:0 0 0 3px #ffd76a,0 0 18px #ffd76a99}
 @media(min-width:900px){main{grid-template-columns:52px minmax(0,1fr)!important}#side{display:none}}
+#pbar.many{gap:14px 10px}#pbar.many .pcn{min-width:92px;max-width:92px}
+@media(max-width:899px){#pbar.many{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px 6px}#pbar.many .pcf{width:42px;height:42px}#pbar.many .pcn{font-size:12px;padding-right:8px;min-width:0;max-width:none}}
 @media(max-width:899px){#side{display:none}#pbar{order:3;flex:1 0 100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 10px;padding:14px 0 18px 10px}.pc{min-width:0}.pci{min-width:0;flex:1}.pcn{min-width:0;max-width:none;font-size:13px;padding-right:18px}.pcf{width:50px;height:50px}#bankbar{order:2}#bankbar .bc{min-width:22px;height:22px;font-size:12px}}
 @media(max-width:520px){#pbar{gap:20px 6px;padding-left:8px}.pcf{width:46px;height:46px}.pc .rib{width:23px;height:23px;font-size:12px;line-height:19px;left:-9px;top:-9px}
   .pcc span{min-width:18px;height:21px;font-size:12px;line-height:17px}.pcn{font-size:12.5px;line-height:1.15;padding:3px 13px 3px 8px;white-space:normal;align-items:center}
@@ -620,7 +622,7 @@ main>section{position:relative}
     <div id="hcenter"></div>
     <div class="hmodes" id="hcards">
       <div class="mcard m-solo"><h3>Solo game</h3><p class="mrib"><span>You against bots</span></p><div class="mart" id="martSolo"></div><span class="mpill" id="mpSolo">3 bot rivals</span><button class="mbtn" data-h="solo">Play solo</button></div>
-      <div class="mcard m-online"><h3>Online</h3><p class="mrib"><span>Play real people</span></p><div class="mart mvs" id="martOn"></div><span class="mpill">Games of 4 players</span><button class="mbtn" data-h="queue">Matchmaking</button></div>
+      <div class="mcard m-online"><h3>Online</h3><p class="mrib"><span>Play real people</span></p><div class="mart mvs" id="martOn"></div><span class="mpill">Games of 4 or 6 players</span><button class="mbtn" data-h="queue">Matchmaking</button></div>
       <div class="mcard m-friends"><h3>With friends</h3><p class="mrib"><span>Private room</span></p><div class="mart mfr" id="martFr"></div><span class="mpill">Share a code or link</span><button class="mbtn" data-h="friends">Create room</button></div>
       <div class="mcard m-rules"><h3>How to play</h3><p class="mrib"><span>Learn in 5 minutes</span></p><div class="mart mrule"><div class="mtorch"></div><svg class="mrob" viewBox="-40 -62 80 70" aria-hidden="true"><ellipse cx="0" cy="3" rx="26" ry="6" fill="#0006"/><path d="M-14 0 C-14 -6 -9 -8 -7 -10 C-9 -18 -9 -26 -5 -32 L5 -32 C9 -26 9 -18 7 -10 C9 -8 14 -6 14 0 Z" fill="url(#hpawn)" stroke="#2b2f36" stroke-width="1.8" stroke-linejoin="round"/><rect x="-9" y="-35" width="18" height="5" rx="2.5" fill="url(#hpawn)" stroke="#2b2f36" stroke-width="1.6"/><circle cx="0" cy="-45" r="10.5" fill="url(#hpawn)" stroke="#2b2f36" stroke-width="1.8"/><path d="M-10.3 -47.5 H10.3 V-42.5 H-10.3Z" fill="#1d2127"/><circle cx="-4" cy="-45" r="1.6" fill="#f4f4f4"/><circle cx="4" cy="-45" r="1.6" fill="#f4f4f4"/></svg></div><span class="mpill">Building, trading, robber</span><button class="mbtn" data-h="rules">Read rules</button></div>
     </div>
@@ -634,7 +636,7 @@ main>section{position:relative}
 <div id="auth" class="scr" hidden></div>
 <div id="online" class="scr" hidden></div>
 <div id="modal" hidden><div id="mbox" role="dialog" aria-modal="true"></div></div>
-<script src="rules.js?v=5dbe4fc0"></script>
+<script src="rules.js?v=9e614392"></script>
 <script>
 {
 const RES=['timber','clay','wool','grain','stone'];
@@ -652,11 +654,11 @@ const DSHORT={ranger:['Knight','#6b3fa0'],bounty:['Monopoly','#3d7a35'],harvest:
 const cardArt=(c,i)=>c.k==='monument'?`assets/dev-vp${((c.a??i)%5)+1}.jpg`:DIMG[c.k];
 const cardName=(c,i)=>c.k==='monument'?VPN[(c.a??i)%5]:CARDS[c.k].n;
 const CARDS={ranger:{n:'Knight',d:'Move the robber and steal a card from a player next to it.'},monument:{n:'Victory Point',d:'+1 point, counted as soon as you get it.'},harvest:{n:'Year of Plenty',d:'Take any 2 resources from the bank.'},pathfinder:{n:'Road Building',d:'Build 2 roads for free.'},bounty:{n:'Monopoly',d:'Name a resource. Every rival hands you all of theirs.'}};
-const PCOL=['#d62828','#e0359f','#7b3fc7','#2f6fd1'];
+const PCOL=['#d62828','#e0359f','#7b3fc7','#2f6fd1','#2f9e44','#8a5a2b'];
 const shade=(c,f=.58)=>'#'+[1,3,5].map(i=>Math.round(parseInt(c.slice(i,i+2),16)*f).toString(16).padStart(2,'0')).join('');
 const tint=c=>'#'+[1,3,5].map(i=>{const v=parseInt(c.slice(i,i+2),16);return Math.round(v+(255-v)*.45).toString(16).padStart(2,'0')}).join('');
-const PTXT=['#d9481c','#2a74bd','#a07800','#7b3fc7'];
-const NAMES=['You','Wren','Bram','Odile'];
+const PTXT=['#d9481c','#2a74bd','#a07800','#7b3fc7','#2b8a3e','#8a5a2b'];
+const NAMES=['You','Wren','Bram','Odile','Pip','Juno'];
 const BASEC=[...PCOL],TXTOF=Object.fromEntries(BASEC.map((c,i)=>[c,PTXT[i]]));
 const NP=()=>G.players.length,RIV=()=>G.players.map((_,i)=>i).filter(i=>i>0),D=(p=G.cur)=>RR.D(G,p);
 const WINVP=()=>RR.WINVP(G);
@@ -817,10 +819,23 @@ async function runSetup(){if(G&&G.online&&!ONL.auth)return;busy=true;
     const e=bestSetupRoad(p,v);placeRoad(p,e);G.step++;}
   busy=false;G.phase='play';G.cur=G.first||0;log('Setup is done. Let the game begin.');startTurn()}
 
-function startTurn(){if(G&&G.online&&!ONL.auth)return;ui.pend=null;const P=G.players[G.cur];RR.beginTurn(G);ui={mode:null,free:0};
+function startTurn(){if(G&&G.online&&!ONL.auth)return;ui.pend=null;const P=G.players[G.cur];RR.beginTurn(G);if(checkWin())return;ui={mode:null,free:0};
   turnEnd=(!P.bot&&G.cur===0&&tSecs())?Date.now()+tSecs()*1000:0;
   if(P.bot)botTurn(G.cur);else if(G.online&&G.cur!==0)handoff(G.cur);else render()}
-function endTurn(){if(G&&G.online&&!ONL.auth)return;if(G.phase!=='play')return;if(checkWin())return;G.cur=(G.cur+1)%NP();startTurn()}
+function endTurn(){if(G&&G.online&&!ONL.auth)return;if(G.phase!=='play')return;
+  if(G.sb){sbStep();return}
+  if(checkWin())return;
+  if(G.big){const N=NP(),m=G.cur;G.sb={main:m,left:[...Array(N-1)].map((_,i)=>(m+1+i)%N)};G.need=null;G.offer=null;G.played=true;log('Build phase: everyone else may build or buy a card.');sbStep();return}
+  G.cur=(G.cur+1)%NP();startTurn()}
+/* the build phase (5-6 players): each other player in turn may build or buy a card; anyone who can't afford anything is skipped */
+function sbStep(){ui={mode:null,free:0};
+  while(G.sb.left.length){const p=G.sb.left.shift();if(!RR.canSb(G,p))continue;G.cur=p;G.acts=0;G.tAt=Date.now();const P=G.players[p];
+    turnEnd=(!P.bot&&p===0&&tSecs())?Date.now()+Math.min(30,tSecs())*1000:0;
+    if(P.bot)botSb(p);else if(G.online&&p!==0)handoff(p);else render();return}
+  G.cur=G.sb.main;G.sb=null;if(checkWin())return;G.cur=(G.cur+1)%NP();startTurn()}
+async function botSb(p){busy=true;const g=G;render();await sleep(550);if(G!==g)return;
+  for(let i=0;i<8;i++){const a=RR.botSbPick(G,p);if(a.t==='end')break;const r=RR.apply(G,p,a);if(!r.ok){console.warn('bot build refused',a,r.err);break}render();await sleep(550);if(G!==g||G.phase!=='play')return}
+  busy=false;endTurn()}
 
 /* ---------- bots ---------- */
 const vScore=(p,v)=>RR.vScore(G,p,v),pickBest=(list,score)=>RR.pickBest(G,list,score,G.cur),bestSetupV=p=>RR.bestSetupV(G,p),bestSetupRoad=(p,v)=>RR.bestSetupRoad(G,p,v);
@@ -957,7 +972,8 @@ const RULES=[
 ['Collecting resources',`<p>Every tile showing the rolled number pays its resource to each building on its corners: <b>1 card per settlement, 2 per city</b>. Everyone collects, not just the roller.</p><p>A tile with the robber on it pays nothing.</p>`],
 ['Robber & discards',`<p>On a roll of <b>7</b> nothing pays out. Anyone holding more than 7 cards discards half (rounded down). You get 15 seconds to choose; after that the rest are picked at random.</p><p>The roller then moves the robber to any tile and steals one random card from a player with a building there.</p>`],
 ['Building costs',`<table class="ctab"><tr><td><b>Road</b></td><td>${C('timber','clay')}</td><td>Links your buildings</td></tr><tr><td><b>Settlement</b></td><td>${C('timber','clay','wool','grain')}</td><td>1 point</td></tr><tr><td><b>City</b></td><td>${C('grain','grain','stone','stone','stone')}</td><td>Upgrades a settlement, 2 points</td></tr><tr><td><b>Dev card</b></td><td>${C('wool','grain','stone')}</td><td>Draw a development card</td></tr></table><p>Drag the board to move it, and use the scroll wheel, a pinch, or the + and − buttons to zoom. The target button puts it back.</p><p>You can build only after rolling. Places you can afford glow on the board: tap one to build. A new settlement must touch your road and needs every neighbouring corner empty.</p>`],
-['Development cards',`<p>The deck has 25 cards:</p><ul><li><b>Knight: 14 cards</b>. Move the robber and steal a card. Counts toward Largest Army.</li><li><b>Victory Point: 5 cards</b>. 1 point, counted right away.</li><li><b>Monopoly: 2 cards</b>. Name a resource; every rival gives you all of theirs.</li><li><b>Road Building: 2 cards</b>. Build 2 roads for free.</li><li><b>Year of Plenty: 2 cards</b>. Take any 2 resources from the bank.</li></ul><p>Play one per turn, never on the turn you bought it. A Knight can be played before you roll.</p>`],
+['5–6 players',`<p>Games of 5 or 6 use a bigger island: 30 tiles with 2 deserts, 11 harbors, 24 of each resource in the bank, and 34 development cards (6 more Knights and 1 more Monopoly, Road Building and Year of Plenty).</p><p><b>Build phase.</b> When a player ends their turn, everyone else gets a short turn in order. In it you may only build roads, settlements and cities or buy development cards: no rolling, trading or playing cards. Players who can’t afford anything are skipped.</p><p>You still win only on your own turn, with 10 points.</p>`],
+['Development cards',`<p>The deck has 25 cards (34 with 5–6 players):</p><ul><li><b>Knight: 14 cards</b>. Move the robber and steal a card. Counts toward Largest Army.</li><li><b>Victory Point: 5 cards</b>. 1 point, counted right away.</li><li><b>Monopoly: 2 cards</b>. Name a resource; every rival gives you all of theirs.</li><li><b>Road Building: 2 cards</b>. Build 2 roads for free.</li><li><b>Year of Plenty: 2 cards</b>. Take any 2 resources from the bank.</li></ul><p>Play one per turn, never on the turn you bought it. A Knight can be played before you roll.</p>`],
 ['Trading',`<p>After rolling, tap <b>Trade</b>.</p><ul><li><b>Bank:</b> 4 of one resource for 1 of anything.</li><li><b>3:1 port:</b> build on one to trade 3 of any one resource for 1.</li><li><b>2:1 port:</b> trade 2 of the pictured resource for 1.</li><li><b>Rivals:</b> offer any swap; each rival accepts or declines. Rivals may also offer you a trade on their turn.</li></ul>`],
 ['FAQ',`<p><b>Is there a time limit?</b> Your turn has a timer (1 minute by default). Change it or turn it off in Menu, Settings.</p><p><b>Why can't I build a settlement?</b> Every corner next to it must be empty, so build roads 2 steps out first.</p><p><b>Why are the buttons greyed out?</b> Roll first; each button says what you're missing.</p><p><b>Does the game save?</b> Yes, you can close the page and continue later.</p>`]];
 function showRules(back,sec=0){const draw=()=>{modal(`<h2>How to play</h2><div class="rbook"><div class="rnav">${RULES.map(([t],i)=>`<button data-m="s${i}" class="${i===sec?'on':''}"><i>${i+1}</i>${t}</button>`).join('')}</div><div class="rbody"><h3>${RULES[sec][0]}</h3>${RULES[sec][1]}</div></div><div class="row"><button class="pri" data-m="x">Got it</button></div>`,m=>{if(m[0]==='s'){sec=+m.slice(1);draw();return}$('#mbox').classList.remove('wide');if(back)showStart();else closeModal()});$('#mbox').classList.add('wide')};draw()}
@@ -1009,7 +1025,7 @@ function act(a,i){if(!G)return;const me=G.players[0],my=G.cur===0&&G.phase==='pl
   if(!G.rolled)return;
   if(['road','outpost','keep'].includes(a)){if(ui.free)return;ui.mode=ui.mode===a?null:a;render();return}
   if(a==='card'&&afford(me.hand,'card')&&G.deck.length&&!ui.mode){if(svOn()){svMove({t:'buy'});return}buyCard(0);render();return}
-  if(a==='trade'&&!ui.mode){tradeModal();return}}
+  if(a==='trade'&&!ui.mode&&!G.sb){tradeModal();return}}
 
 /* ---------- drawing ---------- */
 function art(k){
@@ -1036,9 +1052,9 @@ function rollAnim(a,b,p){const A=$('#cubeA'),B=$('#cubeB'),sum=$('#dsum'),pad=$(
 function showSum(a,b,p){const sum=$('#dsum');if(!sum)return;const n=a+b;sum.textContent=n;sum.classList.toggle('hot',n===7);if(n===7)sfx('seven');sum.classList.add('on');$('#dice').style.setProperty('--dc',PCOL[p])}
 function updDice(canRoll){const pad=$('#dice');if(!pad)return;const my=G&&G.cur===0&&G.phase==='play'&&!busy&&!pending,R=my&&G.rolled;
   const bt=$('#bTrade'),br=$('#bRoll');
-  if(bt){bt.disabled=!(R&&!ui.mode);bt.classList.toggle('go',false)}
-  if(br){const end=G&&G.cur===0&&G.rolled&&G.phase==='play';br.dataset.act=end?'end':'roll';br.innerHTML=(end?ENDI:DICEI)+`<span class="bl">${end?'End turn':'Roll'}</span>`;
-    br.title=br.ariaLabel=end?'End turn':'Roll the dice';br.disabled=end?!R:!canRoll;br.classList.toggle('go',end?R:canRoll)}
+  if(bt){bt.disabled=!(R&&!ui.mode&&!G.sb);bt.classList.toggle('go',false)}
+  if(br){const end=G&&G.cur===0&&G.rolled&&G.phase==='play';br.dataset.act=end?'end':'roll';br.innerHTML=(end?ENDI:DICEI)+`<span class="bl">${end?(G.sb?'Done':'End turn'):'Roll'}</span>`;
+    br.title=br.ariaLabel=end?(G.sb?'Done building':'End turn'):'Roll the dice';br.disabled=end?!R:!canRoll;br.classList.toggle('go',end?R:canRoll)}
   if(diceBusy)return;pad.hidden=!G||!G.dice||G.phase==='setup';if(!G||!G.dice)return;diceShown=G.dice;setCube($('#cubeA'),diceShown[0]);setCube($('#cubeB'),diceShown[1]);
   showSum(G.dice[0],G.dice[1],G.cur);$('#dlbl').textContent=G.cur===0?'You rolled':G.players[G.cur].n+' rolled'}
 const DICEI='<svg viewBox="0 0 48 48" aria-hidden="true"><rect x="3" y="6" width="22" height="22" rx="5" fill="currentColor"/><g fill="#f4b93f"><circle cx="9" cy="12" r="2.4"/><circle cx="19" cy="12" r="2.4"/><circle cx="14" cy="17" r="2.4"/><circle cx="9" cy="22" r="2.4"/><circle cx="19" cy="22" r="2.4"/></g><g transform="rotate(28 34 32)"><rect x="23" y="21" width="22" height="22" rx="5" fill="currentColor"/><g fill="#eda236"><circle cx="29" cy="27" r="2.4"/><circle cx="39" cy="37" r="2.4"/><circle cx="34" cy="32" r="2.4"/></g></g></svg>',ENDI='<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" aria-hidden="true"><path d="M38 17A16 16 0 1 0 40 30"/><path d="M40 7v11H29" stroke-linejoin="round"/></svg>';
@@ -1049,6 +1065,7 @@ const keep=(c)=>`<g filter="url(#pcs)"><path d="M-8.5 -15 H-4.5 V-12 H-1.8 V-15 
 function drawBoard(){const svg=$('#board');let s=`<defs><radialGradient id="sea" cx="50%" cy="45%" r="70%"><stop offset="0" stop-color="#1f8aa5"/><stop offset="1" stop-color="#0b4458"/></radialGradient><linearGradient id="pawn" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#c9ced6"/><stop offset=".45" stop-color="#9aa1ab"/><stop offset="1" stop-color="#6c737d"/></linearGradient><linearGradient id="shine" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".38"/><stop offset=".45" stop-color="#fff" stop-opacity=".06"/><stop offset="1" stop-color="#000" stop-opacity=".18"/></linearGradient><filter id="pcs" filterUnits="userSpaceOnUse" x="-420" y="-420" width="840" height="840"><feDropShadow dx="0" dy="2.5" stdDeviation="1.6" flood-color="#000" flood-opacity=".45"/></filter><linearGradient id="bblg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d9f4fb"/><stop offset="1" stop-color="#7fd0e6"/></linearGradient><clipPath id="hexclip"><polygon points="${hexPts(0,0,S*.9)}"/></clipPath><clipPath id="portclip"><circle r="22"/></clipPath></defs>`;
   s+=[[-280,-240],[230,-250],[-300,190],[250,230],[0,-285],[40,280]].map(([x,y])=>`<path d="M${x-18} ${y} q9 -7 18 0 t18 0" fill="none" stroke="#ffffff40" stroke-width="2.5" stroke-linecap="round"/>`).join('');
   if(!G){svg.innerHTML=s;return}
+  if(window.boardSize)boardSize(!!G.big);
   const sum=G.dice?G.dice[0]+G.dice[1]:0;
   s+=G.harbors.map(h=>{const E=G.edges[h.e],a=G.verts[E.a],b=G.verts[E.b],any=h.type==='any',tk=any?null:Object.keys(TER).find(k=>TER[k].r===h.type);
     const tip=any?'3:1 port: trade 3 of any one resource for 1 of anything':`2:1 port: trade 2 ${RN[h.type]} for 1 of anything`;
@@ -1095,6 +1112,7 @@ function tokenSvg(t){if(!t.n)return '';const hot=t.n===6||t.n===8,p=PIPS[t.n],co
 function statusText(){const P=G.players[G.cur];if(ui.pend&&G.cur===0)return `Build a ${ui.pend.k==='road'?'road':ui.pend.k==='keep'?'city':'settlement'} here? Tap the picture to build, or tap anywhere else to cancel.`;
   if(G.phase==='over')return `${G.winner===0?'You win!':G.players[G.winner].n+' wins.'} Start a new game any time.`;
   if(G.phase==='setup'){if(G.order[G.step]!==0)return `${P.n} is choosing a spot.`;return ui.mode==='setupRoad'?'Now place a road touching that settlement.':`Place your ${G.step<NP()?'first':'second'} settlement on a glowing corner.${G.step>=NP()?' It pays out the tiles around it.':''}`}
+  if(G.sb&&!ui.mode)return G.cur===0?'Build phase: you may build or buy a development card. Tap Done when you are finished.':`${P.n} is in the build phase.`;
   if(G.cur!==0)return `${P.n} is taking a turn.`;
   if(ui.mode==='storm')return 'Move the robber: tap a tile marker.';
   if(ui.mode==='road')return ui.free?`Road Building: tap an edge for a free road (${ui.free} left).`:'Tap a glowing edge to build a road.';
@@ -1131,11 +1149,11 @@ function renderSide(){const me=G.players[0],my=G.cur===0&&G.phase==='play'&&!bus
      <div class="dcs">${me.cards.map((c,i)=>{const ok=G.cur===0&&G.phase==='play'&&!busy&&!pending&&!ui.mode&&!c.fresh&&!G.played&&c.k!=='monument';return `<button class="dc${ok?' go':''}"${FLY.hide&&i===me.cards.length-1?' style="visibility:hidden"':''} data-act="play" data-i="${i}" ${ok?'':'disabled'} title="${cardName(c,i)}: ${CARDS[c.k].d}"><b class="dnm" style="background:${DSHORT[c.k][1]}">${DSHORT[c.k][0]}</b><img src="${cardArt(c,i)}" alt="${cardName(c,i)}"><small>${c.k==='monument'?'Counted':c.fresh?'Next turn':'Play'}</small></button>`}).join('')}</div>
    <div class="actbar">${ab('card','Dev card',IC.dev,okCard,G.deck.length)}${ab('road','Road',roadIc,okRoad,me.roads)}${ab('outpost','Settlement',piece(house,'-13 -13 26 25'),okOut,me.outposts)}${ab('keep','City',piece(keep,'-13 -21 26 34'),okKeep,me.keeps)}</div></div>`;
   $('#bar').innerHTML=bar;updDice(canRoll);
-  {const tl=$('#turnlbl');if(tl){const mine=G.cur===0;tl.style.setProperty('--c',cp.c);const hint=!mine||ui.pend?'':G.phase==='setup'?(ui.mode==='setupRoad'?'Place a road':'Place a settlement'):ui.mode==='storm'?'Move the robber':ui.free?`Free road · ${ui.free} left`:'';tl.innerHTML=G.phase==='over'?'':`${ui.msg?`<span class="tmsg">${ui.msg}</span>`:''}${hint?`<span class="thint">${hint}</span>`:''}${cancel}`;tl.title=G.cur===0?statusText():''}}
-  const bankLeft=r=>Math.max(0,19-G.players.reduce((n,P)=>n+P.hand[r],0));
+  {const tl=$('#turnlbl');if(tl){const mine=G.cur===0;tl.style.setProperty('--c',cp.c);const hint=!mine||ui.pend?'':G.phase==='setup'?(ui.mode==='setupRoad'?'Place a road':'Place a settlement'):ui.mode==='storm'?'Move the robber':ui.free?`Free road · ${ui.free} left`:G.sb?'Build phase · build or buy, then Done':'';tl.innerHTML=G.phase==='over'?'':`${ui.msg?`<span class="tmsg">${ui.msg}</span>`:''}${hint?`<span class="thint">${hint}</span>`:''}${cancel}`;tl.title=G.cur===0?statusText():''}}
+  const bankLeft=r=>Math.max(0,(G.bank||19)-G.players.reduce((n,P)=>n+P.hand[r],0));
   const prow=i=>{const P=G.players[i];return `<div class="pr ${i===G.cur&&G.phase!=='over'?'cur':''}"><span class="av face" style="--c:${P.c};${faceStyle(CHARS[P.ch??seatChars()[i]][0])}" title="${vp(i)} points"><span class="pts">${vp(i)}</span></span><div class="pn">${P.n}${G.titles.road===i?'<span class="badge">Longest road</span>':''}${G.titles.army===i?'<span class="badge">Largest army</span>':''}</div>
     <div class="st"><span title="Resource cards">${IC.cards}${tot(P.hand)}</span><span title="Development cards">${IC.dev}${P.cards.length}</span><span title="Knights played" class="${G.titles.army===i?'hot':''}">${IC.knight}${P.rangers}</span><span title="Longest road" class="${G.titles.road===i?'hot':''}">${IC.road}${G.lens[i]}</span></div></div>`};
-  $('#pbar').innerHTML=G.players.map((P,i)=>`<div class="pc ${i===G.cur&&G.phase!=='over'?'cur':''}" style="--c:${P.c}" title="${esc(P.n)}: ${vp(i)} points"><div class="pcf"><span class="face" style="${faceStyle(CHARS[P.ch??seatChars()[i]][0])}"></span><span class="rib" title="Points">${vp(i)}</span><div class="pcc"><span title="Resource cards">${tot(P.hand)}</span><span class="dv" title="Development cards">${P.cards.length}</span></div></div>
+  $('#pbar').classList.toggle('many',NP()>4);$('#pbar').innerHTML=G.players.map((P,i)=>`<div class="pc ${i===G.cur&&G.phase!=='over'?'cur':''}" style="--c:${P.c}" title="${esc(P.n)}: ${vp(i)} points"><div class="pcf"><span class="face" style="${faceStyle(CHARS[P.ch??seatChars()[i]][0])}"></span><span class="rib" title="Points">${vp(i)}</span><div class="pcc"><span title="Resource cards">${tot(P.hand)}</span><span class="dv" title="Development cards">${P.cards.length}</span></div></div>
     <div class="pci"><div class="pcrow"><div class="pcn"><span style="overflow:hidden;text-overflow:ellipsis">${i===0?esc(myName()==='Guest'?'You':myName()):esc(P.n)}</span>${P.bot?'<svg viewBox="0 0 24 24" fill="currentColor" aria-label="bot"><rect x="4" y="8" width="16" height="12" rx="4"/><rect x="11" y="3" width="2" height="5"/><circle cx="12" cy="3" r="2"/><circle cx="9" cy="14" r="2" fill="#0006"/><circle cx="15" cy="14" r="2" fill="#0006"/></svg>':''}</div></div><div class="pcs"><span class="${G.titles.road===i?'hot':''}" title="Longest road${G.titles.road===i?' (holds the title)':''}">${G.lens[i]}${IC.road}</span><span class="${G.titles.army===i?'hot':''}" title="Knights played${G.titles.army===i?' (Largest army)':''}">${P.rangers}${IC.knight}</span></div></div></div>`).join('');
   $('#bankbar').innerHTML=`<span class="bk">Bank</span>${RES.map(r=>`<span class="bc" style="--c:${RC[r]}" title="${RN[r]} left in the bank">${bankLeft(r)}</span>`).join('')}<span class="bc" style="--c:#7b3fc7" title="Development cards left">${G.deck.length}</span>`;
   $('#side').innerHTML=`<div class="panel"><div class="bank"><span class="bk">Bank</span>${RES.map(r=>`<span class="bc" style="--c:${RC[r]}" title="${RN[r]} left in the bank">${bankLeft(r)}</span>`).join('')}<span class="bc" style="--c:#7b3fc7" title="Development cards left">${G.deck.length}</span></div></div>
@@ -1146,9 +1164,9 @@ function save(){if(AUTO||!G||G.online||busy||pending||ui.mode==='setupRoad'||ui.
 
 
 /* ---------- move & zoom the board ---------- */
-(()=>{const svg=$('#board'),HOME={x:-360,y:-352,w:720,h:704};let v={...HOME};const pts=new Map();let start=null,moved=false,lastDrag=0;
+(()=>{const svg=$('#board');let HOME={x:-360,y:-352,w:720,h:704};let v={...HOME};window.boardSize=big=>{const H=big?{x:-440,y:-432,w:880,h:864}:{x:-360,y:-352,w:720,h:704};if(H.w===HOME.w)return;HOME=H;v={...HOME};apply()};const pts=new Map();let start=null,moved=false,lastDrag=0;
   const apply=()=>{svg.setAttribute('viewBox',`${v.x.toFixed(1)} ${v.y.toFixed(1)} ${v.w.toFixed(1)} ${v.h.toFixed(1)}`);svg.classList.toggle('zoomed',v.w<HOME.w-1||Math.abs(v.x-HOME.x)>1||Math.abs(v.y-HOME.y)>1)};
-  const clamp=()=>{v.w=Math.min(HOME.w*1.25,Math.max(HOME.w*.3,v.w));v.h=v.w*HOME.h/HOME.w;const cx=v.x+v.w/2,cy=v.y+v.h/2,lim=330;
+  const clamp=()=>{v.w=Math.min(HOME.w*1.25,Math.max(HOME.w*.3,v.w));v.h=v.w*HOME.h/HOME.w;const cx=v.x+v.w/2,cy=v.y+v.h/2,lim=HOME.w*.46;
     v.x=Math.max(-lim,Math.min(lim,cx))-v.w/2;v.y=Math.max(-lim,Math.min(lim,cy))-v.h/2};
   const toSvg=(cx,cy)=>{const m=svg.getScreenCTM();return m?new DOMPoint(cx,cy).matrixTransform(m.inverse()):{x:0,y:0}};
   const zoomAt=(f,px,py)=>{const nw=Math.min(HOME.w*1.25,Math.max(HOME.w*.3,v.w*f)),k=nw/v.w;v.x=px-(px-v.x)*k;v.y=py-(py-v.y)*k;v.w=nw;v.h=nw*HOME.h/HOME.w;clamp();apply()};
@@ -1220,12 +1238,12 @@ function showSettings(){const seg=(k,vals,cur)=>`<div class="seg">${vals.map(([v
 // the turn timer sits just above your cards, in the colour of the player whose turn it is
 function placeTbox(){let tb=$('#tbox');if(!tb){tb=document.createElement('div');tb.id='tbox';tb.setAttribute('aria-live','off');document.body.appendChild(tb)}
   if(!G||G.phase!=='play'||!$('#home').hidden){tb.hidden=true;return}
-  const P=G.players[G.cur],me=G.cur===0,key=G.cur+':'+P.n;tb.style.setProperty('--c',P.c);
-  if(tb.dataset.k!==key){tb.dataset.k=key;tb.innerHTML=`<span class="tw">${me?'Your turn':esc(P.n)}</span>${IC.clock}<b class="${me?'':'otm'}" ${me?'id="tmr"':''}></b>`}
+  const P=G.players[G.cur],me=G.cur===0,key=G.cur+':'+P.n+(G.sb?':b':'');tb.style.setProperty('--c',P.c);
+  if(tb.dataset.k!==key){tb.dataset.k=key;tb.innerHTML=`<span class="tw">${me?(G.sb?'Your build':'Your turn'):esc(P.n)+(G.sb?' · build':'')}</span>${IC.clock}<b class="${me?'':'otm'}" ${me?'id="tmr"':''}></b>`}
   tb.hidden=false;const tr=$('#acts [data-act="trade"]')||$('#acts button');if(!tr)return;const r=tr.getBoundingClientRect(),W=document.documentElement.clientWidth;
   tb.style.left='auto';tb.style.bottom='auto';tb.style.right=Math.round(W-r.left+10)+'px';tb.style.top=Math.round(r.top+Math.min(r.width,r.height)/2-(tb.offsetHeight||32)/2)+'px'}
 addEventListener('resize',()=>{if(G)placeTbox()});
-function tmrText(){const o=$('.otm');if(o){const sc=tSecs();o.textContent=G&&G.tAt&&sc&&G.phase==='play'?(l=>`${Math.floor(l/60)}:${String(l%60).padStart(2,'0')}`)(Math.max(0,Math.ceil((G.tAt+sc*1000-Date.now())/1000))):''}const el=$('#tmr');if(!el)return -1;if(paused&&pauseLeft>0){const l=Math.ceil(pauseLeft/1000);el.textContent=`${Math.floor(l/60)}:${String(l%60).padStart(2,'0')}`;return -1}if(!G||G.phase!=='play'||G.cur!==0||!turnEnd){el.textContent='';return -1}
+function tmrText(){const o=$('.otm');if(o){const sc=G&&G.sb?Math.min(30,tSecs()):tSecs();o.textContent=G&&G.tAt&&sc&&G.phase==='play'?(l=>`${Math.floor(l/60)}:${String(l%60).padStart(2,'0')}`)(Math.max(0,Math.ceil((G.tAt+sc*1000-Date.now())/1000))):''}const el=$('#tmr');if(!el)return -1;if(paused&&pauseLeft>0){const l=Math.ceil(pauseLeft/1000);el.textContent=`${Math.floor(l/60)}:${String(l%60).padStart(2,'0')}`;return -1}if(!G||G.phase!=='play'||G.cur!==0||!turnEnd){el.textContent='';return -1}
   const left=Math.max(0,Math.ceil((turnEnd-Date.now())/1000));el.textContent=`${Math.floor(left/60)}:${String(left%60).padStart(2,'0')}`;el.parentElement.classList.toggle('low',left<=10);if(left<=5&&left>0&&left!==SND.tk){SND.tk=left;sfx('tick')}return left}
 function tick(){if(!G||G.phase!=='play'||G.cur!==0||!turnEnd||svOn()){tmrText();return}
   const left=tmrText();
@@ -1238,7 +1256,7 @@ function tick(){if(!G||G.phase!=='play'||G.cur!==0||!turnEnd||svOn()){tmrText();
   log('Time ran out. Your turn ended.');turnEnd=0;endTurn()}
 setInterval(tick,250);
 function resume(){G.players.forEach((P,i)=>P.c=PCOL[i]);if(!G.order){const f=G.players.map((_,i)=>i);G.order=[...f,...f.slice().reverse()]}G.weather={k:'clear'};speed=G.spd||1;pickDiff=G.diff;pickSpeed=speed;ui={mode:null,free:0};busy=false;pending=null;
-  if(G.phase==='setup')runSetup();else if(G.phase==='play'){if(G.players[G.cur].bot)botTurn(G.cur);else{turnEnd=turnSecs?Date.now()+turnSecs*1000:0;render()}}else{render();showWin()}}
+  if(G.phase==='setup')runSetup();else if(G.phase==='play'){if(G.players[G.cur].bot)(G.sb?botSb:botTurn)(G.cur);else{turnEnd=turnSecs?Date.now()+(G.sb?Math.min(30,turnSecs):turnSecs)*1000:0;render()}}else{render();showWin()}}
 function start(data){let g=data&&data.G?JSON.parse(data.G):null;if(!g){try{g=JSON.parse(localStorage.getItem('hexhold-v1')||'null')}catch(e){g=null}}
   HOME.save=g&&g.phase&&g.tiles&&g.phase!=='over'?g:null;render();showHome();whoAmI()}
 
@@ -1365,20 +1383,20 @@ function loadCfg(){let c=null;try{c=JSON.parse(localStorage.getItem('hexhold-set
   return Object.assign({vp:10,map:'classic',random:true,firstRandom:true,friendly:false,balanced:false,bots:[{diff:pickDiff},{diff:pickDiff},{diff:pickDiff}]},c||{})}
 const CFG=loadCfg();
 function saveCfg(){try{localStorage.setItem('hexhold-setup',JSON.stringify(CFG))}catch(e){}}
-function islePreview(mk){const b=genBoard(mk,mk==='classic'?11:mk==='shepherd'?22:33),r=14,k=r/S;
+function islePreview(mk,big){const b=RR.genBoard(mk,mk==='classic'?11:mk==='shepherd'?22:33,null,!!big),r=big?11:14,k=r/S;
   const tiles=b.tiles.map(t=>`<polygon points="${hexPts(t.x*k,t.y*k,r*.98)}" fill="${TER[t.t].c}" stroke="#fbf3dc" stroke-width="1.5"/>`).join('');
   const ports=b.harbors.map(h=>`<circle cx="${(h.x*k).toFixed(1)}" cy="${(h.y*k).toFixed(1)}" r="4" fill="#fff" stroke="#1d2a2f" stroke-width="1.2"/>`).join('');
-  return `<svg viewBox="-80 -66 160 132" aria-hidden="true"><polygon points="${hexPts(0,0,r*5.4)}" fill="#2f8fa6" transform="rotate(30)"/>${tiles}${ports}</svg>`}
+  return `<svg viewBox="-80 -66 160 132" aria-hidden="true"><polygon points="${hexPts(0,0,r*(big?6.9:5.4))}" fill="#2f8fa6" transform="rotate(30)"/>${tiles}${ports}</svg>`}
 function showSetup(){closeModal();homeIsle();$('#home').hidden=true;paused=true;const el=$('#setup');el.hidden=false;drawSetup()}
 function drawSetup(){const el=$('#setup'),sc=seatChars(),tog=(k,t,d)=>`<button class="tog" data-s="t:${k}" aria-pressed="${!!CFG[k]}"><span class="bx"></span><b>${t}</b><small>${d}</small></button>`;
   const nP=CFG.bots.length+1,M=MAPS[CFG.map]||MAPS.classic;
   el.innerHTML=`<div class="sbar"><button class="sback" data-s="back" aria-label="Back to home">${BACK}</button><h2>Solo game</h2><span style="width:56px"></span></div>
   <div class="mwrap"><div class="mgrid3">
-   <section class="mcard m-online sc"><h3>Island</h3><p class="mrib"><span>Pick your map</span></p><div class="sbox"><div class="isles">${Object.entries(MAPS).map(([k,M])=>`<button class="isle" data-s="map:${k}" aria-pressed="${CFG.map===k}">${islePreview(k)}<b>${M.n}</b><p>${M.d}</p><small>3–4 players</small></button>`).join('')}</div></div></section>
+   <section class="mcard m-online sc"><h3>Island</h3><p class="mrib"><span>Pick your map</span></p><div class="sbox"><div class="isles">${Object.entries(MAPS).map(([k,M])=>`<button class="isle" data-s="map:${k}" aria-pressed="${CFG.map===k}">${islePreview(k)}<b>${M.n}</b><p>${M.d}</p><small>3–6 players</small></button>`).join('')}</div></div></section>
    <section class="mcard m-solo sc"><h3>Rivals</h3><p class="mrib"><span>${nP} players</span></p><div class="sbox">
      <div class="prow2"><span class="face" style="--c:${PCOL[0]};${faceStyle(CHARS[sc[0]][0])}"></span><span class="who">${esc(myName())}<small>${CHARS[sc[0]][1]} · you</small></span><span></span><span></span></div>
      ${CFG.bots.map((b,i)=>`<div class="prow2"><span class="face" style="--c:${PCOL[i+1]};${faceStyle(CHARS[sc[i+1]][0])}"></span><span class="who">${NAMES[i+1]}<small>${CHARS[sc[i+1]][1]} · bot</small></span><button class="dbtn ${b.diff}" data-s="d:${i}" aria-label="${NAMES[i+1]} skill: ${DIFFN[b.diff]}. Tap to change">${DIFFN[b.diff]}</button><button class="xbtn" data-s="x:${i}" ${CFG.bots.length<=2?'disabled':''} aria-label="Remove ${NAMES[i+1]}">✕</button></div>`).join('')}
-     ${CFG.bots.length<3?'<button class="addb" data-s="add">Add bot</button>':''}
+     ${CFG.bots.length<5?'<button class="addb" data-s="add">Add bot</button>':''}${nP>=5?'<p style="font-size:12px;color:#d8c9ad;margin:8px 0 0">5–6 players: a bigger island, more cards, and a build phase after every turn.</p>':''}
      <h4>Rival speed</h4><div class="sseg"><button data-s="spd:1" class="${pickSpeed===1?'on':''}">Relaxed</button><button data-s="spd:0.45" class="${pickSpeed!==1?'on':''}">Quick</button></div>
      <p style="font-size:12px;color:#d8c9ad;margin:8px 0 0">Tap a skill to change it.</p></div></section>
    <section class="mcard m-friends sc"><h3>Rules</h3><p class="mrib"><span>House rules</span></p><div class="sbox">
@@ -1400,7 +1418,7 @@ $('#setup').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if
   if(k==='go'){saveCfg();$('#setup').hidden=true;paused=false;HOME.save=null;newGame(pickDiff,pickSpeed,JSON.parse(JSON.stringify(CFG)));return}
   if(k==='t')CFG[v]=!CFG[v];else if(k==='spd')pickSpeed=+v;else if(k==='map')CFG.map=v;
   else if(k==='d'){const o=['easy','normal','hard'],i=+v;CFG.bots[i].diff=o[(o.indexOf(CFG.bots[i].diff)+1)%3]}
-  else if(k==='x'){if(CFG.bots.length>2)CFG.bots.splice(+v,1)}else if(k==='add'){if(CFG.bots.length<3)CFG.bots.push({diff:'normal'})}
+  else if(k==='x'){if(CFG.bots.length>2)CFG.bots.splice(+v,1)}else if(k==='add'){if(CFG.bots.length<5)CFG.bots.push({diff:'normal'})}
   saveCfg();drawSetup()});
 
 /* ---------- profile ---------- */
@@ -1510,7 +1528,7 @@ function logView(l){if(typeof l!=='string'||l[0]!=='\u0001')return l;const j=l.i
   return m.replace(/^You drew an? .*? card\./,n+' bought a development card.').replace(/took 1 \w+ from/,'took a card from').replace(/\b[Yy]our\b/g,n+'’s').replace(/\b[Yy]ou\b/g,n)}
 function rot(g,k){const N=g.players.length;k=((k%N)+N)%N;if(!k)return g;const f=i=>(typeof i==='number'&&i>=0)?((i-k)%N+N)%N:i,ra=a=>a.map((_,i)=>a[(i+k)%N]);
   g.players=ra(g.players);if(g.lens)g.lens=ra(g.lens);g.verts.forEach(V=>V.own=f(V.own));g.edges.forEach(E=>E.own=f(E.own));
-  g.cur=f(g.cur);g.first=f(g.first);g.order=g.order.map(f);g.titles.road=f(g.titles.road);g.titles.army=f(g.titles.army);g.winner=f(g.winner);g.r0=f(g.r0??0);return g}
+  if(g.sb){g.sb.main=f(g.sb.main);g.sb.left=g.sb.left.map(f)}g.cur=f(g.cur);g.first=f(g.first);g.order=g.order.map(f);g.titles.road=f(g.titles.road);g.titles.army=f(g.titles.army);g.winner=f(g.winner);g.r0=f(g.r0??0);return g}
 async function roomUpd(x){const f=await fdb();return f.updateDoc(f.doc(FB.db,'rooms',ONL.code),x)}
 async function holdUpd(x){const f=await fdb(),ref=f.doc(FB.db,'rooms',ONL.code);let lost=null;
   await f.runTransaction(FB.db,async tx=>{const s=await tx.get(ref);const d=s.data();if(!d||d.hold!==ONL.me||(d.v||0)>=x.v){lost=d;return}lost=null;tx.update(ref,x)});
@@ -1540,7 +1558,7 @@ function absorbLeavers(d){if(!d||!G||!d.left||!d.left.length)return;let ch=false
 function applyRoom(d){
   if(ONL.auth){if(d.resp&&ONL.waiters[d.resp.id])ONL.waiters[d.resp.id](d.resp);absorbLeavers(d);return}
   if(!d.g||d.v<=ONL.v)return;ONL.v=d.v;ONL.seenAt=Date.now();ONL.lastG=d.g;const prev=G;G=rot(JSON.parse(d.g),ONL.me);try{if(prev&&prev.log&&G.log){const k=G.log.findIndex((l,x)=>l===prev.log[0]&&G.log[x+1]===prev.log[1]);const fresh=k<0?[]:G.log.slice(0,Math.min(k,4));fresh.reverse().forEach((l,x)=>setTimeout(()=>{try{sfxLog(l)}catch(e){}},x*160))}}catch(e){}
-  const newRoll=G.phase==='play'&&G.dice&&G.rolled&&(!prev||!prev.dice||!prev.rolled||prev.cur!==G.cur||prev.dice[0]!==G.dice[0]||prev.dice[1]!==G.dice[1]);
+  const newRoll=G.phase==='play'&&G.dice&&G.rolled&&!G.sb&&(!prev||!prev.dice||!prev.rolled||prev.cur!==G.cur||prev.dice[0]!==G.dice[0]||prev.dice[1]!==G.dice[1]);
   if(d.hold===ONL.me){ONL.auth=true;takeOver()}else{busy=false;pending=null;render();if(newRoll){const g=G;rollAnim(G.dice[0],G.dice[1],G.cur).then(()=>{if(G===g)render()})}}
   if(d.ask&&d.ask.seat===ONL.me&&ONL.lastAsk!==d.ask.id){ONL.lastAsk=d.ask.id;answerAsk(d.ask)}
   if(G.phase==='over'&&!ONL.shownWin){ONL.shownWin=true;const b0=stats().xp||0;recordResult(G.winner===0);const b1=stats().xp||0;G.xpGot=b1-b0;G.lvUp=Math.floor(b0/200)!==Math.floor(b1/200)?1+Math.floor(b1/200):0;render();showWin()}}
@@ -1596,7 +1614,7 @@ function svOpen(kind,code,create){if(SV.ws){SV.want=false;try{SV.ws.close()}catc
     let tok;try{tok=await svToken()}catch(e){fail(e);return}
     const ws=new WebSocket(SRVWS+(kind==='match'?'/api/match':'/api/room/'+code));SV.ws=ws;
     const to=setTimeout(()=>fail(new Error('Could not reach the game server. Please try again.')),12000);
-    ws.onopen=()=>{const s=meSeat();ws.send(JSON.stringify({t:'hello',token:tok,name:s.n,ch:s.ch,create:!!create}))};
+    ws.onopen=()=>{const s=meSeat();ws.send(JSON.stringify({t:'hello',token:tok,name:s.n,ch:s.ch,create:!!create,size:MQ.size||4}))};
     ws.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch(x){return}
       if(m.t==='err'){if(first){clearTimeout(to);first=false;rej(new Error(svErrText(m.err)));SV.want=false;return}svErr(m.err);return}
       if(first){clearTimeout(to);first=false;SV.tries=0;res(m)}
@@ -1622,7 +1640,7 @@ function svApply(v){SV.view=v;SV.you=v.you;SV.offset=Date.now()-v.now;ONL.code=v
   const meId=myCid(),hostI=v.seats.findIndex(s=>s.host);
   ONL.room={code:v.code,status:v.status,auto:v.matched,hostCid:hostI===v.you?meId:'s'+hostI,cfg:{...v.cfg},
     seats:v.seats.filter(s=>!s.bot).map((s,i)=>({cid:i===v.you?meId:'s'+i,n:s.name,ch:s.ch})),
-    bots:v.status==='lobby'?Array.from({length:Math.max(0,Math.min(v.cfg.bots,4-v.seats.length))},()=>({diff:v.cfg.diff})):[]};
+    bots:v.status==='lobby'?Array.from({length:Math.max(0,Math.min(v.cfg.bots,6-v.seats.length))},()=>({diff:v.cfg.diff})):[]};
   if(v.status==='lobby'||!v.g){if(!$('#online').hidden)drawOnline();return}
   if(!ONL.inGame){Object.assign(ONL,{inGame:true,me:v.you,auth:false,shownWin:false});
     $('#online').hidden=true;$('#home').hidden=true;$('#setup').hidden=true;$('#win').hidden=true;closeModal();paused=false;HOME.save=null;MQ.on=false}
@@ -1633,7 +1651,7 @@ function svApply(v){SV.view=v;SV.you=v.you;SV.offset=Date.now()-v.now;ONL.code=v
   const prev=G;G=rot(g,v.you);G.online=true;const wait=(v.wait||[]).map(f),mine=v.dl&&v.dl[v.you];
   turnEnd=wait.includes(0)&&mine?mine+SV.offset:0;
   try{if(prev&&prev.log&&G.log){const k=G.log.findIndex((l,x)=>l===prev.log[0]&&G.log[x+1]===prev.log[1]);const fresh=k<0?[]:G.log.slice(0,Math.min(k,4));fresh.reverse().forEach((l,x)=>setTimeout(()=>{try{sfxLog(l)}catch(e){}},x*160))}}catch(e){}
-  const newRoll=G.phase==='play'&&G.dice&&G.rolled&&(!prev||!prev.dice||!prev.rolled||prev.cur!==G.cur||prev.dice[0]!==G.dice[0]||prev.dice[1]!==G.dice[1]);
+  const newRoll=G.phase==='play'&&G.dice&&G.rolled&&!G.sb&&(!prev||!prev.dice||!prev.rolled||prev.cur!==G.cur||prev.dice[0]!==G.dice[0]||prev.dice[1]!==G.dice[1]);
   busy=false;svPrompts(wait);
   if(prev&&prev.online&&prev.deck&&G.deck.length===prev.deck.length-1){const p=G.players.findIndex((P,i)=>prev.players[i]&&P.cards.length>prev.players[i].cards.length);if(p>=0){if(p===0)FLY.hide=true;flyCard(p,G.players[0].cards[G.players[0].cards.length-1])}}
   render();
@@ -1671,7 +1689,7 @@ function svQueueLeave(){MQ.on=false;if(SV.kind==='match'){svSend({t:'leave'});sv
 /* ---------- public matchmaking: wait in line, 4 players make a game ----------
    One shared doc match/public holds the waiting line. Every waiter checks in every 12 s.
    When 4 live players are waiting, whoever notices first makes a room with them (as its host) and starts it. */
-const MQ={on:false,unsub:null,beatT:0,doc:null,since:0,busy:false,err:''};
+const MQ={on:false,unsub:null,beatT:0,doc:null,since:0,busy:false,err:'',size:4};
 const QN=4,QSTALE=40000;
 async function mqRef(){const f=await fdb();return [f,f.doc(FB.db,'match','public')]}
 function mqLive(w,now){return (w||[]).filter(x=>x&&now-(+x.t||0)<QSTALE)}
@@ -1757,19 +1775,19 @@ function showOnline(code){homeIsle();$('#home').hidden=true;$('#profile').hidden
 async function onlineDo(fn){ONL.busy=true;ONL.err='';drawOnline();try{await fn()}catch(e){console.warn(e);ONL.err=(e&&e.message&&!/^(FirebaseError|Missing or insufficient)/.test(e.message)&&!e.code)?e.message:'Something went wrong. Please try again.'}ONL.busy=false;if(!$('#online').hidden)drawOnline()}
 function dieSvg(v){const P={1:[[20,20]],2:[[12,12],[28,28]],3:[[12,12],[20,20],[28,28]],4:[[12,12],[28,12],[12,28],[28,28]],5:[[12,12],[28,12],[20,20],[12,28],[28,28]],6:[[12,11],[28,11],[12,20],[28,20],[12,29],[28,29]]};return `<svg viewBox="0 0 40 40" aria-hidden="true"><rect x="3" y="3" width="34" height="34" rx="8" fill="#fff6dc" stroke="#7a5230" stroke-width="2.5"/><g fill="${v===1?'#c0291b':'#3a2414'}">${P[v].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="3.3"/>`).join('')}</g></svg>`}
 document.addEventListener('animationiteration',e=>{const t=e.target;if(t.classList&&t.classList.contains('mdie'))t.innerHTML=dieSvg(1+Math.floor(Math.random()*6))});
-function drawOnline(){const el=$('#online');if(el.hidden)return;const d=ONL.code?ONL.room:null,cid=FB.user?myCid():'',host=!!(d&&d.hostCid===cid);
+function drawOnline(){const el=$('#online');if(el.hidden)return;const QS=SRV?(MQ.size||4):4;const d=ONL.code?ONL.room:null,cid=FB.user?myCid():'',host=!!(d&&d.hostCid===cid);
   const back=`<div class="sbar"><button class="sback" data-o2="back" aria-label="Back to home">${BACK}</button><h2>Play online</h2><span style="width:56px"></span></div>`;
   const err=ONL.err?`<p class="aerr" role="alert">${esc(ONL.err)}</p>`:'';
   const mmBar=`<div class="sbar"><button class="sback" data-o2="back" aria-label="Back to home">${BACK}</button><h2>Matchmaking</h2><span style="width:56px"></span></div>`;
-  const seatsHtml=(list,prev)=>list.slice(0,QN).map((x,i)=>`<div class="mseat${i>=prev?' pop':''}"><span class="face" style="--c:${BASEC[i]};${faceStyle((CHARS[x.ch]||CHARS[0])[0])}"></span><b>${esc(x.n)}</b><small>${x.cid===cid?'You':'Ready'}</small></div>`).join('')+Array.from({length:Math.max(0,QN-list.length)},()=>`<div class="mseat empty"><span class="q">?</span><b>Searching…</b><small>Open seat</small></div>`).join('');
+  const seatsHtml=(list,prev)=>list.slice(0,QS).map((x,i)=>`<div class="mseat${i>=prev?' pop':''}"><span class="face" style="--c:${BASEC[i]};${faceStyle((CHARS[x.ch]||CHARS[0])[0])}"></span><b>${esc(x.n)}</b><small>${x.cid===cid?'You':'Ready'}</small></div>`).join('')+Array.from({length:Math.max(0,QS-list.length)},()=>`<div class="mseat empty"><span class="q">?</span><b>Searching…</b><small>Open seat</small></div>`).join('');
   if(MQ.on&&!d){const live=mqLive(MQ.doc&&MQ.doc.wait,Date.now()),n=Math.max(1,live.length),secs=Math.floor((Date.now()-MQ.since)/1000);
     const tips=['6 and 8 are rolled most often, so build next to them.','Harbors let you trade 3:1, or 2:1 for one resource.','Hold 7 cards or fewer, or a 7 takes half your hand.','A road of 5 or more is worth 2 points.','Cities give twice the harvest of a settlement.','Knights move the robber and count toward Largest Army.'];
-    const tip='Tip: '+tips[Math.floor(secs/6)%tips.length],cnt=`<b>${n} of ${QN}</b> players found · <span id="mqt">${Math.floor(secs/60)}:${String(secs%60).padStart(2,'0')}</span>`;
+    const tip='Tip: '+tips[Math.floor(secs/6)%tips.length],cnt=`<b>${n} of ${QS}</b> players found · <span id="mqt">${Math.floor(secs/60)}:${String(secs%60).padStart(2,'0')}</span>`;
     const box=el.querySelector('.msearch');
     if(box){const pv=+box.dataset.n||0;box.querySelector('.mseats').innerHTML=seatsHtml(live,pv);box.dataset.n=live.length;box.querySelector('.mcount').innerHTML=cnt;box.querySelectorAll('.morbit b').forEach((b,k)=>b.classList.toggle('on',k<n));const tp=box.querySelector('.mtip');if(tp.textContent!==tip){tp.textContent=tip;tp.style.animation='none';void tp.offsetWidth;tp.style.animation=''}box.querySelector('[data-o2=qbots]').disabled=!!MQ.busy;const er=box.querySelector('.merr');er.textContent=MQ.err||'';er.hidden=!MQ.err}
-    else{el.innerHTML=mmBar+`<div class="mwrap"><section class="mcard m-online msearch" data-n="${live.length}"><h3>Finding players</h3><p class="mrib"><span>Public match · Classic Island</span></p>
-      <div class="mradar"><i></i><i></i><i></i><div class="morbit">${[0,1,2,3].map(k=>`<b class="${k<n?'on':''}"></b>`).join('')}</div><div class="mtray"></div><div class="mdice"><span class="mdie">${dieSvg(5)}</span><span class="mdie">${dieSvg(2)}</span></div></div>
-      <div class="mseats" aria-live="polite">${seatsHtml(live,QN)}</div>
+    else{el.innerHTML=mmBar+`<div class="mwrap"><section class="mcard m-online msearch" data-n="${live.length}"><h3>Finding players</h3><p class="mrib"><span>Public match · ${QS} players</span></p>
+      <div class="mradar"><i></i><i></i><i></i><div class="morbit">${[...Array(QS).keys()].map(k=>`<b class="${k<n?'on':''}"></b>`).join('')}</div><div class="mtray"></div><div class="mdice"><span class="mdie">${dieSvg(5)}</span><span class="mdie">${dieSvg(2)}</span></div></div>
+      <div class="mseats" aria-live="polite">${seatsHtml(live,QS)}</div>
       <p class="mcount">${cnt}</p><p class="mtip">${tip}</p>
       <div class="mrow"><button class="mbtn" data-o2="qbots" ${MQ.busy?'disabled':''}>Start now with bots</button><button class="mwood" data-o2="qcancel">Cancel</button></div>
       <p class="aerr merr" role="alert" ${MQ.err?'':'hidden'}>${esc(MQ.err||'')}</p></section></div>`}
@@ -1778,23 +1796,23 @@ function drawOnline(){const el=$('#online');if(el.hidden)return;const d=ONL.code
   if(!d&&ONL.view==='mm'){const ci=myChar();
     el.innerHTML=mmBar+`<div class="mwrap"><div class="mgrid3">
       <section class="mcard m-solo sc"><h3>Your hero</h3><p class="mrib"><span>${esc(CHARS[ci][1])}</span></p><div class="mart"><img src="${charImg(CHARS[ci][0])}" alt=""></div><span class="mpill">${esc(myName())}</span><button class="mwood" data-o2="hero" style="margin-top:12px">Change hero</button></section>
-      <section class="mcard m-online sc"><h3>Match rules</h3><p class="mrib"><span>Same for everyone</span></p><div class="sbox"><div class="mprev">${islePreview('classic')}</div><ul class="mlist">
-        <li><i>4</i><span>4 players<small>Bots fill seats if you start early</small></span></li>
+      <section class="mcard m-online sc"><h3>Match rules</h3><p class="mrib"><span>Same for everyone</span></p><div class="sbox"><div class="mprev">${islePreview('classic',QS>4)}</div><ul class="mlist">
+        <li><i>${QS}</i><span>${QS} players<small>${QS>4?'Bigger island and a build phase. ':''}Bots fill seats if you start early</small></span></li>${SRV?`<li style="display:block"><div class="sseg"><button data-o2="msz:4" class="${QS===4?'on':''}">4 players</button><button data-o2="msz:6" class="${QS===6?'on':''}">6 players</button></div></li>`:''}
         <li><i>10</i><span>10 points to win<small>Classic Island, random layout</small></span></li>
         <li><i>✓</i><span>Friendly robber<small>Can’t hit anyone with 2 points or less</small></span></li>
         <li><i>✓</i><span>Balanced dice<small>Fewer lucky or unlucky streaks</small></span></li></ul></div></section>
       <section class="mcard m-rules sc"><h3>How it works</h3><p class="mrib"><span>Ready in seconds</span></p><div class="sbox"><ul class="mlist">
         <li><i>1</i><span>Tap Find match<small>You join the line of waiting players</small></span></li>
-        <li><i>2</i><span>We match 4 players<small>The game starts by itself</small></span></li>
+        <li><i>2</i><span>We match ${QS} players<small>The game starts by itself</small></span></li>
         <li><i>3</i><span>In a hurry?<small>Start early, and bots take the empty seats</small></span></li>
         <li><i>!</i><span>If someone leaves<small>A bot takes over, so the game goes on</small></span></li></ul></div></section>
     </div></div>
-    <div class="mgo"><div class="hquick"><p>Public match · 4 players</p><button class="hbig" data-o2="queue" ${ONL.busy?'disabled':''}><svg class="hgdice" viewBox="0 0 48 40" aria-hidden="true"><g transform="rotate(-14 14 22)"><rect x="2" y="8" width="24" height="24" rx="5" fill="#fff6dc" stroke="#7a5230" stroke-width="2"/><g fill="#3a2414"><circle cx="9" cy="15" r="2.2"/><circle cx="19" cy="25" r="2.2"/><circle cx="14" cy="20" r="2.2"/></g></g><g transform="rotate(12 34 20)"><rect x="22" y="4" width="24" height="24" rx="5" fill="#fff6dc" stroke="#7a5230" stroke-width="2"/><g fill="#3a2414"><circle cx="29" cy="11" r="2.2"/><circle cx="39" cy="11" r="2.2"/><circle cx="29" cy="21" r="2.2"/><circle cx="39" cy="21" r="2.2"/></g></g></svg><span class="hgt"><b>${ONL.busy?'Please wait…':'Find match'}</b></span></button>${err}<button class="mlink" data-o2="friendsview">Play with friends instead</button></div></div>`;return}
+    <div class="mgo"><div class="hquick"><p>Public match · ${QS} players</p><button class="hbig" data-o2="queue" ${ONL.busy?'disabled':''}><svg class="hgdice" viewBox="0 0 48 40" aria-hidden="true"><g transform="rotate(-14 14 22)"><rect x="2" y="8" width="24" height="24" rx="5" fill="#fff6dc" stroke="#7a5230" stroke-width="2"/><g fill="#3a2414"><circle cx="9" cy="15" r="2.2"/><circle cx="19" cy="25" r="2.2"/><circle cx="14" cy="20" r="2.2"/></g></g><g transform="rotate(12 34 20)"><rect x="22" y="4" width="24" height="24" rx="5" fill="#fff6dc" stroke="#7a5230" stroke-width="2"/><g fill="#3a2414"><circle cx="29" cy="11" r="2.2"/><circle cx="39" cy="11" r="2.2"/><circle cx="29" cy="21" r="2.2"/><circle cx="39" cy="21" r="2.2"/></g></g></svg><span class="hgt"><b>${ONL.busy?'Please wait…':'Find match'}</b></span></button>${err}<button class="mlink" data-o2="friendsview">Play with friends instead</button></div></div>`;return}
   if(!d){const last=lsGet('rr-room'),wait=ONL.busy||(ONL.code&&!d);
     el.innerHTML=back+`<div class="sbody"><div class="spanel"><div class="acard"><h1>Play online</h1>
       <p>Play against real people. Empty seats get bots.</p>
       <button class="hbig" data-o2="queue" ${wait?'disabled':''}>Find players</button>
-      <p class="anote" style="margin-top:-4px">Wait in line and play with the next ${QN-1} people who join.</p>
+      <p class="anote" style="margin-top:-4px">Wait in line and play with the next ${QS-1} people who join.</p>
       <div class="aor">or play with friends</div>
       <button class="alt" data-o2="create" ${wait?'disabled':''} style="min-height:52px;font-weight:800">${wait?'Please wait…':'Create a room'}</button>
       <div class="aor">or join a friend’s room</div>
@@ -1807,7 +1825,7 @@ function drawOnline(){const el=$('#online');if(el.hidden)return;const d=ONL.code
   el.innerHTML=back+`<div class="sbody"><div class="spanel"><div class="acard"><h1>Room <span class="ocode">${esc(d.code)}</span></h1>
     <p>Send this code or link to your friends so they can join.</p>
     <div class="aem"><input id="olink" readonly value="${esc(link)}" aria-label="Invite link"><button class="pri" data-o2="copy">Copy link</button></div>
-    <div class="astep"><h3><i>${n}</i>Players (up to 4)</h3>${d.seats.map(seat).join('')}${d.bots.map(bot).join('')}${host&&n<4?'<button class="addb" data-o2="addbot">Add bot</button>':''}</div>
+    <div class="astep"><h3><i>${n}</i>Players (up to ${SRV?6:4})</h3>${d.seats.map(seat).join('')}${d.bots.map(bot).join('')}${host&&n<(SRV?6:4)?'<button class="addb" data-o2="addbot">Add bot</button>':''}</div>
     <div class="astep"><h3><i>⚑</i>Game</h3>${host?`<div class="ochips"><button data-o2="map" aria-label="Island: ${esc(M.n)}. Tap to change">${esc(M.n)} ▸</button><button data-o2="vp-" aria-label="Fewer points">−</button><b>${d.cfg.vp} points to win</b><button data-o2="vp+" aria-label="More points">+</button></div>`:`<p>${esc(M.n)} · ${d.cfg.vp} points to win</p>`}</div>
     ${host?`<button class="hbig" data-o2="start" ${n>=2&&!ONL.busy?'':'disabled'}>Start game</button>${n<2?'<p class="anote">Add a bot or wait for a friend to join.</p>':''}`:'<p class="aok">Waiting for the host to start the game…</p>'}
     ${err}<button class="alt" data-o2="leave">Leave room</button></div></div></div>`}
@@ -1816,6 +1834,7 @@ $('#online').addEventListener('click',e=>{const b=e.target.closest('[data-o2]');
   if(k==='queue'){onlineDo(mqStart);return}
   if(k==='hero'){profPick=true;$('#online').hidden=true;showProfile();return}
   if(k==='friendsview'){ONL.view='';drawOnline();return}
+  if(k.startsWith('msz:')){MQ.size=+k.slice(4)===6?6:4;drawOnline();return}
   if(k==='qcancel'){mqLeave().then(()=>drawOnline());drawOnline();return}
   if(k==='qbots'){onlineDo(mqBots);return}
   if(k==='create'){onlineDo(createRoom);return}
@@ -1826,7 +1845,7 @@ $('#online').addEventListener('click',e=>{const b=e.target.closest('[data-o2]');
   if(!d||d.hostCid!==myCid())return;
   if(k==='start'){onlineDo(onlineStart);return}
   const bots=d.bots.map(x=>({...x})),cfg={...d.cfg};
-  if(k==='addbot'){if(d.seats.length+bots.length<4)bots.push({diff:'normal'})}
+  if(k==='addbot'){if(d.seats.length+bots.length<(SRV?6:4))bots.push({diff:'normal'})}
   else if(k.startsWith('bd:')){const o=['easy','normal','hard'],j=+k.slice(3);bots[j].diff=o[(o.indexOf(bots[j].diff)+1)%3]}
   else if(k.startsWith('bx:'))bots.splice(+k.slice(3),1);
   else if(k==='map'){const ks=Object.keys(MAPS);cfg.map=ks[(ks.indexOf(cfg.map)+1)%ks.length]}
