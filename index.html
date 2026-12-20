@@ -53,7 +53,7 @@ aside{display:grid;gap:10px;align-content:start}
 .hc b{display:block;font:600 17px/1.1 Fredoka,sans-serif;background:var(--c);color:#fff;padding:1px 0 2px}
 .hc.zero{opacity:.45}
 .dcs{display:flex;gap:6px;flex-wrap:wrap;align-items:stretch;margin-left:auto}
-.dc{flex-direction:column;gap:0;min-height:0;padding:0;width:56px;font-size:11px;background:#f6ecd2;color:#4a2a10;box-shadow:0 2px 5px #0003;border:2px solid #c9a86a;border-radius:8px;overflow:hidden;line-height:1.1;opacity:1}.dc img{display:block;width:100%;height:36px;object-fit:cover;object-position:50% 0}.dc small{display:block;width:100%;padding:2px 0;font-weight:700}.dc.go{border-color:#f5b532;box-shadow:0 0 0 2px #f5b53288,0 2px 5px #0003}.dc.go small{background:#f5b532;color:#4a2a10}
+.dc{flex-direction:column;gap:0;min-height:0;padding:0;width:56px;font-size:11px;background:#f6ecd2;color:#4a2a10;box-shadow:0 2px 5px #0003;border:2px solid #c9a86a;border-radius:8px;overflow:hidden;line-height:1.1;opacity:1}.dc{width:62px}.dc .dnm{display:block;width:100%;color:#fff;font:700 11px/1 Fredoka,sans-serif;padding:4px 1px 3px;letter-spacing:.2px;text-shadow:0 1px 1px #0006;white-space:nowrap}.dc img{display:block;width:100%;height:30px;object-fit:cover;object-position:50% 72%}.dc small{display:block;width:100%;padding:2px 0;font-weight:700}.dc.go{border-color:#f5b532;box-shadow:0 0 0 2px #f5b53288,0 2px 5px #0003}.dc.go small{background:#f5b532;color:#4a2a10}
 .dc small{font-size:10px}
 .dc:disabled{opacity:1;filter:saturate(.75)}
 .actbar{display:grid;grid-template-columns:repeat(4,68px);gap:5px}
@@ -619,6 +619,7 @@ const CIMG={woods:'assets/res-wood.jpg',pits:'assets/res-brick.jpg',meadow:'asse
 const RIMG={timber:CIMG.woods,clay:CIMG.pits,wool:CIMG.meadow,grain:CIMG.fields,stone:CIMG.quarry};
 const PIPS={2:1,3:2,4:3,5:4,6:5,8:5,9:4,10:3,11:2,12:1};
 const DIMG={ranger:'assets/dev-knight.jpg',harvest:'assets/dev-plenty.jpg',pathfinder:'assets/dev-roads.jpg',bounty:'assets/dev-monopoly.jpg'},VPN=['Guild Hall','Grand Manor','Scroll Archive','Bazaar Square','Bell Shrine'];
+const DSHORT={ranger:['Knight','#6b3fa0'],bounty:['Monopoly','#3d7a35'],harvest:['Plenty','#22786f'],pathfinder:['2 Roads','#4e8a2e'],monument:['1 Point','#a8761f']};
 const cardArt=(c,i)=>c.k==='monument'?`assets/dev-vp${((c.a??i)%5)+1}.jpg`:DIMG[c.k];
 const cardName=(c,i)=>c.k==='monument'?VPN[(c.a??i)%5]:CARDS[c.k].n;
 const CARDS={ranger:{n:'Knight',d:'Move the robber and steal a card from a player next to it.'},monument:{n:'Victory Point',d:'+1 point, counted as soon as you get it.'},harvest:{n:'Year of Plenty',d:'Take any 2 resources from the bank.'},pathfinder:{n:'Road Building',d:'Build 2 roads for free.'},bounty:{n:'Monopoly',d:'Name a resource. Every rival hands you all of theirs.'}};
@@ -1150,7 +1151,7 @@ function renderSide(){const me=G.players[0],my=G.cur===0&&G.phase==='play'&&!bus
   const cancel=ui.mode&&!ui.free&&['road','outpost','keep'].includes(ui.mode)?' <button data-act="cancel" style="min-height:32px;padding:3px 10px;margin-left:auto">Cancel</button>':'';
   const bar=`<div class="status"><div class="pill">${who}<span>${ui.msg?`<b>${ui.msg}</b> `:''}${G.phase==='over'?statusText():G.cur===0?statusText():`${cp.n} is taking a turn`}</span>${cancel}</div><div class="clock" title="Turn timer">${IC.clock}<span id="tmr"></span></div></div>
    <div class="mid">${RES.map(r=>`<div class="hc ${me.hand[r]?'':'zero'}" style="--c:${RC[r]}" title="${RN[r]}"><img src="${RIMG[r]}" alt="${RN[r]}"><b>${me.hand[r]}</b></div>`).join('')}
-     <div class="dcs">${me.cards.map((c,i)=>{const ok=G.cur===0&&G.phase==='play'&&!busy&&!pending&&!ui.mode&&!c.fresh&&!G.played&&c.k!=='monument';return `<button class="dc${ok?' go':''}" data-act="play" data-i="${i}" ${ok?'':'disabled'} title="${cardName(c,i)}: ${CARDS[c.k].d}"><img src="${cardArt(c,i)}" alt=""><small>${c.k==='monument'?'+1 point':c.fresh?'Next turn':'Play'}</small></button>`}).join('')}</div>
+     <div class="dcs">${me.cards.map((c,i)=>{const ok=G.cur===0&&G.phase==='play'&&!busy&&!pending&&!ui.mode&&!c.fresh&&!G.played&&c.k!=='monument';return `<button class="dc${ok?' go':''}" data-act="play" data-i="${i}" ${ok?'':'disabled'} title="${cardName(c,i)}: ${CARDS[c.k].d}"><b class="dnm" style="background:${DSHORT[c.k][1]}">${DSHORT[c.k][0]}</b><img src="${cardArt(c,i)}" alt="${cardName(c,i)}"><small>${c.k==='monument'?'Counted':c.fresh?'Next turn':'Play'}</small></button>`}).join('')}</div>
    <div class="actbar">${ab('card','Dev card',IC.dev,okCard,G.deck.length)}${ab('road','Road',roadIc,okRoad,me.roads)}${ab('outpost','Settlement',piece(house,'-13 -13 26 25'),okOut,me.outposts)}${ab('keep','City',piece(keep,'-17 -21 34 34'),okKeep,me.keeps)}</div></div>`;
   $('#bar').innerHTML=bar;updDice(canRoll);
   const bankLeft=r=>Math.max(0,19-G.players.reduce((n,P)=>n+P.hand[r],0));
