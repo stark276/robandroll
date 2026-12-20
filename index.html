@@ -576,6 +576,9 @@ main>section{position:relative}
 @keyframes pulse{50%{opacity:.45}}
 @media(prefers-reduced-motion:reduce){.spot{animation:none}}
 .bbl{transform-box:fill-box;transform-origin:50% 100%;animation:bblin .22s cubic-bezier(.3,1.6,.5,1),bblbob 1.6s ease-in-out .3s infinite}.bbl:hover{filter:brightness(1.06)}@keyframes bblin{from{transform:scale(.3);opacity:0}}@keyframes bblbob{50%{transform:translateY(-3px)}}@media(prefers-reduced-motion:reduce){.bbl{animation:none}}
+.fly{position:fixed;left:0;top:0;z-index:90;width:56px;height:80px;border-radius:7px;overflow:hidden;background:#7b3fc7;border:2px solid #fff;box-shadow:0 10px 24px #0008;pointer-events:none;will-change:transform}
+.fly img{width:100%;height:100%;object-fit:cover;display:block}.fly.back{background:repeating-linear-gradient(45deg,#7b3fc7 0 7px,#6531a8 7px 14px)}
+.land{animation:land .5s cubic-bezier(.3,1.6,.5,1)}@keyframes land{35%{transform:scale(1.22)}}
 #drawov{position:fixed;inset:0;z-index:80;display:grid;place-items:center;background:#0008;animation:mfade .2s}#drawov[hidden]{display:none}#drawov .dcard{width:min(280px,76vw);background:linear-gradient(#fbf3dc,#efe0b8);border:3px solid #c9a86a;border-radius:18px;padding:10px;box-shadow:0 20px 50px #000a;text-align:center;animation:dflip .45s cubic-bezier(.3,1.4,.5,1)}#drawov img{width:100%;border-radius:10px;display:block}#drawov .dtx{margin:10px 6px 4px;color:#3a2414;font:500 16px/1.35 Nunito,sans-serif}#drawov .dtx small{color:#7a5a3a}#drawov .dtap{color:#8a6a3e;font-size:12px}@keyframes dflip{from{transform:rotateY(90deg) scale(.6);opacity:0}}
 #turnlbl{display:flex;flex-direction:column;align-items:flex-end;gap:6px;pointer-events:auto}#turnlbl:empty{display:none}
 #turnlbl .tl{display:flex;align-items:center;gap:8px;background:#1d2a2fe6;color:#fff;font:600 15px Fredoka,sans-serif;padding:7px 14px;border-radius:999px;box-shadow:0 0 0 2px var(--c),0 6px 14px #0006;white-space:nowrap}
@@ -743,9 +746,19 @@ const placeOutpost=(p,v,s)=>RR.placeOutpost(G,p,v,s),placeRoad=(p,e)=>RR.placeRo
 const buyCard=p=>RR.buyCard(G,p),useCard=(p,c)=>RR.useCard(G,p,c),bounty=(p,r)=>RR.bounty(G,p,r);
 /* the page plugs into the rules: names in color, the log with sounds, the win screen */
 Object.assign(RR.H,{nm:(g,p)=>`<b style="color:${PTXT[p]}">${g.players[p].n}</b>`,me:()=>0,log:(g,m)=>log(m),
-  onDraw:(g,p,cd)=>{if(p===0&&!AUTO)showDraw(cd)},
+  onDraw:(g,p,cd)=>{if(!AUTO){if(p===0)FLY.hide=true;flyCard(p,cd)}},
   beforeWin:(g,p)=>{if(!AUTO){const b0=stats().xp||0;recordResult(p===0);const b1=stats().xp||0;G.xpGot=b1-b0;G.lvUp=Math.floor(b0/200)!==Math.floor(b1/200)?1+Math.floor(b1/200):0}busy=false;ui.mode=null},
   afterWin:()=>{if(G.online)ONL.shownWin=true;render();showWin()}});
+// a bought dev card flies from the bank to the buyer: face up into your cards, face down to a rival's name
+const FLY={hide:false};
+function flyCard(p,c){const done=()=>{FLY.hide=false;const d=$('#bar .dcs .dc:last-child');if(d){d.style.visibility='';d.classList.remove('land');void d.offsetWidth;d.classList.add('land')}};
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches||document.hidden){setTimeout(done,0);return}
+  setTimeout(()=>{const from=$('#bankbar .bc:last-child')||$('#bankbar'),to=p===0?($('#bar .dcs .dc:last-child')||$('#bar')):($(`#pbar .pc:nth-child(${p+1}) .dv`)||$(`#pbar .pc:nth-child(${p+1})`));
+    if(!from||!to||!from.offsetWidth){done();return}const a=from.getBoundingClientRect(),b=to.getBoundingClientRect();
+    const f=document.createElement('div');f.className='fly'+(p===0&&c?'':' back');f.innerHTML=p===0&&c?`<img src="${cardArt(c,(G.players[0].cards.length||1)-1)}" alt="">`:'';document.body.appendChild(f);
+    const w=f.offsetWidth,h=f.offsetHeight,x0=a.left+a.width/2-w/2,y0=a.top+a.height/2-h/2,x1=b.left+b.width/2-w/2,y1=b.top+b.height/2-h/2,end=p===0?Math.min(1.2,b.width/w):.45;
+    const an=f.animate([{transform:`translate(${x0}px,${y0}px) scale(.35) rotate(-10deg)`,opacity:0},{transform:`translate(${x0+(x1-x0)*.35}px,${y0+(y1-y0)*.35-30}px) scale(1.3) rotate(5deg)`,opacity:1,offset:.35},{transform:`translate(${x1}px,${y1}px) scale(${end}) rotate(0deg)`,opacity:1}],{duration:950,easing:'cubic-bezier(.45,0,.25,1)'});
+    an.onfinish=()=>{f.remove();if(p===0)done();else{to.classList.remove('land');void to.offsetWidth;to.classList.add('land')}}},40)}
 function showDraw(c){let o=$('#drawov');if(!o){o=document.createElement('div');o.id='drawov';o.addEventListener('click',()=>o.hidden=true);document.body.appendChild(o)}o.innerHTML=`<div class="dcard"><img src="${cardArt(c,0)}" alt=""><p class="dtx">${c.k==='monument'?'<b>1 Victory Point</b><br>Counted as soon as you get it.':CARDS[c.k].d+'<br><small>You can play it from your next turn.</small>'}</p><small class="dtap">Tap to close</small></div>`;o.hidden=false;clearTimeout(o._t);o._t=setTimeout(()=>o.hidden=true,6000)}
 
 function drawWeather(){const x=Math.random(),r=RES[rnd(5)];G.weather=x<.4?{k:'clear'}:x<.7?{k:'bloom',r}:{k:'frost',r};
@@ -1087,7 +1100,7 @@ function renderSide(){const me=G.players[0],my=G.cur===0&&G.phase==='play'&&!bus
   const who=G.phase==='over'?'':`<span class="av" style="--c:${cp.c};width:26px;height:26px;font-size:13px;box-shadow:none">${vp(G.cur)}</span>`;
   const cancel=ui.mode&&!ui.free&&['road','outpost','keep'].includes(ui.mode)?' <button data-act="cancel" style="min-height:32px;padding:3px 10px;margin-left:auto">Cancel</button>':'';
   const bar=`<div class="mid">${RES.map(r=>`<div class="hc ${me.hand[r]?'':'zero'}" style="--c:${RC[r]}" title="${RN[r]}"><img src="${RIMG[r]}" alt="${RN[r]}"><b>${me.hand[r]}</b></div>`).join('')}
-     <div class="dcs">${me.cards.map((c,i)=>{const ok=G.cur===0&&G.phase==='play'&&!busy&&!pending&&!ui.mode&&!c.fresh&&!G.played&&c.k!=='monument';return `<button class="dc${ok?' go':''}" data-act="play" data-i="${i}" ${ok?'':'disabled'} title="${cardName(c,i)}: ${CARDS[c.k].d}"><b class="dnm" style="background:${DSHORT[c.k][1]}">${DSHORT[c.k][0]}</b><img src="${cardArt(c,i)}" alt="${cardName(c,i)}"><small>${c.k==='monument'?'Counted':c.fresh?'Next turn':'Play'}</small></button>`}).join('')}</div>
+     <div class="dcs">${me.cards.map((c,i)=>{const ok=G.cur===0&&G.phase==='play'&&!busy&&!pending&&!ui.mode&&!c.fresh&&!G.played&&c.k!=='monument';return `<button class="dc${ok?' go':''}"${FLY.hide&&i===me.cards.length-1?' style="visibility:hidden"':''} data-act="play" data-i="${i}" ${ok?'':'disabled'} title="${cardName(c,i)}: ${CARDS[c.k].d}"><b class="dnm" style="background:${DSHORT[c.k][1]}">${DSHORT[c.k][0]}</b><img src="${cardArt(c,i)}" alt="${cardName(c,i)}"><small>${c.k==='monument'?'Counted':c.fresh?'Next turn':'Play'}</small></button>`}).join('')}</div>
    <div class="actbar">${ab('card','Dev card',IC.dev,okCard,G.deck.length)}${ab('road','Road',roadIc,okRoad,me.roads)}${ab('outpost','Settlement',piece(house,'-13 -13 26 25'),okOut,me.outposts)}${ab('keep','City',piece(keep,'-13 -21 26 34'),okKeep,me.keeps)}</div></div>`;
   $('#bar').innerHTML=bar;updDice(canRoll);
   {const tl=$('#turnlbl');if(tl){const mine=G.cur===0;tl.style.setProperty('--c',cp.c);const hint=!mine||ui.pend?'':G.phase==='setup'?(ui.mode==='setupRoad'?'Place a road':'Place a settlement'):ui.mode==='storm'?'Move the robber':ui.free?`Free road · ${ui.free} left`:'';tl.innerHTML=G.phase==='over'?'':`${ui.msg?`<span class="tmsg">${ui.msg}</span>`:''}${hint?`<span class="thint">${hint}</span>`:''}${cancel}`;tl.title=G.cur===0?statusText():''}}
@@ -1593,7 +1606,9 @@ function svApply(v){SV.view=v;SV.you=v.you;SV.offset=Date.now()-v.now;ONL.code=v
   turnEnd=wait.includes(0)&&mine?mine+SV.offset:0;
   try{if(prev&&prev.log&&G.log){const k=G.log.findIndex((l,x)=>l===prev.log[0]&&G.log[x+1]===prev.log[1]);const fresh=k<0?[]:G.log.slice(0,Math.min(k,4));fresh.reverse().forEach((l,x)=>setTimeout(()=>{try{sfxLog(l)}catch(e){}},x*160))}}catch(e){}
   const newRoll=G.phase==='play'&&G.dice&&G.rolled&&(!prev||!prev.dice||!prev.rolled||prev.cur!==G.cur||prev.dice[0]!==G.dice[0]||prev.dice[1]!==G.dice[1]);
-  busy=false;svPrompts(wait);render();
+  busy=false;svPrompts(wait);
+  if(prev&&prev.online&&prev.deck&&G.deck.length===prev.deck.length-1){const p=G.players.findIndex((P,i)=>prev.players[i]&&P.cards.length>prev.players[i].cards.length);if(p>=0){if(p===0)FLY.hide=true;flyCard(p,G.players[0].cards[G.players[0].cards.length-1])}}
+  render();
   if(newRoll){const gg=G;rollAnim(G.dice[0],G.dice[1],G.cur).then(()=>{if(G===gg)render()})}
   if(G.phase==='over'&&!ONL.shownWin){ONL.shownWin=true;SV.want=false;const b0=stats().xp||0;recordResult(G.winner===0);const b1=stats().xp||0;G.xpGot=b1-b0;G.lvUp=Math.floor(b0/200)!==Math.floor(b1/200)?1+Math.floor(b1/200):0;render();showWin()}}
 
