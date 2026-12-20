@@ -1381,22 +1381,23 @@ const BACK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-wi
 const DIFFN={easy:'Easy',normal:'Normal',hard:'Hard'};
 function loadCfg(){let c=null;try{c=JSON.parse(localStorage.getItem('hexhold-setup')||'null')}catch(e){}
   return Object.assign({vp:10,map:'classic',random:true,firstRandom:true,friendly:false,balanced:false,bots:[{diff:pickDiff},{diff:pickDiff},{diff:pickDiff}]},c||{})}
-const CFG=loadCfg();
+const CFG=loadCfg();if(CFG.bots.length>3)CFG.big=true;if(CFG.big&&(CFG.map!=='classic'||CFG.bots.length<4)){CFG.map='classic';while(CFG.bots.length<4)CFG.bots.push({diff:'normal'})}
 function saveCfg(){try{localStorage.setItem('hexhold-setup',JSON.stringify(CFG))}catch(e){}}
 function islePreview(mk,big){const b=RR.genBoard(mk,mk==='classic'?11:mk==='shepherd'?22:33,null,!!big),r=big?11:14,k=r/S;
   const tiles=b.tiles.map(t=>`<polygon points="${hexPts(t.x*k,t.y*k,r*.98)}" fill="${TER[t.t].c}" stroke="#fbf3dc" stroke-width="1.5"/>`).join('');
   const ports=b.harbors.map(h=>`<circle cx="${(h.x*k).toFixed(1)}" cy="${(h.y*k).toFixed(1)}" r="4" fill="#fff" stroke="#1d2a2f" stroke-width="1.2"/>`).join('');
   return `<svg viewBox="-80 -66 160 132" aria-hidden="true"><polygon points="${hexPts(0,0,r*(big?6.9:5.4))}" fill="#2f8fa6" transform="rotate(30)"/>${tiles}${ports}</svg>`}
 function showSetup(){closeModal();homeIsle();$('#home').hidden=true;paused=true;const el=$('#setup');el.hidden=false;drawSetup()}
+const ISLES=[['classic',false],['classic',true],['shepherd',false],['harbor',false]];
 function drawSetup(){const el=$('#setup'),sc=seatChars(),tog=(k,t,d)=>`<button class="tog" data-s="t:${k}" aria-pressed="${!!CFG[k]}"><span class="bx"></span><b>${t}</b><small>${d}</small></button>`;
   const nP=CFG.bots.length+1,M=MAPS[CFG.map]||MAPS.classic;
   el.innerHTML=`<div class="sbar"><button class="sback" data-s="back" aria-label="Back to home">${BACK}</button><h2>Solo game</h2><span style="width:56px"></span></div>
   <div class="mwrap"><div class="mgrid3">
-   <section class="mcard m-online sc"><h3>Island</h3><p class="mrib"><span>Pick your map</span></p><div class="sbox"><div class="isles">${Object.entries(MAPS).map(([k,M])=>`<button class="isle" data-s="map:${k}" aria-pressed="${CFG.map===k}">${islePreview(k)}<b>${M.n}</b><p>${M.d}</p><small>3–6 players</small></button>`).join('')}</div></div></section>
+   <section class="mcard m-online sc"><h3>Island</h3><p class="mrib"><span>Pick your map</span></p><div class="sbox"><div class="isles">${ISLES.map(([k,big])=>{const M=MAPS[k];return `<button class="isle" data-s="map:${k}:${big?6:4}" aria-pressed="${CFG.map===k&&!!CFG.big===big}">${islePreview(k,big)}<b>${M.n}</b><p>${big?'The bigger island: 30 tiles, two deserts, eleven harbors, and a build phase after every turn.':M.d}</p><small>${big?'5–6 players':'3–4 players'}</small></button>`}).join('')}</div></div></section>
    <section class="mcard m-solo sc"><h3>Rivals</h3><p class="mrib"><span>${nP} players</span></p><div class="sbox">
      <div class="prow2"><span class="face" style="--c:${PCOL[0]};${faceStyle(CHARS[sc[0]][0])}"></span><span class="who">${esc(myName())}<small>${CHARS[sc[0]][1]} · you</small></span><span></span><span></span></div>
-     ${CFG.bots.map((b,i)=>`<div class="prow2"><span class="face" style="--c:${PCOL[i+1]};${faceStyle(CHARS[sc[i+1]][0])}"></span><span class="who">${NAMES[i+1]}<small>${CHARS[sc[i+1]][1]} · bot</small></span><button class="dbtn ${b.diff}" data-s="d:${i}" aria-label="${NAMES[i+1]} skill: ${DIFFN[b.diff]}. Tap to change">${DIFFN[b.diff]}</button><button class="xbtn" data-s="x:${i}" ${CFG.bots.length<=2?'disabled':''} aria-label="Remove ${NAMES[i+1]}">✕</button></div>`).join('')}
-     ${CFG.bots.length<5?'<button class="addb" data-s="add">Add bot</button>':''}${nP>=5?'<p style="font-size:12px;color:#d8c9ad;margin:8px 0 0">5–6 players: a bigger island, more cards, and a build phase after every turn.</p>':''}
+     ${CFG.bots.map((b,i)=>`<div class="prow2"><span class="face" style="--c:${PCOL[i+1]};${faceStyle(CHARS[sc[i+1]][0])}"></span><span class="who">${NAMES[i+1]}<small>${CHARS[sc[i+1]][1]} · bot</small></span><button class="dbtn ${b.diff}" data-s="d:${i}" aria-label="${NAMES[i+1]} skill: ${DIFFN[b.diff]}. Tap to change">${DIFFN[b.diff]}</button><button class="xbtn" data-s="x:${i}" ${CFG.bots.length<=(CFG.big?4:2)?'disabled':''} aria-label="Remove ${NAMES[i+1]}">✕</button></div>`).join('')}
+     ${CFG.bots.length<(CFG.big?5:3)?'<button class="addb" data-s="add">Add bot</button>':''}
      <h4>Rival speed</h4><div class="sseg"><button data-s="spd:1" class="${pickSpeed===1?'on':''}">Relaxed</button><button data-s="spd:0.45" class="${pickSpeed!==1?'on':''}">Quick</button></div>
      <p style="font-size:12px;color:#d8c9ad;margin:8px 0 0">Tap a skill to change it.</p></div></section>
    <section class="mcard m-friends sc"><h3>Rules</h3><p class="mrib"><span>House rules</span></p><div class="sbox">
@@ -1412,13 +1413,13 @@ function drawSetup(){const el=$('#setup'),sc=seatChars(),tog=(k,t,d)=>`<button c
 const esc=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function myName(){if(STANDALONE)return lsGet('hexhold-nick')||'Player';if(!(HOME.me&&HOME.me.id))return 'Guest';return lsGet('hexhold-nick')||HOME.me.name||'You'}
 $('#win').addEventListener('click',e=>{const b=e.target.closest('[data-w]');if(!b)return;const k=b.dataset.w;$('#win').hidden=true;if(k==='prog')showProfile();else if(k==='new'){if(G&&G.online){onlineExit();showHome()}else showStart()}});
-$('#setup').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(!b||b.disabled)return;const [k,v]=b.dataset.s.split(':');
+$('#setup').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(!b||b.disabled)return;const [k,v,w]=b.dataset.s.split(':');
   if(k==='back'){$('#setup').hidden=true;showHome();return}
   if(k==='rules'){showRules(false);return}
   if(k==='go'){saveCfg();$('#setup').hidden=true;paused=false;HOME.save=null;newGame(pickDiff,pickSpeed,JSON.parse(JSON.stringify(CFG)));return}
-  if(k==='t')CFG[v]=!CFG[v];else if(k==='spd')pickSpeed=+v;else if(k==='map')CFG.map=v;
+  if(k==='t')CFG[v]=!CFG[v];else if(k==='spd')pickSpeed=+v;else if(k==='map'){CFG.map=v;CFG.big=w==='6';while(CFG.big&&CFG.bots.length<4)CFG.bots.push({diff:CFG.bots[0]?.diff||'normal'});while(!CFG.big&&CFG.bots.length>3)CFG.bots.pop()}
   else if(k==='d'){const o=['easy','normal','hard'],i=+v;CFG.bots[i].diff=o[(o.indexOf(CFG.bots[i].diff)+1)%3]}
-  else if(k==='x'){if(CFG.bots.length>2)CFG.bots.splice(+v,1)}else if(k==='add'){if(CFG.bots.length<5)CFG.bots.push({diff:'normal'})}
+  else if(k==='x'){if(CFG.bots.length>(CFG.big?4:2))CFG.bots.splice(+v,1)}else if(k==='add'){if(CFG.bots.length<(CFG.big?5:3))CFG.bots.push({diff:'normal'})}
   saveCfg();drawSetup()});
 
 /* ---------- profile ---------- */
@@ -1796,11 +1797,7 @@ function drawOnline(){const el=$('#online');if(el.hidden)return;const QS=SRV?(MQ
   if(!d&&ONL.view==='mm'){const ci=myChar();
     el.innerHTML=mmBar+`<div class="mwrap"><div class="mgrid3">
       <section class="mcard m-solo sc"><h3>Your hero</h3><p class="mrib"><span>${esc(CHARS[ci][1])}</span></p><div class="mart"><img src="${charImg(CHARS[ci][0])}" alt=""></div><span class="mpill">${esc(myName())}</span><button class="mwood" data-o2="hero" style="margin-top:12px">Change hero</button></section>
-      <section class="mcard m-online sc"><h3>Match rules</h3><p class="mrib"><span>Same for everyone</span></p><div class="sbox"><div class="mprev">${islePreview('classic',QS>4)}</div><ul class="mlist">
-        <li><i>${QS}</i><span>${QS} players<small>${QS>4?'Bigger island and a build phase. ':''}Bots fill seats if you start early</small></span></li>${SRV?`<li style="display:block"><div class="sseg"><button data-o2="msz:4" class="${QS===4?'on':''}">4 players</button><button data-o2="msz:6" class="${QS===6?'on':''}">6 players</button></div></li>`:''}
-        <li><i>10</i><span>10 points to win<small>Classic Island, random layout</small></span></li>
-        <li><i>✓</i><span>Friendly robber<small>Can’t hit anyone with 2 points or less</small></span></li>
-        <li><i>✓</i><span>Balanced dice<small>Fewer lucky or unlucky streaks</small></span></li></ul></div></section>
+      <section class="mcard m-online sc"><h3>Game size</h3><p class="mrib"><span>Pick how many</span></p><div class="sbox"><div class="isles">${(SRV?[4,6]:[4]).map(z=>`<button class="isle" data-o2="msz:${z}" aria-pressed="${QS===z}">${islePreview('classic',z>4)}<b>${z} players</b><p>${z>4?'The bigger island, with a build phase after every turn.':'The classic island.'} Standard rules, 10 points to win.</p><small>${z>4?'5–6 player island':'3–4 player island'}</small></button>`).join('')}</div></div></section>
       <section class="mcard m-rules sc"><h3>How it works</h3><p class="mrib"><span>Ready in seconds</span></p><div class="sbox"><ul class="mlist">
         <li><i>1</i><span>Tap Find match<small>You join the line of waiting players</small></span></li>
         <li><i>2</i><span>We match ${QS} players<small>The game starts by itself</small></span></li>
