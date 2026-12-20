@@ -876,7 +876,7 @@ function tradeModal(){const H=G.players[0].hand,tg={give:zero(),get:zero()};let 
     if(m==='x'){if(svOn()){SV.trade=null;if(G.offer&&G.offer.from===0)svMove({t:'cancel'})}closeModal();render();return}
     if(svOn()&&m==='bank'){if(!bankOk())return;svMove({t:'bank',give:{...tg.give},get:{...tg.get}});SV.trade=null;closeModal();return}
     if(svOn()&&m==='offer'){const to=TRIV();if(!to.length){note='Only bots take trade offers for now.';draw();return}resp=to.map(i=>({i,ok:null}));note='Waiting for answers…';draw();
-      let sent=false;SV.trade=o=>{if($('#modal').hidden){SV.trade=null;return}if(o){sent=true;resp=o.to.map(i=>({i,ok:i in o.resp?o.resp[i]:null}));note=resp.some(b=>b.ok)?'Tap a player with a ✓ to make the trade.':'Waiting for answers…';draw()}else if(sent){SV.trade=null;closeModal();ui.msg=/traded/.test(G.log[0]||'')?G.log[0]:'Nobody took that offer.';render()}};
+      let sent=false;SV.trade=o=>{if($('#modal').hidden){SV.trade=null;return}if(o){sent=true;resp=o.to.map(i=>({i,ok:i in o.resp?o.resp[i]:null}));note=resp.some(b=>b.ok)?'Tap a player with a ✓ to make the trade.':'Waiting for answers…';draw()}else if(sent){SV.trade=null;closeModal();ui.msg=/traded/.test(G.log[0]||'')?G.log[0]:'Nobody took that offer.'}};
       svMove({t:'offer',give:{...tg.give},get:{...tg.get},to:to.map(svAbs)});return}
     if(svOn()&&m[0]==='t'){const i=+m.slice(1);svMove({t:'confirm',with:svAbs(i)});return}
     if(m==='bank'){if(!bankOk())return;const gv={...tg.give},gt={...tg.get};RES.forEach(r=>H[r]+=gt[r]-gv[r]);log(`You traded ${fmt(gv)} to the bank for ${fmt(gt)}.`);note=`Traded ${fmt(gv)} to the bank for ${fmt(gt)}.`;clear();draw();render();return}
@@ -1498,7 +1498,7 @@ function enterOnline(d,mi){Object.assign(ONL,{inGame:true,me:mi,auth:false,v:0,l
    The server holds the real game; this page shows what it sends and turns taps into moves.
    Switch: ?srv=1 (live server) or ?srv=local (a server on this computer, for testing); ?srv=0 turns it off. It is remembered. */
 const SRVMODE=(()=>{let q=null;try{q=new URLSearchParams(location.search).get('srv')}catch(e){}
-  try{if(q==='0'){localStorage.removeItem('rr-srv');return ''}if(q==='1'||q==='local'){localStorage.setItem('rr-srv',q);return q}return localStorage.getItem('rr-srv')||''}catch(e){return q==='1'||q==='local'?q:''}})();
+  try{if(q==='0'||q==='1'||q==='local')localStorage.setItem('rr-srv',q);const s=localStorage.getItem('rr-srv');return s==='0'?'':s==='local'?'local':'1'}catch(e){return q==='0'?'':q==='local'?'local':'1'}})();
 const SRV=SRVMODE==='1'||SRVMODE==='local';
 const SRVWS=SRVMODE==='local'?'ws://localhost:8787':'wss://robandroll-server.lmuzz1993.workers.dev',SRVHTTP=SRVWS.replace(/^ws/,'http');
 const SV={ws:null,kind:'',code:null,you:0,N:4,view:null,want:false,tries:0,asked:'',prompt:'',trade:null,pend:null,offset:0};
