@@ -53,9 +53,9 @@ aside{display:grid;gap:10px;align-content:start}
 .hc b{display:block;font:600 17px/1.1 Fredoka,sans-serif;background:var(--c);color:#fff;padding:1px 0 2px}
 .hc.zero{opacity:.45}
 .dcs{display:flex;gap:6px;flex-wrap:wrap;align-items:stretch;margin-left:auto}
-.dc{flex-direction:column;gap:0;min-height:0;padding:4px 8px;font-size:12px;background:#7b3fc7;color:#fff;box-shadow:none;border-radius:8px;max-width:96px;line-height:1.15}
-.dc small{font-size:10px;opacity:.85}
-.dc:disabled{opacity:.55}
+.dc{flex-direction:column;gap:0;min-height:0;padding:0;width:56px;font-size:11px;background:#f6ecd2;color:#4a2a10;box-shadow:0 2px 5px #0003;border:2px solid #c9a86a;border-radius:8px;overflow:hidden;line-height:1.1;opacity:1}.dc img{display:block;width:100%;height:36px;object-fit:cover;object-position:50% 0}.dc small{display:block;width:100%;padding:2px 0;font-weight:700}.dc.go{border-color:#f5b532;box-shadow:0 0 0 2px #f5b53288,0 2px 5px #0003}.dc.go small{background:#f5b532;color:#4a2a10}
+.dc small{font-size:10px}
+.dc:disabled{opacity:1;filter:saturate(.75)}
 .actbar{display:grid;grid-template-columns:repeat(4,68px);gap:5px}
 .ab{flex-direction:column;gap:1px;padding:3px 2px;min-height:0;position:relative;font-size:10.5px;font-weight:800;border-radius:8px}
 .ab svg{width:22px;height:22px;overflow:visible}
@@ -569,6 +569,7 @@ main>section{position:relative}
 @keyframes pulse{50%{opacity:.45}}
 @media(prefers-reduced-motion:reduce){.spot{animation:none}}
 .bbl{transform-box:fill-box;transform-origin:50% 100%;animation:bblin .22s cubic-bezier(.3,1.6,.5,1),bblbob 1.6s ease-in-out .3s infinite}.bbl:hover{filter:brightness(1.06)}@keyframes bblin{from{transform:scale(.3);opacity:0}}@keyframes bblbob{50%{transform:translateY(-3px)}}@media(prefers-reduced-motion:reduce){.bbl{animation:none}}
+#drawov{position:fixed;inset:0;z-index:80;display:grid;place-items:center;background:#0008;animation:mfade .2s}#drawov[hidden]{display:none}#drawov .dcard{width:min(280px,76vw);background:linear-gradient(#fbf3dc,#efe0b8);border:3px solid #c9a86a;border-radius:18px;padding:10px;box-shadow:0 20px 50px #000a;text-align:center;animation:dflip .45s cubic-bezier(.3,1.4,.5,1)}#drawov img{width:100%;border-radius:10px;display:block}#drawov .dtx{margin:10px 6px 4px;color:#3a2414;font:500 16px/1.35 Nunito,sans-serif}#drawov .dtx small{color:#7a5a3a}#drawov .dtap{color:#8a6a3e;font-size:12px}@keyframes dflip{from{transform:rotateY(90deg) scale(.6);opacity:0}}
 </style>
 </head>
 <body>
@@ -617,6 +618,9 @@ const IMG={woods:'assets/tile-wood.jpg',pits:'assets/tile-brick.jpg',meadow:'ass
 const CIMG={woods:'assets/res-wood.jpg',pits:'assets/res-brick.jpg',meadow:'assets/res-sheep.jpg',fields:'assets/res-wheat.jpg',quarry:'assets/res-ore.jpg',ruins:'assets/card-desert.jpg'};
 const RIMG={timber:CIMG.woods,clay:CIMG.pits,wool:CIMG.meadow,grain:CIMG.fields,stone:CIMG.quarry};
 const PIPS={2:1,3:2,4:3,5:4,6:5,8:5,9:4,10:3,11:2,12:1};
+const DIMG={ranger:'assets/dev-knight.jpg',harvest:'assets/dev-plenty.jpg',pathfinder:'assets/dev-roads.jpg',bounty:'assets/dev-monopoly.jpg'},VPN=['Guild Hall','Grand Manor','Scroll Archive','Bazaar Square','Bell Shrine'];
+const cardArt=(c,i)=>c.k==='monument'?`assets/dev-vp${((c.a??i)%5)+1}.jpg`:DIMG[c.k];
+const cardName=(c,i)=>c.k==='monument'?VPN[(c.a??i)%5]:CARDS[c.k].n;
 const CARDS={ranger:{n:'Knight',d:'Move the robber and steal a card from a player next to it.'},monument:{n:'Victory Point',d:'+1 point, counted as soon as you get it.'},harvest:{n:'Year of Plenty',d:'Take any 2 resources from the bank.'},pathfinder:{n:'Road Building',d:'Build 2 roads for free.'},bounty:{n:'Monopoly',d:'Name a resource. Every rival hands you all of theirs.'}};
 const PCOL=['#d62828','#e0359f','#7b3fc7','#2f6fd1'];
 const shade=(c,f=.58)=>'#'+[1,3,5].map(i=>Math.round(parseInt(c.slice(i,i+2),16)*f).toString(16).padStart(2,'0')).join('');
@@ -775,7 +779,8 @@ function placeRoad(p,e){G.edges[e].own=p;G.players[p].roads--;updateTitles()}
 function buildRoad(p,e,free){if(!free)pay(p,'road');placeRoad(p,e);log(`${nm(p)} built a road${free?' (free)':''}.`);checkWin()}
 function buildOutpost(p,v){pay(p,'outpost');placeOutpost(p,v,false);checkWin()}
 function buildKeep(p,v){pay(p,'keep');G.verts[v].lvl=2;G.players[p].keeps--;G.players[p].outposts++;log(`${nm(p)} upgraded a settlement to a city (+1).`);checkWin()}
-function buyCard(p){pay(p,'card');const k=G.deck.pop();G.players[p].cards.push({k,fresh:true});log(p===0?`You drew a ${CARDS[k].n} card.`:`${nm(p)} bought a development card.`);if(k==='monument'&&p!==0)log(`${nm(p)} revealed a Victory Point (+1).`);checkWin()}
+function showDraw(c){let o=$('#drawov');if(!o){o=document.createElement('div');o.id='drawov';o.addEventListener('click',()=>o.hidden=true);document.body.appendChild(o)}o.innerHTML=`<div class="dcard"><img src="${cardArt(c,0)}" alt=""><p class="dtx">${c.k==='monument'?'<b>1 Victory Point</b><br>Counted as soon as you get it.':CARDS[c.k].d+'<br><small>You can play it from your next turn.</small>'}</p><small class="dtap">Tap to close</small></div>`;o.hidden=false;clearTimeout(o._t);o._t=setTimeout(()=>o.hidden=true,6000)}
+function buyCard(p){pay(p,'card');const k=G.deck.pop();const cd={k,fresh:true,a:Math.floor(Math.random()*5)};G.players[p].cards.push(cd);if(p===0&&!AUTO)showDraw(cd);log(p===0?`You drew a ${cardName(cd,0)} card.`:`${nm(p)} bought a development card.`);if(k==='monument'&&p!==0)log(`${nm(p)} revealed a Victory Point (+1).`);checkWin()}
 function useCard(p,c){const P=G.players[p];P.cards.splice(P.cards.indexOf(c),1);G.played=true}
 function bounty(p,r){let n=0;G.players.forEach((Q,i)=>{if(i===p)return;n+=Q.hand[r];G.players[p].hand[r]+=Q.hand[r];Q.hand[r]=0});log(`${nm(p)} played Monopoly on ${RN[r]} and collected ${n}.`)}
 
@@ -1093,14 +1098,14 @@ function drawBoard(){const svg=$('#board');let s=`<defs><radialGradient id="sea"
     if(P.k==='road'){const E=G.edges[P.id],a=G.verts[E.a],b=G.verts[E.b];x=(a.x+b.x)/2;y=(a.y+b.y)/2;
       s+=`<g class="ghost">${roadSvg(E,c)}</g>`}
     else{const V=G.verts[P.id];x=V.x;y=V.y;s+=`<g class="ghost" transform="translate(${x},${y}) scale(1.35)">${P.k==='keep'?keep(c):house(c)}</g>`}
-    const up=y-70<-340,by=up?y+70:y-70,bx=Math.max(-310,Math.min(310,x));
-    const ic=P.k==='road'?`<rect x="-5.5" y="-17" width="11" height="34" rx="3" fill="${c}" stroke="#1a110a" stroke-width="2"/><rect x="-3" y="-14" width="2.5" height="28" rx="1" fill="#fff" opacity=".35"/>`:`<g transform="scale(${P.k==='keep'?1.45:1.9})">${P.k==='keep'?keep(c):house(c)}</g>`;
+    const up=y-54<-340,by=up?y+54:y-54,bx=Math.max(-310,Math.min(310,x));
+    const ic=P.k==='road'?`<rect x="-4" y="-12" width="8" height="24" rx="2.5" fill="${c}" stroke="#1a110a" stroke-width="1.8"/><rect x="-2.2" y="-10" width="2" height="20" rx="1" fill="#fff" opacity=".35"/>`:`<g transform="scale(${P.k==='keep'?1:1.3})">${P.k==='keep'?keep(c):house(c)}</g>`;
     s+=`<g transform="translate(${bx},${by})"><g class="bbl" data-ok="1" cursor="pointer" role="button" aria-label="Build ${P.k==='road'?'road':P.k==='keep'?'city':'settlement'} here"><title>Tap to build</title>
-      <path d="${up?'M-9 -29L0 -41L9 -29Z':'M-9 29L0 41L9 29Z'}" fill="#ffffff"/>
-      <rect x="-32" y="-30" width="64" height="62" rx="12" fill="#0004"/>
-      <rect x="-32" y="-32" width="64" height="62" rx="12" fill="url(#bblg)" stroke="#ffffff" stroke-width="3"/>
-      <rect x="-26" y="21" width="52" height="5" rx="2.5" fill="#ffffff" opacity=".55"/>
-      <g transform="translate(0,-4)">${ic}</g></g></g>`}
+      <path d="${up?'M-7 -21L0 -30L7 -21Z':'M-7 21L0 30L7 21Z'}" fill="#ffffff"/>
+      <rect x="-22" y="-21" width="44" height="44" rx="9" fill="#0004"/>
+      <rect x="-22" y="-23" width="44" height="44" rx="9" fill="url(#bblg)" stroke="#ffffff" stroke-width="2.5"/>
+      <rect x="-17" y="14" width="34" height="3.5" rx="1.75" fill="#ffffff" opacity=".55"/>
+      <g transform="translate(0,-3)">${ic}</g></g></g>`}
   svg.innerHTML=s}
 function roadSvg(E,c){const a=G.verts[E.a],b=G.verts[E.b],f=.16,x1=a.x+(b.x-a.x)*f,y1=a.y+(b.y-a.y)*f,x2=b.x+(a.x-b.x)*f,y2=b.y+(a.y-b.y)*f;
   const L=(dx,dy,col,w)=>`<line x1="${(x1+dx).toFixed(1)}" y1="${(y1+dy).toFixed(1)}" x2="${(x2+dx).toFixed(1)}" y2="${(y2+dy).toFixed(1)}" stroke="${col}" stroke-width="${w}" stroke-linecap="butt"/>`;
@@ -1145,7 +1150,7 @@ function renderSide(){const me=G.players[0],my=G.cur===0&&G.phase==='play'&&!bus
   const cancel=ui.mode&&!ui.free&&['road','outpost','keep'].includes(ui.mode)?' <button data-act="cancel" style="min-height:32px;padding:3px 10px;margin-left:auto">Cancel</button>':'';
   const bar=`<div class="status"><div class="pill">${who}<span>${ui.msg?`<b>${ui.msg}</b> `:''}${G.phase==='over'?statusText():G.cur===0?statusText():`${cp.n} is taking a turn`}</span>${cancel}</div><div class="clock" title="Turn timer">${IC.clock}<span id="tmr"></span></div></div>
    <div class="mid">${RES.map(r=>`<div class="hc ${me.hand[r]?'':'zero'}" style="--c:${RC[r]}" title="${RN[r]}"><img src="${RIMG[r]}" alt="${RN[r]}"><b>${me.hand[r]}</b></div>`).join('')}
-     <div class="dcs">${me.cards.map((c,i)=>{const ok=G.cur===0&&G.phase==='play'&&!busy&&!pending&&!ui.mode&&!c.fresh&&!G.played&&c.k!=='monument';return `<button class="dc" data-act="play" data-i="${i}" ${ok?'':'disabled'} title="${CARDS[c.k].d}">${CARDS[c.k].n}<small>${c.k==='monument'?'+1 counted':c.fresh?'next turn':'play'}</small></button>`}).join('')}</div>
+     <div class="dcs">${me.cards.map((c,i)=>{const ok=G.cur===0&&G.phase==='play'&&!busy&&!pending&&!ui.mode&&!c.fresh&&!G.played&&c.k!=='monument';return `<button class="dc${ok?' go':''}" data-act="play" data-i="${i}" ${ok?'':'disabled'} title="${cardName(c,i)}: ${CARDS[c.k].d}"><img src="${cardArt(c,i)}" alt=""><small>${c.k==='monument'?'+1 point':c.fresh?'Next turn':'Play'}</small></button>`}).join('')}</div>
    <div class="actbar">${ab('card','Dev card',IC.dev,okCard,G.deck.length)}${ab('road','Road',roadIc,okRoad,me.roads)}${ab('outpost','Settlement',piece(house,'-13 -13 26 25'),okOut,me.outposts)}${ab('keep','City',piece(keep,'-17 -21 34 34'),okKeep,me.keeps)}</div></div>`;
   $('#bar').innerHTML=bar;updDice(canRoll);
   const bankLeft=r=>Math.max(0,19-G.players.reduce((n,P)=>n+P.hand[r],0));
