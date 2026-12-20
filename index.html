@@ -847,7 +847,7 @@ function askHumanTrade(p,give,want){return new Promise(res=>{const H=G.players[0
     if(m==='back'){closeModal();RES.forEach(r=>{tg.give[r]=orig.give[r];tg.get[r]=orig.get[r]});note='';panel();return}
     if(m==='reset'){RES.forEach(r=>{tg.give[r]=orig.give[r];tg.get[r]=orig.get[r]});note='';draw();return}
     if(m==='y'){if(same()){done({ok:true,tg:orig});return}
-      if(botAccept(p,tg)){done({ok:true,tg:{give:{...tg.give},get:{...tg.get}},counter:true});return}
+      if(svOn()||botAccept(p,tg)){done({ok:true,tg:{give:{...tg.give},get:{...tg.get}},counter:true});return}
       note=`${nmP} said no to that. Change it again, go back to ${nmP}'s offer, or decline.`;draw();return}
     tapTrade(tg,H,m);note='';draw()};
   panel()})}
@@ -868,21 +868,26 @@ function tradeModal(){const H=G.players[0].hand,tg={give:zero(),get:zero()};let 
   const draw=()=>{const ready=tot(tg.give)&&tot(tg.get);modal(`<h2>Trade</h2><p class="mute" style="margin-top:-4px">Tap a card to add it. Tap the same card in the other row to take one off.</p>
     ${tradeGrid(tg,H,0)}
     <p class="tnote">${note||`Bank rates: ${RES.map(r=>`${RN[r]} ${rate(0,r)}:1`).join(' · ')}`}</p>
-    <div class="tfoot">${TRIV().map(i=>{const P=G.players[i],st=resp?resp.find(b=>b.i===i):null;return `<button class="rdot ${!st?'wait':st.ok?'yes':'no'}" style="--c:${P.c}" data-m="t${i}" ${st&&st.ok?'':'disabled'} aria-label="${P.n}${st?st.ok?' accepts, tap to trade':' declines':''}">${st?st.ok?'✓':'✕':''}<small>${P.n}</small></button>`}).join('')}<span class="sp"></span>
+    <div class="tfoot">${TRIV().map(i=>{const P=G.players[i],st=resp?resp.find(b=>b.i===i&&b.ok!==null):null;return `<button class="rdot ${!st?'wait':st.ok?'yes':'no'}" style="--c:${P.c}" data-m="t${i}" ${st&&st.ok?'':'disabled'} aria-label="${P.n}${st?st.ok?' accepts, tap to trade':' declines':''}">${st?st.ok?'✓':'✕':''}<small>${P.n}</small></button>`}).join('')}<span class="sp"></span>
     <button class="ibtn go" data-m="offer" ${ready?'':'disabled'} title="Offer to other players" aria-label="Offer to other players">${TI.person}</button>
     <button class="ibtn bk" data-m="bank" ${bankOk()?'':'disabled'} title="Trade with the bank" aria-label="Trade with the bank">${TI.bank}</button>
     <button class="ibtn cl" data-m="x" title="Close" aria-label="Close">${TI.x}</button></div>`,h);$('#mbox').classList.add('wide')};
   const h=m=>{
-    if(m==='x'){closeModal();render();return}
+    if(m==='x'){if(svOn()){SV.trade=null;if(G.offer&&G.offer.from===0)svMove({t:'cancel'})}closeModal();render();return}
+    if(svOn()&&m==='bank'){if(!bankOk())return;svMove({t:'bank',give:{...tg.give},get:{...tg.get}});SV.trade=null;closeModal();return}
+    if(svOn()&&m==='offer'){const to=TRIV();if(!to.length){note='Only bots take trade offers for now.';draw();return}resp=to.map(i=>({i,ok:null}));note='Waiting for answers…';draw();
+      let sent=false;SV.trade=o=>{if($('#modal').hidden){SV.trade=null;return}if(o){sent=true;resp=o.to.map(i=>({i,ok:i in o.resp?o.resp[i]:null}));note=resp.some(b=>b.ok)?'Tap a player with a ✓ to make the trade.':'Waiting for answers…';draw()}else if(sent){SV.trade=null;closeModal();ui.msg=/traded/.test(G.log[0]||'')?G.log[0]:'Nobody took that offer.';render()}};
+      svMove({t:'offer',give:{...tg.give},get:{...tg.get},to:to.map(svAbs)});return}
+    if(svOn()&&m[0]==='t'){const i=+m.slice(1);svMove({t:'confirm',with:svAbs(i)});return}
     if(m==='bank'){if(!bankOk())return;const gv={...tg.give},gt={...tg.get};RES.forEach(r=>H[r]+=gt[r]-gv[r]);log(`You traded ${fmt(gv)} to the bank for ${fmt(gt)}.`);note=`Traded ${fmt(gv)} to the bank for ${fmt(gt)}.`;clear();draw();render();return}
     if(m==='offer'){resp=TRIV().map(i=>({i,ok:botAccept(i,tg)}));note=resp.some(b=>b.ok)?'Tap a player with a ✓ to make the trade.':'Nobody wants that offer. Try changing it.';draw();return}
     if(m[0]==='t'){const i=+m.slice(1);if(!botAccept(i,tg))return;const B=G.players[i].hand,gv={...tg.give},gt={...tg.get};RES.forEach(r=>{H[r]+=gt[r]-gv[r];B[r]+=gv[r]-gt[r]});log(`You traded ${fmt(gv)} to ${nm(i)} for ${fmt(gt)}.`);note=`Traded ${fmt(gv)} to ${G.players[i].n} for ${fmt(gt)}.`;clear();draw();render();return}
     tapTrade(tg,H,m);resp=null;note='';draw()};
   draw()}
 function harvestModal(c){let pick=[];const draw=()=>modal(`<h2>Year of Plenty</h2><p>Choose 2 resources from the bank.</p><div class="row">${RES.map(r=>`<button data-m="r${r}">${chip(r)}${RN[r]}</button>`).join('')}</div><p>Chosen: ${pick.map(r=>RN[r]).join(' and ')||'none yet'}</p><div class="row"><button class="pri" data-m="ok" ${pick.length===2?'':'disabled'}>Take them</button><button data-m="x">Cancel</button></div>`,m=>{
-  if(m==='x'){closeModal();return}if(m==='ok'){if(pick.length!==2)return;useCard(0,c);pick.forEach(r=>G.players[0].hand[r]++);log(`You played Year of Plenty for ${pick.map(r=>RN[r]).join(' and ')}.`);closeModal();render();return}
+  if(m==='x'){closeModal();return}if(m==='ok'){if(pick.length!==2)return;if(svOn()){svMove({t:'card',i:G.players[0].cards.indexOf(c),rs:pick});closeModal();return}useCard(0,c);pick.forEach(r=>G.players[0].hand[r]++);log(`You played Year of Plenty for ${pick.map(r=>RN[r]).join(' and ')}.`);closeModal();render();return}
   if(pick.length===2)pick=[];pick.push(m.slice(1));draw()});draw()}
-function bountyModal(c){modal(`<h2>Monopoly</h2><p>Name a resource. Every rival gives you all of theirs.</p><div class="row">${RES.map(r=>`<button data-m="${r}">${chip(r)}${RN[r]}</button>`).join('')}</div><div class="row"><button data-m="x">Cancel</button></div>`,m=>{closeModal();if(m==='x')return;useCard(0,c);bounty(0,m);render()})}
+function bountyModal(c){modal(`<h2>Monopoly</h2><p>Name a resource. Every rival gives you all of theirs.</p><div class="row">${RES.map(r=>`<button data-m="${r}">${chip(r)}${RN[r]}</button>`).join('')}</div><div class="row"><button data-m="x">Cancel</button></div>`,m=>{closeModal();if(m==='x')return;if(svOn()){svMove({t:'card',i:G.players[0].cards.indexOf(c),r:m});return}useCard(0,c);bounty(0,m);render()})}
 
 const C=(...r)=>r.map(chip).join('');
 const RULES=[
@@ -912,13 +917,14 @@ function showWin(){const W=$('#win'),won=G.winner===0,P=G.players[G.winner],st=G
 
 /* ---------- human ---------- */
 function humanPlay(i){const P=G.players[0],c=P.cards[i];if(!c||c.fresh||G.played||c.k==='monument'||busy||pending||ui.mode)return;
+  if(svOn()&&(c.k==='ranger'||c.k==='pathfinder')){if(c.k==='pathfinder'&&(!P.roads||!legalRoads(0).length))return;svMove({t:'card',i});return}
   if(c.k==='ranger'){useCard(0,c);P.rangers++;log('You played a Knight.');updateTitles();if(checkWin())return;ui.mode='storm';pending={kind:'storm',res:()=>{}};render()}
   else if(c.k==='harvest')harvestModal(c);
   else if(c.k==='pathfinder'){if(!P.roads||!legalRoads(0).length)return;useCard(0,c);log('You played Road Building.');ui.mode='road';ui.free=Math.min(2,P.roads);render()}
   else if(c.k==='bounty')bountyModal(c)}
 const autoOk=()=>G&&G.phase==='play'&&G.cur===0&&G.rolled&&!busy&&!pending&&!ui.mode;
 function askBuild(k,id,ok,go){ui.pend={k,id,ok,go};render()}
-function confirmBuild(){const p=ui.pend;ui.pend=null;if(p&&p.ok())p.go();else render()}
+function confirmBuild(){const p=ui.pend;ui.pend=null;if(svOn()&&p&&p.ok()){const m=ui.mode;svMove(m==='setupOutpost'?{t:'place',v:p.id}:m==='setupRoad'?{t:'road',e:p.id}:{t:'build',k:p.k,at:p.id});if(!ui.free&&m&&!m.startsWith('setup'))ui.mode=null;render();return}if(p&&p.ok())p.go();else render()}
 function clickV(v){const me=G.players[0],V=G.verts[v];
   if(ui.mode==='setupOutpost'&&canOutpost(0,v,true))askBuild('outpost',v,()=>ui.mode==='setupOutpost'&&canOutpost(0,v,true),()=>{placeOutpost(0,v,true);ui.mode='setupRoad';render()});
   else if(ui.mode==='outpost'&&canOutpost(0,v,false)&&afford(me.hand,'outpost'))askBuild('outpost',v,()=>ui.mode==='outpost'&&canOutpost(0,v,false)&&afford(me.hand,'outpost'),()=>{ui.mode=null;buildOutpost(0,v);render()});
@@ -931,8 +937,10 @@ function clickE(e){const me=G.players[0];
     if(ui.free){ui.free--;if(!ui.free||me.roads<=1){ui.mode=null;ui.free=0}buildRoad(0,e,true);if(ui.mode&&!legalRoads(0).length){ui.mode=null;ui.free=0}}
     else{ui.mode=null;buildRoad(0,e,false)}render()});
   else if(autoOk()&&me.roads&&canRoad(0,e,false)&&afford(me.hand,'road'))askBuild('road',e,()=>autoOk()&&canRoad(0,e,false)&&afford(me.hand,'road'),()=>{buildRoad(0,e,false);render()})}
-function clickT(t){if(ui.mode==='storm'&&G.tiles.some(T=>stormOk(T.id,0))&&!stormOk(t,0))return;if(ui.mode==='storm'&&t!==G.storm&&pending&&pending.kind==='storm'){ui.mode=null;const pr=pending;pending=null;moveStorm(0,t).then(()=>{pr.res();render()})}}
+function clickT(t){if(ui.mode==='storm'&&G.tiles.some(T=>stormOk(T.id,0))&&!stormOk(t,0))return;if(svOn()){if(ui.mode==='storm'&&t!==G.storm){ui.mode=null;pending=null;svMove({t:'robber',tile:t});render()}return}if(ui.mode==='storm'&&t!==G.storm&&pending&&pending.kind==='storm'){ui.mode=null;const pr=pending;pending=null;moveStorm(0,t).then(()=>{pr.res();render()})}}
 function act(a,i){if(!G)return;const me=G.players[0],my=G.cur===0&&G.phase==='play'&&!busy&&!pending;
+  if(svOn()&&a==='roll'&&my&&!G.rolled&&!ui.mode){busy=true;svMove({t:'roll'});return}
+  if(svOn()&&a==='end'&&my&&G.rolled&&!G.need&&!G.offer){ui={mode:null,free:0};svMove({t:'end'});return}
   if(a==='roll'&&my&&!G.rolled&&!ui.mode){busy=true;doRoll(0).then(()=>{busy=false;render()});return}
   if(a==='end'&&my&&G.rolled){ui={mode:null,free:0};endTurn();return}
   if(a==='cancel'&&!ui.free&&ui.mode&&ui.mode!=='storm'&&!ui.mode.startsWith('setup')){ui.mode=null;render();return}
@@ -940,7 +948,7 @@ function act(a,i){if(!G)return;const me=G.players[0],my=G.cur===0&&G.phase==='pl
   if(['road','outpost','keep','card'].includes(a)&&ui.mode!==a){const w=why(a);if(w){ui.msg=WHYLONG[w]||(w.startsWith('Need')?`${w} to build that.`:w+'.');render();return}}
   if(!G.rolled)return;
   if(['road','outpost','keep'].includes(a)){if(ui.free)return;ui.mode=ui.mode===a?null:a;render();return}
-  if(a==='card'&&afford(me.hand,'card')&&G.deck.length&&!ui.mode){buyCard(0);render();return}
+  if(a==='card'&&afford(me.hand,'card')&&G.deck.length&&!ui.mode){if(svOn()){svMove({t:'buy'});return}buyCard(0);render();return}
   if(a==='trade'&&!ui.mode){tradeModal();return}}
 
 /* ---------- drawing ---------- */
@@ -1135,7 +1143,7 @@ function showSettings(){const seg=(k,vals,cur)=>`<div class="seg">${vals.map(([v
 
 function tmrText(){const o=$('.otm');if(o){const sc=tSecs();o.textContent=G&&G.tAt&&sc&&G.phase==='play'?(l=>`${Math.floor(l/60)}:${String(l%60).padStart(2,'0')}`)(Math.max(0,Math.ceil((G.tAt+sc*1000-Date.now())/1000))):''}const el=$('#tmr');if(!el)return -1;if(paused&&pauseLeft>0){const l=Math.ceil(pauseLeft/1000);el.textContent=`${Math.floor(l/60)}:${String(l%60).padStart(2,'0')}`;return -1}if(!G||G.phase!=='play'||G.cur!==0||!turnEnd){el.textContent='';return -1}
   const left=Math.max(0,Math.ceil((turnEnd-Date.now())/1000));el.textContent=`${Math.floor(left/60)}:${String(left%60).padStart(2,'0')}`;el.parentElement.classList.toggle('low',left<=10);if(left<=5&&left>0&&left!==SND.tk){SND.tk=left;sfx('tick')}return left}
-function tick(){if(!G||G.phase!=='play'||G.cur!==0||!turnEnd){tmrText();return}
+function tick(){if(!G||G.phase!=='play'||G.cur!==0||!turnEnd||svOn()){tmrText();return}
   const left=tmrText();
   if(left!==0||busy||paused)return;
   if(pending&&pending.kind==='storm'){ui.mode=null;const pr=pending;pending=null;log('Time ran out, so the robber was placed for you.');moveStorm(0,botStormTile(0)).then(()=>{pr.res();render()});return}
@@ -1403,7 +1411,7 @@ $('#auth').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='aem
 const ONL={beat:{},beatT:0,watchT:0,seenAt:0,code:null,room:null,unsub:null,me:0,auth:false,inGame:false,v:0,lastG:'',lastAsk:null,shownWin:false,waiters:{},pushT:0,err:'',busy:false,joinCode:''};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&ONL.code){sendBeat();if(G&&G.online)render()}});
 const TESTCID=/[?&]rrtest\b/.test(location.search);
-if(TESTCID)window.rrPeek=()=>({G,ONL:{...ONL,room:null},ui,busy,turnEnd});if(TESTCID)window.rrVictim=(v,a)=>chooseVictim(v,a);if(TESTCID){window.rrSnd={SND,MUS,fired:[],sfxLog};Object.keys(SOUNDS).forEach(k=>{const f=SOUNDS[k];SOUNDS[k]=()=>{window.rrSnd.fired.push(k);f()}})}
+if(TESTCID)window.rrPeek=()=>({G,ONL:{...ONL,room:null},ui,busy,turnEnd,SV:typeof SV==='undefined'?null:{...SV,ws:!!SV.ws}});if(TESTCID)window.rrVictim=(v,a)=>chooseVictim(v,a);if(TESTCID){window.rrSnd={SND,MUS,fired:[],sfxLog};Object.keys(SOUNDS).forEach(k=>{const f=SOUNDS[k];SOUNDS[k]=()=>{window.rrSnd.fired.push(k);f()}})}
 const tSecs=()=>G&&G.online?(turnSecs||90):turnSecs;
 const TRIV=()=>RIV().filter(i=>!G.online||G.players[i].bot);
 function myCid(){if(TESTCID){let c=null;try{c=sessionStorage.getItem('rr-cid')}catch(_){}if(!c){c='t'+Math.random().toString(36).slice(2,9);try{sessionStorage.setItem('rr-cid',c)}catch(_){}}return c}return FB.user?FB.user.uid:''}
@@ -1454,7 +1462,7 @@ function applyRoom(d){
   if(G.phase==='over'&&!ONL.shownWin){ONL.shownWin=true;const b0=stats().xp||0;recordResult(G.winner===0);const b1=stats().xp||0;G.xpGot=b1-b0;G.lvUp=Math.floor(b0/200)!==Math.floor(b1/200)?1+Math.floor(b1/200):0;render();showWin()}}
 function noteBeats(d){const now=Date.now(),b=d.seen||{};for(const k in b){const t=b[k]&&b[k].toMillis?b[k].toMillis():+b[k]||0;const o=ONL.beat[k];if(!o||o.t!==t)ONL.beat[k]={t,at:now}}}
 const aliveCid=cid=>cid===myCid()||(ONL.beat[cid]&&Date.now()-ONL.beat[cid].at<50000);
-async function sendBeat(){if(!ONL.code||!FB.user)return;const f=await fdb();roomUpd({['seen.'+myCid()]:f.serverTimestamp()}).catch(()=>{})}
+async function sendBeat(){if(SRV||!ONL.code||!FB.user)return;const f=await fdb();roomUpd({['seen.'+myCid()]:f.serverTimestamp()}).catch(()=>{})}
 function startBeats(){clearInterval(ONL.beatT);clearInterval(ONL.watchT);ONL.beat={};sendBeat();ONL.beatT=setInterval(sendBeat,20000);ONL.watchT=setInterval(watchdog,3000)}
 /* lobby: if the host is gone, the next player becomes host. game: if the device holding the game stops, the next player takes it over */
 async function watchdog(){const d=ONL.room;if(!d||!ONL.code||document.hidden||ONL.busy)return;const me=myCid();
@@ -1485,6 +1493,95 @@ function onlineSnap(s){if(!s.exists()){onlineGone('This room no longer exists.')
 function enterOnline(d,mi){Object.assign(ONL,{inGame:true,me:mi,auth:false,v:0,lastG:'',shownWin:false});
   $('#online').hidden=true;$('#home').hidden=true;$('#setup').hidden=true;$('#win').hidden=true;closeModal();paused=false;HOME.save=null;applyRoom(d)}
 
+/* ---------- game server mode (behind a switch) ----------
+   With the switch on, online games run on the Rob & Roll game server instead of Firebase rooms.
+   The server holds the real game; this page shows what it sends and turns taps into moves.
+   Switch: ?srv=1 (live server) or ?srv=local (a server on this computer, for testing); ?srv=0 turns it off. It is remembered. */
+const SRVMODE=(()=>{let q=null;try{q=new URLSearchParams(location.search).get('srv')}catch(e){}
+  try{if(q==='0'){localStorage.removeItem('rr-srv');return ''}if(q==='1'||q==='local'){localStorage.setItem('rr-srv',q);return q}return localStorage.getItem('rr-srv')||''}catch(e){return q==='1'||q==='local'?q:''}})();
+const SRV=SRVMODE==='1'||SRVMODE==='local';
+const SRVWS=SRVMODE==='local'?'ws://localhost:8787':'wss://robandroll-server.lmuzz1993.workers.dev',SRVHTTP=SRVWS.replace(/^ws/,'http');
+const SV={ws:null,kind:'',code:null,you:0,N:4,view:null,want:false,tries:0,asked:'',prompt:'',trade:null,pend:null,offset:0};
+const svOn=()=>SRV&&G&&G.online;
+const svAbs=i=>(i+SV.you)%SV.N,svLoc=i=>((i-SV.you)%SV.N+SV.N)%SV.N;
+async function svToken(){await onlineUser();if(SRVMODE==='local'&&TESTCID)return `dev:${myCid()}:${meSeat().n.replace(/:/g,'')}`;return FB.user.getIdToken()}
+// opens a socket to the line or to a room; resolves on the first answer, rejects on an error before it
+function svOpen(kind,code,create){if(SV.ws){SV.want=false;try{SV.ws.close()}catch(e){}}
+  SV.kind=kind;SV.code=code;SV.want=true;
+  return new Promise(async(res,rej)=>{let first=true;const fail=e=>{if(first){first=false;rej(e)}};
+    let tok;try{tok=await svToken()}catch(e){fail(e);return}
+    const ws=new WebSocket(SRVWS+(kind==='match'?'/api/match':'/api/room/'+code));SV.ws=ws;
+    const to=setTimeout(()=>fail(new Error('Could not reach the game server. Please try again.')),12000);
+    ws.onopen=()=>{const s=meSeat();ws.send(JSON.stringify({t:'hello',token:tok,name:s.n,ch:s.ch,create:!!create}))};
+    ws.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch(x){return}
+      if(m.t==='err'){if(first){clearTimeout(to);first=false;rej(new Error(svErrText(m.err)));SV.want=false;return}svErr(m.err);return}
+      if(first){clearTimeout(to);first=false;SV.tries=0;res(m)}
+      svMsg(m)};
+    ws.onclose=()=>{if(SV.ws!==ws)return;SV.ws=null;if(first){clearTimeout(to);fail(new Error('Could not reach the game server. Please try again.'))}
+      if(SV.want){const wait=Math.min(10000,500*2**SV.tries++);setTimeout(()=>{if(SV.want&&!SV.ws)svOpen(SV.kind,SV.code,false).catch(e=>console.warn(e))},wait)}}})}
+function svErrText(e){return ({'no such room':'There is no room with that code.','the game already started':'That game has already started.','the room is full':'That room is full.'})[e]||(e&&e.startsWith('sign-in failed')?'Could not sign you in. Please try again.':e)}
+function svErr(e){if(svOn()){ui.msg=e.charAt(0).toUpperCase()+e.slice(1)+'.';busy=false;render()}else{ONL.err=svErrText(e);if(!$('#online').hidden)drawOnline()}}
+function svSend(m){if(SV.ws&&SV.ws.readyState===1)SV.ws.send(JSON.stringify(m));else svErr('not connected to the game server, trying again')}
+function svMove(a){svSend({t:'move',a})}
+function svClose(){SV.want=false;if(SV.ws){try{SV.ws.close()}catch(e){}}SV.ws=null;SV.view=null;SV.trade=null;SV.asked='';SV.prompt=''}
+
+function svMsg(m){
+  if(m.t==='queue'){MQ.doc={wait:Array.from({length:m.n},(_,i)=>i===m.pos-1?{cid:myCid(),n:meSeat().n,ch:myChar(),t:9e15}:{cid:'w'+i,n:'Player',ch:(i+1)%CHARS.length,t:9e15})};if(MQ.on&&!$('#online').hidden)drawOnline();return}
+  if(m.t==='matched'){SV.want=false;try{SV.ws.close()}catch(e){}SV.ws=null;MQ.on=false;svOpen('room',m.code,false).catch(e=>{ONL.err=e.message;drawOnline()});return}
+  if(m.t==='replaced'){SV.want=false;MQ.on=false;ONL.err='You joined from another tab.';drawOnline();return}
+  if(m.t==='closed'){SV.want=false;onlineGone(ONL.inGame?'Everyone else left, so the game ended.':'This room was closed.');return}
+  if(m.t==='left'){SV.want=false;return}
+  if(m.t==='room')svApply(m)}
+
+function svApply(v){SV.view=v;SV.you=v.you;SV.offset=Date.now()-v.now;ONL.code=v.code;lsSet('rr-room',v.code);ONL.err='';
+  const meId=myCid(),hostI=v.seats.findIndex(s=>s.host);
+  ONL.room={code:v.code,status:v.status,auto:v.matched,hostCid:hostI===v.you?meId:'s'+hostI,cfg:{...v.cfg},
+    seats:v.seats.filter(s=>!s.bot).map((s,i)=>({cid:i===v.you?meId:'s'+i,n:s.name,ch:s.ch})),
+    bots:v.status==='lobby'?Array.from({length:Math.max(0,Math.min(v.cfg.bots,4-v.seats.length))},()=>({diff:v.cfg.diff})):[]};
+  if(v.status==='lobby'||!v.g){if(!$('#online').hidden)drawOnline();return}
+  if(!ONL.inGame){Object.assign(ONL,{inGame:true,me:v.you,auth:false,shownWin:false});
+    $('#online').hidden=true;$('#home').hidden=true;$('#setup').hidden=true;$('#win').hidden=true;closeModal();paused=false;HOME.save=null;MQ.on=false}
+  const g=structuredClone(v.g),N=g.players.length;SV.N=N;const f=i=>((i-v.you)%N+N)%N;
+  g.players.forEach((P,i)=>{P.c=BASEC[i%BASEC.length];if(!P.hand){P.hand=zero();P.hand.timber=P.nh||0}});g.deck=Array(g.deck|0).fill('ranger');
+  if(g.need){const n=g.need;if(typeof n.p==='number')n.p=f(n.p);if(n.due){const d={};for(const k in n.due)d[f(+k)]=n.due[k];n.due=d}if(n.vic)n.vic=n.vic.map(f)}
+  if(g.offer){const o=g.offer,r={};o.from=f(o.from);o.to=o.to.map(f);for(const k in o.resp)r[f(+k)]=o.resp[k];o.resp=r}
+  const prev=G;G=rot(g,v.you);G.online=true;const wait=(v.wait||[]).map(f),mine=v.dl&&v.dl[v.you];
+  turnEnd=wait.includes(0)&&mine?mine+SV.offset:0;
+  try{if(prev&&prev.log&&G.log){const k=G.log.findIndex((l,x)=>l===prev.log[0]&&G.log[x+1]===prev.log[1]);const fresh=k<0?[]:G.log.slice(0,Math.min(k,4));fresh.reverse().forEach((l,x)=>setTimeout(()=>{try{sfxLog(l)}catch(e){}},x*160))}}catch(e){}
+  const newRoll=G.phase==='play'&&G.dice&&G.rolled&&(!prev||!prev.dice||!prev.rolled||prev.cur!==G.cur||prev.dice[0]!==G.dice[0]||prev.dice[1]!==G.dice[1]);
+  busy=false;svPrompts(wait);render();
+  if(newRoll){const gg=G;rollAnim(G.dice[0],G.dice[1],G.cur).then(()=>{if(G===gg)render()})}
+  if(G.phase==='over'&&!ONL.shownWin){ONL.shownWin=true;SV.want=false;const b0=stats().xp||0;recordResult(G.winner===0);const b1=stats().xp||0;G.xpGot=b1-b0;G.lvUp=Math.floor(b0/200)!==Math.floor(b1/200)?1+Math.floor(b1/200):0;render();showWin()}}
+
+// turns what the server waits for into the page's own modes and prompts
+function svPrompts(wait){const me=wait.includes(0),n=G.need,o=G.offer;let key='';
+  if(G.phase==='setup'){ui.mode=me?(G.su==='o'?'setupOutpost':'setupRoad'):null}
+  else{
+    if(n&&n.k==='robber'&&n.p===0){ui.mode='storm';pending={kind:'storm',res:()=>{}}}else if(ui.mode==='storm'){ui.mode=null;pending=null}
+    if(n&&n.k==='roads'&&n.p===0){ui.mode='road';ui.free=n.n}else if(ui.free){ui.mode=null;ui.free=0}
+    if(ui.mode&&ui.mode.startsWith('setup'))ui.mode=null;
+    if(n&&n.k==='discard'&&n.due[0])key='d'+G.round+'.'+G.cur;
+    else if(n&&n.k==='steal'&&n.p===0)key='s'+G.round+'.'+G.cur+'.'+G.storm;
+    else if(o&&o.to.includes(0)&&!(0 in o.resp))key='o'+G.round+'.'+o.from+JSON.stringify(o.give)+JSON.stringify(o.get)}
+  // a prompt the game moved past (time ran out on the server) is closed
+  if(SV.prompt&&SV.prompt!==key){if(SV.prompt[0]==='o'){const of=$('#offer');if(of){of.hidden=true;of.innerHTML=''}}if(!$('#modal').hidden&&!/Trade/.test($('#mbox h2')?.textContent||''))closeModal();SV.prompt=''}
+  if(SV.trade)SV.trade(o&&o.from===0?o:null);
+  if(!key||SV.asked===key)return;SV.asked=key;SV.prompt=key;
+  if(key[0]==='d'){humanDiscard(n.due[0],true).then(d=>{if(SV.prompt===key)svMove({t:'discard',d})})}
+  else if(key[0]==='s'){const vic=n.vic.slice();setTimeout(()=>chooseVictim(vic,vic).then(x=>{if(SV.prompt===key)svMove({t:'steal',v:svAbs(x)})}),300)}
+  else{const g=RES.find(r=>o.give[r]),w=RES.find(r=>o.get[r]);
+    if(tot(o.give)!==1||tot(o.get)!==1||!g||!w){svMove({t:'respond',ok:false});return}
+    askHumanTrade(o.from,g,w).then(r=>{if(SV.prompt!==key)return;SV.prompt='';
+      svMove(r.ok&&r.counter?{t:'respond',ok:false,counter:{give:r.tg.give,get:r.tg.get}}:{t:'respond',ok:!!r.ok})})}}
+
+/* lobby and line, on the server */
+async function svCreate(){const r=await fetch(SRVHTTP+'/api/new');const {code}=await r.json();ONL.code=code;await svOpen('room',code,true)}
+async function svJoin(code){code=(code||'').toUpperCase().replace(/[^A-Z0-9]/g,'');if(code.length!==5)throw new Error('A room code has 5 letters and numbers.');ONL.joinCode='';ONL.code=code;
+  try{await svOpen('room',code,false)}catch(e){ONL.code=null;throw e}}
+function svCfg(bots,cfg){const ch=bots.find(b=>b.diff!==cfg.diff);svSend({t:'cfg',cfg:{bots:bots.length,diff:ch?ch.diff:cfg.diff,map:cfg.map,vp:cfg.vp}})}
+async function svQueue(){MQ.on=true;MQ.since=Date.now();MQ.err='';MQ.doc=null;drawOnline();await svOpen('match')}
+function svQueueLeave(){MQ.on=false;if(SV.kind==='match'){svSend({t:'leave'});svClose()}}
+
 /* ---------- public matchmaking: wait in line, 4 players make a game ----------
    One shared doc match/public holds the waiting line. Every waiter checks in every 12 s.
    When 4 live players are waiting, whoever notices first makes a room with them (as its host) and starts it. */
@@ -1509,7 +1606,7 @@ async function mqTx(mode){const [f,ref]=await mqRef(),me=myCid(),now=Date.now();
     group.forEach(x=>{if(x.cid!==me)rooms[x.cid]={code,t:now}});
     tx.set(ref,{wait:wait.filter(x=>!gc.has(x.cid)),rooms});made=code});
   return made}
-async function mqStart(){await onlineUser();MQ.on=true;MQ.since=Date.now();MQ.err='';drawOnline();
+async function mqStart(){if(SRV)return svQueue();await onlineUser();MQ.on=true;MQ.since=Date.now();MQ.err='';drawOnline();
   const [f,ref]=await mqRef();if(MQ.unsub)MQ.unsub();
   MQ.unsub=f.onSnapshot(ref,sn=>{MQ.doc=sn.exists()?sn.data():null;mqCheck();if(MQ.on&&!$('#online').hidden)drawOnline()},e=>{console.warn(e);MQ.err='Lost the connection. Please try again.';mqStop(true)});
   const code=await mqTx('join');if(code)return mqGo(code);
@@ -1517,21 +1614,21 @@ async function mqStart(){await onlineUser();MQ.on=true;MQ.since=Date.now();MQ.er
 function mqCheck(){const d=MQ.doc;if(!MQ.on||!d)return;const r=(d.rooms||{})[myCid()];if(r){mqGo(r.code);return}
   const live=mqLive(d.wait,Date.now());if(live.length>=QN&&live.some(x=>x.cid===myCid())&&!MQ.busy){MQ.busy=true;mqTx('join').then(c=>{if(c)mqGo(c)}).catch(e=>console.warn(e)).finally(()=>MQ.busy=false)}}
 function mqStop(keepErr){MQ.on=false;clearInterval(MQ.beatT);if(MQ.unsub)MQ.unsub();MQ.unsub=null;MQ.doc=null;if(!keepErr)MQ.err=''}
-async function mqLeave(){mqStop();try{await mqTx('leave')}catch(e){console.warn(e)}}
+async function mqLeave(){if(SRV){svQueueLeave();return}mqStop();try{await mqTx('leave')}catch(e){console.warn(e)}}
 async function mqGo(code){if(!MQ.on)return;mqStop();
   try{const [f,ref]=await mqRef(),me=myCid();await f.runTransaction(FB.db,async tx=>{const sn=await tx.get(ref);if(!sn.exists())return;const d=sn.data(),rooms={...(d.rooms||{})};if(rooms[me]){delete rooms[me];tx.update(ref,{rooms})}})}catch(e){}
   await openRoom(code);drawOnline()}
-async function mqBots(){if(MQ.busy)return;MQ.busy=true;try{const c=await mqTx('bots');if(c)await mqGo(c)}finally{MQ.busy=false}}
+async function mqBots(){if(SRV){svSend({t:'now'});return}if(MQ.busy)return;MQ.busy=true;try{const c=await mqTx('bots');if(c)await mqGo(c)}finally{MQ.busy=false}}
 async function openRoom(code){if(ONL.unsub)ONL.unsub();ONL.code=code;lsSet('rr-room',code);const f=await fdb();
   startBeats();ONL.unsub=f.onSnapshot(f.doc(FB.db,'rooms',code),onlineSnap,e=>{console.warn(e);ONL.err='Lost the connection to the room.';if(!$('#online').hidden)drawOnline()})}
-async function createRoom(){await onlineUser();const f=await fdb();
+async function createRoom(){if(SRV)return svCreate();await onlineUser();const f=await fdb();
   for(let i=0;i<6;i++){const code=mkCode(),ref=f.doc(FB.db,'rooms',code);let ok=false;
     await f.runTransaction(FB.db,async tx=>{const s=await tx.get(ref);if(s.exists())return;ok=true;
       tx.set(ref,{code,host:FB.user.uid,hostCid:myCid(),status:'lobby',created:f.serverTimestamp(),seats:[meSeat()],bots:[{diff:'normal'}],
         cfg:{map:CFG.map||'classic',vp:CFG.vp||10,friendly:!!CFG.friendly,balanced:!!CFG.balanced,random:CFG.random!==false,firstRandom:true},g:'',v:0,hold:0,ask:null,resp:null,left:[]})});
     if(ok)return openRoom(code)}
   throw new Error('Could not make a room. Please try again.')}
-async function joinRoom(code){code=(code||'').toUpperCase().replace(/[^A-Z0-9]/g,'');if(code.length!==5)throw new Error('A room code has 5 letters and numbers.');
+async function joinRoom(code){if(SRV)return svJoin(code);code=(code||'').toUpperCase().replace(/[^A-Z0-9]/g,'');if(code.length!==5)throw new Error('A room code has 5 letters and numbers.');
   await onlineUser();const f=await fdb(),ref=f.doc(FB.db,'rooms',code),cid=myCid();
   await f.runTransaction(FB.db,async tx=>{const s=await tx.get(ref);if(!s.exists())throw new Error('There is no room with the code '+code+'.');const d=s.data();
     if(d.status==='closed')throw new Error('That room was closed.');
@@ -1540,13 +1637,13 @@ async function joinRoom(code){code=(code||'').toUpperCase().replace(/[^A-Z0-9]/g
     if(d.seats.length>=4)throw new Error('That room is full.');
     tx.update(ref,{seats:[...d.seats,meSeat()],bots:d.seats.length+d.bots.length>=4?d.bots.slice(0,-1):d.bots})});
   ONL.joinCode='';return openRoom(code)}
-async function onlineStart(){const d=ONL.room;if(!d||d.hostCid!==myCid()||d.status!=='lobby')return;
+async function onlineStart(){const d=ONL.room;if(!d||d.hostCid!==myCid()||d.status!=='lobby')return;if(SRV){svSend({t:'start'});return}
   const used=new Set(d.seats.map(x=>x.ch)),free=CHARS.map((_,i)=>i).filter(i=>!used.has(i)),bn=NAMES.slice(1).filter(n=>!d.seats.some(x=>x.n===n));
   const roster=[...d.seats.map(x=>({n:x.n,bot:false,ch:x.ch})),...d.bots.map((b,i)=>({n:bn[i]||'Bot '+(i+1),bot:true,diff:b.diff,ch:free.length?free[i%free.length]:i}))];
   Object.assign(ONL,{inGame:true,me:0,auth:true,v:d.v||0,lastG:'',shownWin:false});
   $('#online').hidden=true;$('#home').hidden=true;closeModal();paused=false;HOME.save=null;
   newGame('normal',0.8,{...d.cfg,bots:d.bots,roster,online:true});onlinePush(true,{status:'play'})}
-async function onlineLeave(){const d=ONL.room,cid=myCid();
+async function onlineLeave(){const d=ONL.room,cid=myCid();if(SRV){svSend({t:'leave'});svClose();onlineExit();return}
   try{const f=await fdb();
     if(ONL.inGame&&G&&G.online&&G.phase!=='over'){
       if(ONL.auth){G.players[0].bot=true;G.players[0].diff='normal';log(`${nm(0)} left the game. A bot takes over.`);
@@ -1558,7 +1655,7 @@ async function onlineLeave(){const d=ONL.room,cid=myCid();
         tx.update(ref,x.hostCid===cid?{seats:rest,host:rest[0].uid,hostCid:rest[0].cid}:{seats:rest})})}}
   catch(e){console.warn('leave failed',e)}
   onlineExit()}
-function onlineExit(){if(ONL.unsub)ONL.unsub();clearTimeout(ONL.pushT);clearInterval(ONL.beatT);clearInterval(ONL.watchT);const ing=ONL.inGame;
+function onlineExit(){if(SRV)svClose();if(ONL.unsub)ONL.unsub();clearTimeout(ONL.pushT);clearInterval(ONL.beatT);clearInterval(ONL.watchT);const ing=ONL.inGame;
   Object.assign(ONL,{autoGo:false,pend:null,beat:{},seenAt:0,code:null,room:null,unsub:null,auth:false,inGame:false,v:0,lastG:'',lastAsk:null,shownWin:false,waiters:{}});lsSet('rr-room',null);
   if(ing||(G&&G.online)){G=null;busy=false;pending=null;turnEnd=0;ui={mode:null,free:0};closeModal();$('#win').hidden=true;render()}}
 function onlineGone(msg){const was=ONL.inGame&&G&&G.phase!=='over';onlineExit();ONL.err=msg;
@@ -1644,7 +1741,7 @@ $('#online').addEventListener('click',e=>{const b=e.target.closest('[data-o2]');
   else if(k.startsWith('bx:'))bots.splice(+k.slice(3),1);
   else if(k==='map'){const ks=Object.keys(MAPS);cfg.map=ks[(ks.indexOf(cfg.map)+1)%ks.length]}
   else if(k==='vp-')cfg.vp=Math.max(6,cfg.vp-1);else if(k==='vp+')cfg.vp=Math.min(15,cfg.vp+1);
-  roomUpd({bots,cfg}).catch(e=>console.warn(e))});
+  if(SRV){svCfg(bots,cfg);return}roomUpd({bots,cfg}).catch(e=>console.warn(e))});
 $('#online').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='ocode'){e.preventDefault();$('#online [data-o2=join]')?.click()}});
 window.hexholdSelfPlay=(d,cfg)=>{AUTO=true;closeModal();leaveHome();$('#setup').hidden=true;$('#online').hidden=true;$('#profile').hidden=true;$('#auth').hidden=true;newGame(d||'hard',0.01,cfg);return ()=>G};
 if(window.claude?.hot?.snapshot)window.claude.hot.snapshot(()=>({G:lastSave}));
