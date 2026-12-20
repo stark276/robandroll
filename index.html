@@ -618,7 +618,7 @@ main>section{position:relative}
 <div id="auth" class="scr" hidden></div>
 <div id="online" class="scr" hidden></div>
 <div id="modal" hidden><div id="mbox" role="dialog" aria-modal="true"></div></div>
-<script src="rules.js?v=de8d7942"></script>
+<script src="rules.js?v=5dbe4fc0"></script>
 <script>
 {
 const RES=['timber','clay','wool','grain','stone'];
@@ -823,7 +823,9 @@ function humanDiscard(k,remote){return new Promise(res=>{const d=zero(),H=G.play
 function chooseVictim(vic,all){const row=i=>{const P=G.players[i],n=tot(P.hand);return `<button data-m="${i}" style="--c:${P.c}" ${n?'':'disabled'} aria-label="Rob ${esc(P.n)}, ${n} card${n===1?'':'s'}"><span class="face" style="${faceStyle(CHARS[P.ch??seatChars()[i]][0])}"></span><span class="vn">${esc(P.n)}</span><span class="vc">${n?`<i></i>${n} <small>card${n===1?'':'s'}</small>`:'<small>No cards</small>'}</span></button>`};
   return new Promise(res=>modal(`<h2>Who do you rob?</h2><p>You take 1 random card from the player you pick.</p><div class="vlist">${(all||vic).map(row).join('')}</div>`,m=>{if(!vic.includes(+m))return;closeModal();res(+m)}))}
 function askHumanTrade(p,give,want){return new Promise(res=>{const H=G.players[0].hand,nmP=G.players[p].n,T=15000;let dl=Date.now()+T,note='';
-  const orig={give:{...zero(),[want]:1},get:{...zero(),[give]:1}},tg={give:{...orig.give},get:{...orig.get}};
+  const gH=typeof give==='string'?{...zero(),[give]:1}:{...zero(),...give},wH=typeof want==='string'?{...zero(),[want]:1}:{...zero(),...want};
+  const imgs=h=>RES.filter(r=>h[r]).map(r=>`${h[r]>1?`<b>${h[r]}×</b>`:''}<img src="${RIMG[r]}" alt="${RN[r]}" title="${RN[r]}">`).join('');
+  const orig={give:{...wH},get:{...gH}},tg={give:{...orig.give},get:{...orig.get}};
   const same=()=>RES.every(r=>tg.give[r]===orig.give[r]&&tg.get[r]===orig.get[r]);
   const iv=setInterval(()=>{if(paused){dl+=200;return}const left=Math.max(0,dl-Date.now());const t=$('#otm'),b=$('#obar');if(t)t.textContent=Math.ceil(left/1000)+'s';if(b)b.style.width=(left/T*100)+'%';const b2=$('#obar2');if(b2)b2.style.width=(left/T*100)+'%';
     if(left<=0)done({ok:false,timeout:true})},200);
@@ -832,9 +834,9 @@ function askHumanTrade(p,give,want){return new Promise(res=>{const H=G.players[0
   const panel=()=>{const left=Math.max(0,dl-Date.now()),P=G.players[p];inModal=false;const o=$('#offer');o.hidden=false;
     o.innerHTML=`<div class="oh"><span>Offer from <b>${esc(nmP)}</b></span><span class="face" style="--c:${P.c};${faceStyle(CHARS[P.ch??seatChars()[p]][0])}"></span></div>
     <div class="otime"><i id="obar2" style="width:${left/T*100}%"></i></div>
-    <div class="orow"><small>You get</small><b class="plus">+1</b><img src="${RIMG[give]}" alt="${RN[give]}" title="${RN[give]}"></div>
-    <div class="orow"><small>You give</small><b class="minus">−1</b><img src="${RIMG[want]}" alt="${RN[want]}" title="${RN[want]}"></div>
-    <div class="obtns"><button class="ibtn cl" data-o="n" title="Decline" aria-label="Decline">${TI.x}</button><button class="ibtn bk" data-o="c" title="Counter-offer" aria-label="Make a counter-offer"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8.5 2.5h7l-2 3.5h-3z"/><path d="M10 7h4c4 2.5 6.5 6 6.5 9.5 0 3-2.5 4.5-8.5 4.5s-8.5-1.5-8.5-4.5C3.5 13 6 9.5 10 7z"/></svg></button><button class="ibtn go" data-o="y" ${H[want]?'':'disabled'} title="Accept" aria-label="Accept"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg></button></div>`;
+    <div class="orow"><small>You get</small><b class="plus">+${tot(gH)}</b>${imgs(gH)}</div>
+    <div class="orow"><small>You give</small><b class="minus">−${tot(wH)}</b>${imgs(wH)}</div>
+    <div class="obtns"><button class="ibtn cl" data-o="n" title="Decline" aria-label="Decline">${TI.x}</button><button class="ibtn bk" data-o="c" title="Counter-offer" aria-label="Make a counter-offer"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8.5 2.5h7l-2 3.5h-3z"/><path d="M10 7h4c4 2.5 6.5 6 6.5 9.5 0 3-2.5 4.5-8.5 4.5s-8.5-1.5-8.5-4.5C3.5 13 6 9.5 10 7z"/></svg></button><button class="ibtn go" data-o="y" ${RES.every(r=>H[r]>=wH[r])?'':'disabled'} title="Accept" aria-label="Accept"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg></button></div>`;
     o.onclick=e=>{const b=e.target.closest('[data-o]');if(!b||b.disabled)return;const k=b.dataset.o;if(k==='n')done({ok:false});else if(k==='y')done({ok:true,tg:orig});else{o.hidden=true;draw()}}};
   const bar=()=>{const left=Math.max(0,dl-Date.now());return `<div style="display:flex;align-items:center;gap:10px;margin:2px 0 10px"><div style="flex:1;height:8px;border-radius:4px;background:var(--line);overflow:hidden"><div id="obar" style="height:100%;width:${left/T*100}%;background:var(--acc);transition:width .2s linear"></div></div><b id="otm" style="font-family:Fredoka,sans-serif">${Math.ceil(left/1000)}s</b></div>`};
   const draw=()=>{const ready=tot(tg.give)&&tot(tg.get)&&RES.every(r=>tg.give[r]<=H[r]),sm=same();inModal=true;modal(`<h2>Counter ${nmP}'s offer</h2>${bar()}
@@ -868,17 +870,18 @@ function tradeModal(){const H=G.players[0].hand,tg={give:zero(),get:zero()};let 
   const draw=()=>{const ready=tot(tg.give)&&tot(tg.get);modal(`<h2>Trade</h2><p class="mute" style="margin-top:-4px">Tap a card to add it. Tap the same card in the other row to take one off.</p>
     ${tradeGrid(tg,H,0)}
     <p class="tnote">${note||`Bank rates: ${RES.map(r=>`${RN[r]} ${rate(0,r)}:1`).join(' · ')}`}</p>
-    <div class="tfoot">${TRIV().map(i=>{const P=G.players[i],st=resp?resp.find(b=>b.i===i&&b.ok!==null):null;return `<button class="rdot ${!st?'wait':st.ok?'yes':'no'}" style="--c:${P.c}" data-m="t${i}" ${st&&st.ok?'':'disabled'} aria-label="${P.n}${st?st.ok?' accepts, tap to trade':' declines':''}">${st?st.ok?'✓':'✕':''}<small>${P.n}</small></button>`}).join('')}<span class="sp"></span>
+    <div class="tfoot">${TRIV().map(i=>{const P=G.players[i],st=resp?resp.find(b=>b.i===i&&(b.ok!==null||b.ctr)):null;return st&&st.ctr?`<button class="rdot yes" style="--c:${P.c}" data-m="c${i}" aria-label="${P.n} made a counter-offer, tap to take it">↺<small>${P.n}</small></button>`:`<button class="rdot ${!st?'wait':st.ok?'yes':'no'}" style="--c:${P.c}" data-m="t${i}" ${st&&st.ok?'':'disabled'} aria-label="${P.n}${st?st.ok?' accepts, tap to trade':' declines':''}">${st?st.ok?'✓':'✕':''}<small>${P.n}</small></button>`}).join('')}<span class="sp"></span>
     <button class="ibtn go" data-m="offer" ${ready?'':'disabled'} title="Offer to other players" aria-label="Offer to other players">${TI.person}</button>
     <button class="ibtn bk" data-m="bank" ${bankOk()?'':'disabled'} title="Trade with the bank" aria-label="Trade with the bank">${TI.bank}</button>
     <button class="ibtn cl" data-m="x" title="Close" aria-label="Close">${TI.x}</button></div>`,h);$('#mbox').classList.add('wide')};
   const h=m=>{
     if(m==='x'){if(svOn()){SV.trade=null;if(G.offer&&G.offer.from===0)svMove({t:'cancel'})}closeModal();render();return}
     if(svOn()&&m==='bank'){if(!bankOk())return;svMove({t:'bank',give:{...tg.give},get:{...tg.get}});SV.trade=null;closeModal();return}
-    if(svOn()&&m==='offer'){const to=TRIV();if(!to.length){note='Only bots take trade offers for now.';draw();return}resp=to.map(i=>({i,ok:null}));note='Waiting for answers…';draw();
-      let sent=false;SV.trade=o=>{if($('#modal').hidden){SV.trade=null;return}if(o){sent=true;resp=o.to.map(i=>({i,ok:i in o.resp?o.resp[i]:null}));note=resp.some(b=>b.ok)?'Tap a player with a ✓ to make the trade.':'Waiting for answers…';draw()}else if(sent){SV.trade=null;closeModal();ui.msg=/traded/.test(G.log[0]||'')?G.log[0]:'Nobody took that offer.'}};
+    if(svOn()&&m==='offer'){const to=TRIV();if(!to.length){note='Nobody to trade with.';draw();return}resp=to.map(i=>({i,ok:null}));note='Waiting for answers…';draw();
+      let sent=false,yes=false;SV.trade=o=>{if($('#modal').hidden){SV.trade=null;return}if(o){sent=true;resp=o.to.map(i=>({i,ok:i in o.resp?o.resp[i]:null,ctr:o.ctr&&o.ctr[i]}));if(resp.some(b=>b.ok||b.ctr))yes=true;const cs=resp.filter(b=>b.ctr);note=cs.length?cs.map(b=>`${esc(G.players[b.i].n)} asks ${fmt(b.ctr.get)} for ${fmt(b.ctr.give)}`).join(' · ')+'. Tap ↺ to take it.':resp.some(b=>b.ok)?'Tap a player with a ✓ to make the trade.':'Waiting for answers…';draw()}else if(sent){SV.trade=null;closeModal();ui.msg=/traded|counter:/.test(G.log[0]||'')?G.log[0]:yes?'Time ran out for that trade.':'Nobody took that offer.'}};
       svMove({t:'offer',give:{...tg.give},get:{...tg.get},to:to.map(svAbs)});return}
     if(svOn()&&m[0]==='t'){const i=+m.slice(1);svMove({t:'confirm',with:svAbs(i)});return}
+    if(svOn()&&m[0]==='c'){const i=+m.slice(1);svMove({t:'confirm',with:svAbs(i),ctr:true});return}
     if(m==='bank'){if(!bankOk())return;const gv={...tg.give},gt={...tg.get};RES.forEach(r=>H[r]+=gt[r]-gv[r]);log(`You traded ${fmt(gv)} to the bank for ${fmt(gt)}.`);note=`Traded ${fmt(gv)} to the bank for ${fmt(gt)}.`;clear();draw();render();return}
     if(m==='offer'){resp=TRIV().map(i=>({i,ok:botAccept(i,tg)}));note=resp.some(b=>b.ok)?'Tap a player with a ✓ to make the trade.':'Nobody wants that offer. Try changing it.';draw();return}
     if(m[0]==='t'){const i=+m.slice(1);if(!botAccept(i,tg))return;const B=G.players[i].hand,gv={...tg.give},gt={...tg.get};RES.forEach(r=>{H[r]+=gt[r]-gv[r];B[r]+=gv[r]-gt[r]});log(`You traded ${fmt(gv)} to ${nm(i)} for ${fmt(gt)}.`);note=`Traded ${fmt(gv)} to ${G.players[i].n} for ${fmt(gt)}.`;clear();draw();render();return}
@@ -1008,6 +1011,11 @@ function drawBoard(){const svg=$('#board');let s=`<defs><radialGradient id="sea"
     if(m==='keep'||auto&&me.keeps&&afford(h,'keep'))s+=G.verts.filter(V=>V.own===0&&V.lvl===1).map(V=>`<circle class="spot" data-v="${V.id}" cx="${V.x}" cy="${V.y}" r="15" fill="#fff8" stroke="#ff6b3d" stroke-width="3" cursor="pointer"/>`).join('');
     if(m==='storm')s+=G.tiles.filter(t=>G.tiles.some(T=>stormOk(T.id,0))?stormOk(t.id,0):t.id!==G.storm).map(t=>`<g data-t="${t.id}" cursor="pointer"><polygon points="${hexPts(t.x,t.y,S*.95)}" fill="transparent"/><circle class="spot" cx="${t.x}" cy="${t.y-26}" r="12" fill="#fff" stroke="#4d5561" stroke-width="3"/></g>`).join('')}
   if(ui.pend&&!ui.pend.ok())ui.pend=null;
+  // on the game server the others see where you are about to build, and you see theirs
+  if(svOn()){const sig=ui.pend&&G.cur===0?ui.pend.k+':'+ui.pend.id:'';if(sig!==(SV.peekSent||'')){SV.peekSent=sig;if(SV.ws&&SV.ws.readyState===1)SV.ws.send(JSON.stringify(sig?{t:'peek',k:ui.pend.k,at:ui.pend.id}:{t:'peek'}))}
+    const Q=SV.peek;if(Q&&Q.p===G.cur&&Q.p!==0){const c=PCOL[Q.p],E=Q.k==='road'?G.edges[Q.id]:null,V=Q.k==='road'?null:G.verts[Q.id];
+      if(E&&E.own<0)s+=`<g class="ghost">${roadSvg(E,c)}</g>`;
+      else if(V&&(Q.k==='keep'?V.lvl===1&&V.own===Q.p:V.own<0))s+=`<g class="ghost" transform="translate(${V.x},${V.y}) scale(1.35)">${Q.k==='keep'?keep(c):house(c)}</g>`}}
   if(ui.pend){const P=ui.pend,c=PCOL[0];let x,y;
     if(P.k==='road'){const E=G.edges[P.id],a=G.verts[E.a],b=G.verts[E.b];x=(a.x+b.x)/2;y=(a.y+b.y)/2;
       s+=`<g class="ghost">${roadSvg(E,c)}</g>`}
@@ -1413,7 +1421,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&ONL.code)
 const TESTCID=/[?&]rrtest\b/.test(location.search);
 if(TESTCID)window.rrPeek=()=>({G,ONL:{...ONL,room:null},ui,busy,turnEnd,SV:typeof SV==='undefined'?null:{...SV,ws:!!SV.ws}});if(TESTCID)window.rrVictim=(v,a)=>chooseVictim(v,a);if(TESTCID){window.rrSnd={SND,MUS,fired:[],sfxLog};Object.keys(SOUNDS).forEach(k=>{const f=SOUNDS[k];SOUNDS[k]=()=>{window.rrSnd.fired.push(k);f()}})}
 const tSecs=()=>G&&G.online?(turnSecs||90):turnSecs;
-const TRIV=()=>RIV().filter(i=>!G.online||G.players[i].bot);
+const TRIV=()=>RIV().filter(i=>!G.online||svOn()||G.players[i].bot);
 function myCid(){if(TESTCID){let c=null;try{c=sessionStorage.getItem('rr-cid')}catch(_){}if(!c){c='t'+Math.random().toString(36).slice(2,9);try{sessionStorage.setItem('rr-cid',c)}catch(_){}}return c}return FB.user?FB.user.uid:''}
 async function onlineUser(){for(let i=0;i<80&&!FB.ready;i++)await new Promise(r=>setTimeout(r,100));
   if(!FB.on)throw new Error('Online play can’t load right now. Check your internet connection.');
@@ -1531,6 +1539,7 @@ function svMsg(m){
   if(m.t==='replaced'){SV.want=false;MQ.on=false;ONL.err='You joined from another tab.';drawOnline();return}
   if(m.t==='closed'){SV.want=false;onlineGone(ONL.inGame?'Everyone else left, so the game ended.':'This room was closed.');return}
   if(m.t==='left'){SV.want=false;return}
+  if(m.t==='peek'){const p=svLoc(m.p);SV.peek=m.k?{p,k:m.k,id:m.at}:null;if(G)drawBoard();return}
   if(m.t==='room')svApply(m)}
 
 function svApply(v){SV.view=v;SV.you=v.you;SV.offset=Date.now()-v.now;ONL.code=v.code;lsSet('rr-room',v.code);ONL.err='';
@@ -1544,7 +1553,7 @@ function svApply(v){SV.view=v;SV.you=v.you;SV.offset=Date.now()-v.now;ONL.code=v
   const g=structuredClone(v.g),N=g.players.length;SV.N=N;const f=i=>((i-v.you)%N+N)%N;
   g.players.forEach((P,i)=>{P.c=BASEC[i%BASEC.length];if(!P.hand){P.hand=zero();P.hand.timber=P.nh||0}});g.deck=Array(g.deck|0).fill('ranger');
   if(g.need){const n=g.need;if(typeof n.p==='number')n.p=f(n.p);if(n.due){const d={};for(const k in n.due)d[f(+k)]=n.due[k];n.due=d}if(n.vic)n.vic=n.vic.map(f)}
-  if(g.offer){const o=g.offer,r={};o.from=f(o.from);o.to=o.to.map(f);for(const k in o.resp)r[f(+k)]=o.resp[k];o.resp=r}
+  if(g.offer){const o=g.offer,r={};o.from=f(o.from);o.to=o.to.map(f);for(const k in o.resp)r[f(+k)]=o.resp[k];o.resp=r;if(o.ctr){const c={};for(const k in o.ctr)c[f(+k)]=o.ctr[k];o.ctr=c}}
   const prev=G;G=rot(g,v.you);G.online=true;const wait=(v.wait||[]).map(f),mine=v.dl&&v.dl[v.you];
   turnEnd=wait.includes(0)&&mine?mine+SV.offset:0;
   try{if(prev&&prev.log&&G.log){const k=G.log.findIndex((l,x)=>l===prev.log[0]&&G.log[x+1]===prev.log[1]);const fresh=k<0?[]:G.log.slice(0,Math.min(k,4));fresh.reverse().forEach((l,x)=>setTimeout(()=>{try{sfxLog(l)}catch(e){}},x*160))}}catch(e){}
@@ -1569,9 +1578,8 @@ function svPrompts(wait){const me=wait.includes(0),n=G.need,o=G.offer;let key=''
   if(!key||SV.asked===key)return;SV.asked=key;SV.prompt=key;
   if(key[0]==='d'){humanDiscard(n.due[0],true).then(d=>{if(SV.prompt===key)svMove({t:'discard',d})})}
   else if(key[0]==='s'){const vic=n.vic.slice();setTimeout(()=>chooseVictim(vic,vic).then(x=>{if(SV.prompt===key)svMove({t:'steal',v:svAbs(x)})}),300)}
-  else{const g=RES.find(r=>o.give[r]),w=RES.find(r=>o.get[r]);
-    if(tot(o.give)!==1||tot(o.get)!==1||!g||!w){svMove({t:'respond',ok:false});return}
-    askHumanTrade(o.from,g,w).then(r=>{if(SV.prompt!==key)return;SV.prompt='';
+  else{
+    askHumanTrade(o.from,{...o.give},{...o.get}).then(r=>{if(SV.prompt!==key)return;SV.prompt='';
       svMove(r.ok&&r.counter?{t:'respond',ok:false,counter:{give:r.tg.give,get:r.tg.get}}:{t:'respond',ok:!!r.ok})})}}
 
 /* lobby and line, on the server */

@@ -275,13 +275,16 @@ function apply(g,p,a){
         /* tg is from p's side; the offerer (a bot) decides now, a person would get a new offer */
         if(g.players[o.from].bot){const ok=RES.every(r=>P.hand[r]>=tg.give[r]&&g.players[o.from].hand[r]>=tg.get[r])&&botAccept(g,o.from,tg,p);
           if(ok){swap(g,p,o.from,tg.give,tg.get);log(g,`${nm(g,o.from)} accepted ${nm(g,p)}'s counter: ${fmt(tg.give)} for ${fmt(tg.get)}.`);g.offer=null;g.acts++;return OK}
-          o.resp[p]=false;log(g,`${nm(g,o.from)} said no to ${nm(g,p)}'s counter.`)}else o.resp[p]=false}
+          o.resp[p]=false;log(g,`${nm(g,o.from)} said no to ${nm(g,p)}'s counter.`)}
+        else{o.resp[p]=false;(o.ctr=o.ctr||{})[p]=tg;log(g,`${nm(g,p)} made a counter-offer: ${fmt(tg.give)} for ${fmt(tg.get)}.`)}}
       else o.resp[p]=!!a.ok;
       if(o.to.length===1&&o.resp[p]){const ok=RES.every(r=>g.players[o.from].hand[r]>=o.give[r]&&P.hand[r]>=o.get[r]);if(ok){swap(g,o.from,p,o.give,o.get);log(g,`${nm(g,o.from)} traded ${fmt(o.give)} to ${nm(g,p)} for ${fmt(o.get)}.`);g.acts++}g.offer=null;return OK}
-      if(o.to.every(i=>i in o.resp)&&!o.to.some(i=>o.resp[i])){if(o.to.length===1&&!a.counter)log(g,`${nm(g,p)} turned down ${nm(g,o.from)}'s offer.`);g.offer=null}
+      if(o.to.every(i=>i in o.resp)&&!o.to.some(i=>o.resp[i]||(o.ctr&&o.ctr[i]))){if(o.to.length===1&&!a.counter)log(g,`${nm(g,p)} turned down ${nm(g,o.from)}'s offer.`);g.offer=null}
       return OK}
     if(p!==o.from)return bad('waiting for the trade');
     if(a.t==='cancel'){g.offer=null;return OK}
+    if(a.t==='confirm'&&a.ctr){const q=a.with,tg=o.ctr&&o.ctr[q];if(!tg)return bad('that player made no counter-offer');const Q=g.players[q];
+      if(RES.some(r=>Q.hand[r]<tg.give[r]||P.hand[r]<tg.get[r]))return bad('someone no longer has the cards');swap(g,q,p,tg.give,tg.get);log(g,`${nm(g,p)} took ${nm(g,q)}'s counter: ${fmt(tg.get)} for ${fmt(tg.give)}.`);g.offer=null;g.acts++;return OK}
     if(a.t==='confirm'){const q=a.with;if(!o.resp[q])return bad('that player did not accept');const Q=g.players[q];
       if(RES.some(r=>P.hand[r]<o.give[r]||Q.hand[r]<o.get[r]))return bad('someone no longer has the cards');swap(g,p,q,o.give,o.get);log(g,`${nm(g,p)} traded ${fmt(o.give)} to ${nm(g,q)} for ${fmt(o.get)}.`);g.offer=null;g.acts++;return OK}
     return bad('answer or cancel the offer first')}
