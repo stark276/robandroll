@@ -144,7 +144,7 @@ function placeOutpost(g,p,v,setup){const V=g.verts[v];V.own=p;V.lvl=1;g.players[
 function placeRoad(g,p,e){g.edges[e].own=p;g.players[p].roads--;updateTitles(g)}
 function buildRoad(g,p,e,free){if(!free)pay(g,p,'road');placeRoad(g,p,e);log(g,`${nm(g,p)} built a road${free?' (free)':''}.`);checkWin(g)}
 function buildOutpost(g,p,v){pay(g,p,'outpost');placeOutpost(g,p,v,false);checkWin(g)}
-function buildKeep(g,p,v){pay(g,p,'keep');g.verts[v].lvl=2;g.players[p].keeps--;g.players[p].outposts++;log(g,`${nm(g,p)} upgraded a settlement to a city (+1).`);checkWin(g)}
+function buildKeep(g,p,v){pay(g,p,'keep');g.verts[v].lvl=2;g.players[p].keeps--;g.players[p].outposts++;log(g,`${nm(g,p)} upgraded a settlement to a city (+1).`);updateTitles(g);checkWin(g)}
 function buyCard(g,p){pay(g,p,'card');const k=g.deck.pop();const cd={k,fresh:true,a:Math.floor(rand(g)*5)};g.players[p].cards.push(cd);H.onDraw(g,p,cd);
   const me=H.me(g);log(g,p===me?`You drew a ${cardName(cd,0)} card.`:`${nm(g,p)} bought a development card.`);if(k==='monument'&&p!==me)log(g,`${nm(g,p)} revealed a Victory Point (+1).`);checkWin(g)}
 function useCard(g,p,c){const P=g.players[p];P.cards.splice(P.cards.indexOf(c),1);g.played=true}
