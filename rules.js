@@ -88,9 +88,10 @@ function createGame(cfg){
   const N0=cfg.roster.length,big=N0>=5;
   const b=genBoard(cfg.map,cfg.random?0:20251216,pre,big);
   const roster=cfg.roster,N=roster.length,first=cfg.firstRandom?rnd(pre,N):0,fw=[...Array(N)].map((_,i)=>(first+i)%N);
-  const g={...b,big,bank:big?24:BANK,sb:null,storm:b.tiles.find(t=>t.t==='ruins').id,diff:cfg.diff||'normal',spd:cfg.spd,vp:cfg.vp||10,map:cfg.map,opt:{friendly:!!cfg.friendly,balanced:!!cfg.balanced},first,order:[...fw,...fw.slice().reverse()],
+  const hm=!!cfg.hm;
+  const g={...b,big,bank:big?24:BANK,sb:null,storm:b.tiles.find(t=>t.t==='ruins').id,diff:cfg.diff||'normal',spd:cfg.spd,vp:(cfg.vp||10)+(hm?1:0),map:cfg.map,opt:{friendly:!!cfg.friendly,balanced:!!cfg.balanced,hm},first,order:[...fw,...fw.slice().reverse()],
     players:roster.map((r,i)=>({n:r.n,c:r.c,bot:!!r.bot,diff:r.diff,ch:r.ch,hand:zero(),cards:[],rangers:0,roads:15,outposts:5,keeps:4})),cur:first,phase:'setup',step:0,round:0,weather:{k:'clear'},dice:null,rolled:false,played:false,offered:false,
-    deck:null,titles:{road:-1,army:-1},lens:Array(N).fill(0),log:[],winner:-1,lastV:-1,r0:0,online:!!cfg.online,rs:pre.rs,need:null,offer:null,su:'o',acts:0};
+    deck:null,titles:{road:-1,army:-1,harbor:-1},lens:Array(N).fill(0),log:[],winner:-1,lastV:-1,r0:0,online:!!cfg.online,rs:pre.rs,need:null,offer:null,su:'o',acts:0};
   const x=big?1:0;g.deck=shuffle(g,[...Array(14+6*x).fill('ranger'),...Array(5).fill('monument'),...Array(2+x).fill('harvest'),...Array(2+x).fill('pathfinder'),...Array(2+x).fill('bounty')]);
   if(g.rs==null)delete g.rs;
   return g;
@@ -104,7 +105,9 @@ function canRoad(g,p,e,setup){const E=g.edges[e];if(!E||E.own!==-1)return false;
 const legalRoads=(g,p)=>g.edges.filter(E=>canRoad(g,p,E.id,false)).map(E=>E.id);
 const legalOut=(g,p)=>g.verts.filter(V=>canOutpost(g,p,V.id,false)).map(V=>V.id);
 function rate(g,p,r){let x=4;for(const V of g.verts)if(V.own===p&&V.h){if(V.h==='any')x=Math.min(x,3);else if(V.h===r)x=Math.min(x,2)}return x}
-function vp(g,p){const P=g.players[p];let s=0;for(const V of g.verts)if(V.own===p)s+=V.lvl;s+=P.cards.filter(c=>c.k==='monument').length;if(g.titles.road===p)s+=2;if(g.titles.army===p)s+=2;return s}
+function vp(g,p){const P=g.players[p];let s=0;for(const V of g.verts)if(V.own===p)s+=V.lvl;s+=P.cards.filter(c=>c.k==='monument').length;if(g.titles.road===p)s+=2;if(g.titles.army===p)s+=2;if(g.titles.harbor===p)s+=2;return s}
+/* Harbormaster games: 1 harbor point per settlement on a harbor, 2 per city */
+function harborPts(g,p){let s=0;for(const V of g.verts)if(V.own===p&&V.h)s+=V.lvl;return s}
 function prodOf(g,p){const pr=zero();for(const V of g.verts)if(V.own===p)for(const t of V.t){const T=g.tiles[t],r=TER[T.t].r;if(r)pr[r]+=PIPS[T.n]*V.lvl}return pr}
 const vPips=(g,v)=>g.verts[v].t.reduce((s,t)=>s+(PIPS[g.tiles[t].n]||0),0);
 function stormOk(g,t,p){if(t===g.storm)return false;if(!(g.opt&&g.opt.friendly))return true;const T=g.tiles[t];return !T.v.some(v=>{const o=g.verts[v].own;return o>=0&&o!==p&&vp(g,o)<=2})}
@@ -123,6 +126,9 @@ function updateTitles(g){
     if(nh!==h){g.titles.road=nh;log(g,nh>=0?`Longest Road goes to ${nm(g,nh)} (+2).`:'Longest Road is broken and set aside.')}}
   const A=g.players.map(P=>P.rangers),ha=g.titles.army,ma=Math.max(...A);
   if(ma>=3&&!(ha>=0&&A[ha]===ma)){const top=A.map((a,i)=>a===ma?i:-1).filter(i=>i>=0);if(top.length===1){g.titles.army=top[0];log(g,`Largest Army goes to ${nm(g,top[0])} (+2).`)}}
+  /* Harbormaster: the first to 3 harbor points takes it; someone with strictly more takes it away */
+  if(g.opt&&g.opt.hm){const HP=g.players.map((_,i)=>harborPts(g,i)),hh=g.titles.harbor??-1,mh=Math.max(...HP);
+    if(mh>=3&&!(hh>=0&&HP[hh]===mh)){const top=HP.map((a,i)=>a===mh?i:-1).filter(i=>i>=0);if(top.length===1){g.titles.harbor=top[0];log(g,`Harbormaster goes to ${nm(g,top[0])} (+2).`)}}}
 }
 /* only the player whose turn it is can win, on their own turn */
 function checkWin(g){if(g.phase!=='play'||g.sb)return false;const p=g.cur;if(vp(g,p)<WINVP(g))return false;
@@ -178,7 +184,7 @@ function endTurn(g){if(g.phase!=='play')return;if(g.sb){sbNext(g);return}
 /* ---------- bots: pure "what would this bot do" functions ---------- */
 function vScore(g,p,v){const V=g.verts[v],prod=prodOf(g,p),seen=new Set();let s=0;
   for(const t of V.t){const T=g.tiles[t],r=TER[T.t].r;if(!r)continue;const pp=PIPS[T.n];s+=pp;if(t===g.storm)s-=pp*.6;if(!prod[r]&&!seen.has(r))s+=2.5;if(seen.has(r))s-=1;seen.add(r);if(r==='grain'||r==='stone')s+=.4}
-  if(V.h)s+=V.h==='any'?1:(prod[V.h]>=6?2.5:.4);return s}
+  if(V.h)s+=(V.h==='any'?1:(prod[V.h]>=6?2.5:.4))+(g.opt&&g.opt.hm?1.2:0);return s}
 function pickBest(g,list,score,p=g.cur){const sc=list.map(x=>({x,s:score(x)})).sort((a,b)=>b.s-a.s);if(D(g,p)==='easy')return sc[rnd(g,Math.min(5,sc.length))].x;if(D(g,p)==='normal'&&rand(g)<.25)return sc[rnd(g,Math.min(2,sc.length))].x;return sc[0].x}
 function bestSetupV(g,p){return pickBest(g,g.verts.filter(V=>canShape(g,V.id)).map(V=>V.id),v=>vScore(g,p,v),p)}
 function bestSetupRoad(g,p,v){const es=g.verts[v].e.filter(e=>g.edges[e].own===-1);return es.map(e=>{const E=g.edges[e],o=E.a===v?E.b:E.a;const best=Math.max(0,...g.verts[o].adj.filter(a=>a!==v&&canShape(g,a)).map(a=>vScore(g,p,a)));return {e,s:best+rand(g)}}).sort((a,b)=>b.s-a.s)[0].e}
@@ -365,7 +371,7 @@ function simulate(cfg){const g=createGame(cfg);let moves=0;const limit=cfg.maxMo
 
 const RR={RES,RN,TER,COST,PIPS,CARDS,VPN,MAPS,S,S3,BANK,H,
   seeded,rand,rnd,shuffle,zero,tot,fmt,afford,NP,D,WINVP,cardName,
-  genBoard,createGame,canShape,canOutpost,canRoad,legalRoads,legalOut,rate,vp,prodOf,vPips,stormOk,robberOk,stormOnMe,bankOk,longest,updateTitles,checkWin,
+  genBoard,createGame,canShape,canOutpost,canRoad,legalRoads,legalOut,rate,vp,harborPts,prodOf,vPips,stormOk,robberOk,stormOnMe,bankOk,longest,updateTitles,checkWin,
   pay,placeOutpost,placeRoad,buildRoad,buildOutpost,buildKeep,buyCard,useCard,bounty,knight,plenty,produce,rollDice,discardsDue,discard,randomDiscard,placeRobber,steal,swap,beginTurn,nextTurn,
   vScore,pickBest,bestSetupV,bestSetupRoad,botGoal,botDiscardPick,botStormTile,botVictim,roadToward,botTradePick,botWeights,botAccept,botOfferPick,botKnightFirst,botCardPick,botActPick,
   waitingFor,apply,botNext,simulate,canSb,sbNext,endTurn,botSbPick};

@@ -636,7 +636,7 @@ main>section{position:relative}
 <div id="auth" class="scr" hidden></div>
 <div id="online" class="scr" hidden></div>
 <div id="modal" hidden><div id="mbox" role="dialog" aria-modal="true"></div></div>
-<script src="rules.js?v=9e614392"></script>
+<script src="rules.js?v=3dce9f00"></script>
 <script>
 {
 const RES=['timber','clay','wool','grain','stone'];
@@ -733,6 +733,8 @@ const MAPS=RR.MAPS,seeded=RR.seeded,genBoard=(mk,seed)=>RR.genBoard(mk,seed,null
 
 function newGame(diff,spd,cfg){$('#win').hidden=true;
   cfg=cfg||{vp:10,map:'classic',random:true,firstRandom:false,friendly:false,balanced:false,bots:[{diff},{diff},{diff}]};
+  // about half the solo games add the Harbormaster title and need 1 more point (unless turned off in the rules)
+  if(cfg.hm===undefined&&!cfg.online)cfg={...cfg,hm:cfg.hmr!==false&&Math.random()<.5};
   speed=spd;busy=false;pending=null;
   const sc=seatChars(),roster=cfg.roster||[{n:'You',bot:false,ch:sc[0]},...cfg.bots.map((x,i)=>({n:NAMES[i+1],bot:true,diff:x.diff||diff,ch:sc[i+1]}))];
   G=RR.createGame({...cfg,diff,spd,roster:roster.map((r,i)=>({...r,c:BASEC[i]}))});
@@ -972,6 +974,7 @@ const RULES=[
 ['Collecting resources',`<p>Every tile showing the rolled number pays its resource to each building on its corners: <b>1 card per settlement, 2 per city</b>. Everyone collects, not just the roller.</p><p>A tile with the robber on it pays nothing.</p>`],
 ['Robber & discards',`<p>On a roll of <b>7</b> nothing pays out. Anyone holding more than 7 cards discards half (rounded down). You get 15 seconds to choose; after that the rest are picked at random.</p><p>The roller then moves the robber to any tile and steals one random card from a player with a building there.</p>`],
 ['Building costs',`<table class="ctab"><tr><td><b>Road</b></td><td>${C('timber','clay')}</td><td>Links your buildings</td></tr><tr><td><b>Settlement</b></td><td>${C('timber','clay','wool','grain')}</td><td>1 point</td></tr><tr><td><b>City</b></td><td>${C('grain','grain','stone','stone','stone')}</td><td>Upgrades a settlement, 2 points</td></tr><tr><td><b>Dev card</b></td><td>${C('wool','grain','stone')}</td><td>Draw a development card</td></tr></table><p>Drag the board to move it, and use the scroll wheel, a pinch, or the + and − buttons to zoom. The target button puts it back.</p><p>You can build only after rolling. Places you can afford glow on the board: tap one to build. A new settlement must touch your road and needs every neighbouring corner empty.</p>`],
+['Harbormaster',`<p>Some games add the <b>Harbormaster</b> title. Those games need <b>11 points</b> to win instead of 10. The info button (ⓘ) shows which kind of game you are in.</p><ul><li>A settlement on a harbor is worth 1 harbor point, a city on a harbor 2.</li><li>The first player to reach 3 harbor points takes Harbormaster (+2 points).</li><li>Someone with strictly more harbor points takes it away. A tie keeps it with the holder.</li></ul>`],
 ['5–6 players',`<p>Games of 5 or 6 use a bigger island: 30 tiles with 2 deserts, 11 harbors, 24 of each resource in the bank, and 34 development cards (6 more Knights and 1 more Monopoly, Road Building and Year of Plenty).</p><p><b>Build phase.</b> When a player ends their turn, everyone else gets a short turn in order. In it you may only build roads, settlements and cities or buy development cards: no rolling, trading or playing cards. Players who can’t afford anything are skipped.</p><p>You still win only on your own turn, with 10 points.</p>`],
 ['Development cards',`<p>The deck has 25 cards (34 with 5–6 players):</p><ul><li><b>Knight: 14 cards</b>. Move the robber and steal a card. Counts toward Largest Army.</li><li><b>Victory Point: 5 cards</b>. 1 point, counted right away.</li><li><b>Monopoly: 2 cards</b>. Name a resource; every rival gives you all of theirs.</li><li><b>Road Building: 2 cards</b>. Build 2 roads for free.</li><li><b>Year of Plenty: 2 cards</b>. Take any 2 resources from the bank.</li></ul><p>Play one per turn, never on the turn you bought it. A Knight can be played before you roll.</p>`],
 ['Trading',`<p>After rolling, tap <b>Trade</b>.</p><ul><li><b>Bank:</b> 4 of one resource for 1 of anything.</li><li><b>3:1 port:</b> build on one to trade 3 of any one resource for 1.</li><li><b>2:1 port:</b> trade 2 of the pictured resource for 1.</li><li><b>Rivals:</b> offer any swap; each rival accepts or declines. Rivals may also offer you a trade on their turn.</li></ul>`],
@@ -1151,7 +1154,7 @@ function renderSide(){const me=G.players[0],my=G.cur===0&&G.phase==='play'&&!bus
   $('#bar').innerHTML=bar;updDice(canRoll);
   {const tl=$('#turnlbl');if(tl){const mine=G.cur===0;tl.style.setProperty('--c',cp.c);const hint=!mine||ui.pend?'':G.phase==='setup'?(ui.mode==='setupRoad'?'Place a road':'Place a settlement'):ui.mode==='storm'?'Move the robber':ui.free?`Free road · ${ui.free} left`:G.sb?'Build phase · build or buy, then Done':'';tl.innerHTML=G.phase==='over'?'':`${ui.msg?`<span class="tmsg">${ui.msg}</span>`:''}${hint?`<span class="thint">${hint}</span>`:''}${cancel}`;tl.title=G.cur===0?statusText():''}}
   const bankLeft=r=>Math.max(0,(G.bank||19)-G.players.reduce((n,P)=>n+P.hand[r],0));
-  const prow=i=>{const P=G.players[i];return `<div class="pr ${i===G.cur&&G.phase!=='over'?'cur':''}"><span class="av face" style="--c:${P.c};${faceStyle(CHARS[P.ch??seatChars()[i]][0])}" title="${vp(i)} points"><span class="pts">${vp(i)}</span></span><div class="pn">${P.n}${G.titles.road===i?'<span class="badge">Longest road</span>':''}${G.titles.army===i?'<span class="badge">Largest army</span>':''}</div>
+  const prow=i=>{const P=G.players[i];return `<div class="pr ${i===G.cur&&G.phase!=='over'?'cur':''}"><span class="av face" style="--c:${P.c};${faceStyle(CHARS[P.ch??seatChars()[i]][0])}" title="${vp(i)} points"><span class="pts">${vp(i)}</span></span><div class="pn">${P.n}${G.titles.road===i?'<span class="badge">Longest road</span>':''}${G.titles.army===i?'<span class="badge">Largest army</span>':''}${G.titles.harbor===i?'<span class="badge">Harbormaster</span>':''}</div>
     <div class="st"><span title="Resource cards">${IC.cards}${tot(P.hand)}</span><span title="Development cards">${IC.dev}${P.cards.length}</span><span title="Knights played" class="${G.titles.army===i?'hot':''}">${IC.knight}${P.rangers}</span><span title="Longest road" class="${G.titles.road===i?'hot':''}">${IC.road}${G.lens[i]}</span></div></div>`};
   $('#pbar').classList.toggle('many',NP()>4);$('#pbar').innerHTML=G.players.map((P,i)=>`<div class="pc ${i===G.cur&&G.phase!=='over'?'cur':''}" style="--c:${P.c}" title="${esc(P.n)}: ${vp(i)} points"><div class="pcf"><span class="face" style="${faceStyle(CHARS[P.ch??seatChars()[i]][0])}"></span><span class="rib" title="Points">${vp(i)}</span><div class="pcc"><span title="Resource cards">${tot(P.hand)}</span><span class="dv" title="Development cards">${P.cards.length}</span></div></div>
     <div class="pci"><div class="pcrow"><div class="pcn"><span style="overflow:hidden;text-overflow:ellipsis">${i===0?esc(myName()==='Guest'?'You':myName()):esc(P.n)}</span>${P.bot?'<svg viewBox="0 0 24 24" fill="currentColor" aria-label="bot"><rect x="4" y="8" width="16" height="12" rx="4"/><rect x="11" y="3" width="2" height="5"/><circle cx="12" cy="3" r="2"/><circle cx="9" cy="14" r="2" fill="#0006"/><circle cx="15" cy="14" r="2" fill="#0006"/></svg>':''}</div></div><div class="pcs"><span class="${G.titles.road===i?'hot':''}" title="Longest road${G.titles.road===i?' (holds the title)':''}">${G.lens[i]}${IC.road}</span><span class="${G.titles.army===i?'hot':''}" title="Knights played${G.titles.army===i?' (Largest army)':''}">${P.rangers}${IC.knight}</span></div></div></div>`).join('');
@@ -1213,10 +1216,11 @@ $('#rbSnd').addEventListener('click',()=>{SND.on=!SND.on;localStorage.setItem('h
 $('#rbLog').addEventListener('click',e=>openPop('log',e.currentTarget,`<h3>Game log</h3><div id="logpop">${G?G.log.slice(0,60).map(l=>`<div>${logView(l)}</div>`).join(''):'No game yet.'}</div>`));
 // the ⓘ card has two pages: what each build costs, and how points are scored
 let infoPg=0;
-function infoHtml(){const me=G?vp(0):0,cards=k=>RES.flatMap(r=>Array(COST[k][r]||0).fill(r)).map(r=>`<img src="${RIMG[r]}" alt="${RN[r]}" title="${RN[r]}">`).join('');
+const HMI='<svg viewBox="0 0 24 24" fill="none" stroke="#1d6f8a" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="5" r="2.2"/><path d="M12 7.5V21M7 11h10M4.5 14c0 4 3.5 7 7.5 7s7.5-3 7.5-7"/></svg>';
+function infoHtml(){const hm=!!(G&&G.opt&&G.opt.hm),me=G?vp(0):0,cards=k=>RES.flatMap(r=>Array(COST[k][r]||0).fill(r)).map(r=>`<img src="${RIMG[r]}" alt="${RN[r]}" title="${RN[r]}">`).join('');
   const rows=[['road','Road',POPI.road],['outpost','Settlement',POPI.house],['keep','City',POPI.city],['card','Dev card',IC.dev]];
   const pages=[['Build costs',`<p class="psub">Cards you need for each build.</p><div class="cst">${rows.map(([k,n,ic])=>`<span>${ic}</span><span>${n}</span><span class="cc">${cards(k)}</span>`).join('')}</div>`],
-    ['Points',`<p style="margin:0">Reach <b>${WINVP()} points</b> to win.${G?` You have <b>${me}</b>.`:''}</p><div class="pts"><span>${POPI.house}</span><span>Settlement</span><b>+1</b><span>${POPI.city}</span><span>City</span><b>+2</b><span>${POPI.vp}</span><span>Victory Point card</span><b>+1</b><span>${POPI.road}</span><span>Longest Road</span><b>+2</b><span>${POPI.army}</span><span>Largest Army</span><b>+2</b></div>`]];
+    ['Points',`<p style="margin:0">${G?(hm?`This is an <b>${WINVP()}-point game with Harbormaster</b>.`:`This is a <b>${WINVP()}-point game</b>, no Harbormaster.`)+` You have <b>${me}</b>.`:'Reach the points to win.'}</p><div class="pts"><span>${POPI.house}</span><span>Settlement</span><b>+1</b><span>${POPI.city}</span><span>City</span><b>+2</b><span>${POPI.vp}</span><span>Victory Point card</span><b>+1</b><span>${POPI.road}</span><span>Longest Road</span><b>+2</b><span>${POPI.army}</span><span>Largest Army</span><b>+2</b>${hm?`<span>${HMI}</span><span>Harbormaster${G?` <small>(you have ${(n=>n+' harbor point'+(n===1?'':'s'))(RR.harborPts(G,0))})</small>`:''}</span><b>+2</b>`:''}</div>${hm?'<p class="psub" style="margin-top:6px">Harbormaster: 1 harbor point per settlement on a harbor, 2 per city. The first to 3 takes it; someone with more takes it away.</p>':''}`]];
   const [t,body]=pages[infoPg];
   return `<div class="phd"><h3>${t}</h3><span class="pnav"><button data-pg="-1" aria-label="Previous page">‹</button><small>${infoPg+1}/${pages.length}</small><button data-pg="1" aria-label="Next page">›</button></span></div>${body}`}
 $('#rbInfo').addEventListener('click',e=>openPop('info',e.currentTarget,infoHtml()));
@@ -1380,7 +1384,7 @@ async function whoAmI(){HOME.guest=guestGet();
 const BACK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H5M11 5l-7 7 7 7"/></svg>';
 const DIFFN={easy:'Easy',normal:'Normal',hard:'Hard'};
 function loadCfg(){let c=null;try{c=JSON.parse(localStorage.getItem('hexhold-setup')||'null')}catch(e){}
-  return Object.assign({vp:10,map:'classic',random:true,firstRandom:true,friendly:false,balanced:false,bots:[{diff:pickDiff},{diff:pickDiff},{diff:pickDiff}]},c||{})}
+  return Object.assign({vp:10,map:'classic',random:true,firstRandom:true,friendly:false,balanced:false,hmr:true,bots:[{diff:pickDiff},{diff:pickDiff},{diff:pickDiff}]},c||{})}
 const CFG=loadCfg();if(CFG.bots.length>3)CFG.big=true;if(CFG.big&&(CFG.map!=='classic'||CFG.bots.length<4)){CFG.map='classic';while(CFG.bots.length<4)CFG.bots.push({diff:'normal'})}
 function saveCfg(){try{localStorage.setItem('hexhold-setup',JSON.stringify(CFG))}catch(e){}}
 function islePreview(mk,big){const b=RR.genBoard(mk,mk==='classic'?11:mk==='shepherd'?22:33,null,!!big),r=big?11:14,k=r/S;
@@ -1406,6 +1410,7 @@ function drawSetup(){const el=$('#setup'),sc=seatChars(),tog=(k,t,d)=>`<button c
      ${tog('friendly','Friendly robber','The robber can’t be put next to anyone with 2 points or less.')}
      ${tog('balanced','Balanced dice','Rolls come from a shuffled deck of all 36 results, so streaks are rarer.')}
      ${tog('random','Random map','Off: the same island every game, good for learning.')}
+     ${tog('hmr','Harbormaster sometimes','About half the games add the Harbormaster title (+2) and need 1 more point.')}
      <button class="mwood" data-s="rules" style="width:100%;margin-top:4px">How to play</button></div></section>
   </div></div>
   <div class="mgo"><div class="hquick"><p id="sgoT">${esc(M.n)} · ${nP} players · ${CFG.vp} points</p><button class="hbig" data-s="go"><svg class="hgdice" viewBox="0 0 48 40" aria-hidden="true"><g transform="rotate(-14 14 22)"><rect x="2" y="8" width="24" height="24" rx="5" fill="#fff6dc" stroke="#7a5230" stroke-width="2"/><g fill="#3a2414"><circle cx="9" cy="15" r="2.2"/><circle cx="19" cy="25" r="2.2"/><circle cx="14" cy="20" r="2.2"/></g></g><g transform="rotate(12 34 20)"><rect x="22" y="4" width="24" height="24" rx="5" fill="#fff6dc" stroke="#7a5230" stroke-width="2"/><g fill="#3a2414"><circle cx="29" cy="11" r="2.2"/><circle cx="39" cy="11" r="2.2"/><circle cx="29" cy="21" r="2.2"/><circle cx="39" cy="21" r="2.2"/></g></g></svg><span class="hgt"><b>Start game</b></span></button></div></div>`;
@@ -1529,7 +1534,7 @@ function logView(l){if(typeof l!=='string'||l[0]!=='\u0001')return l;const j=l.i
   return m.replace(/^You drew an? .*? card\./,n+' bought a development card.').replace(/took 1 \w+ from/,'took a card from').replace(/\b[Yy]our\b/g,n+'’s').replace(/\b[Yy]ou\b/g,n)}
 function rot(g,k){const N=g.players.length;k=((k%N)+N)%N;if(!k)return g;const f=i=>(typeof i==='number'&&i>=0)?((i-k)%N+N)%N:i,ra=a=>a.map((_,i)=>a[(i+k)%N]);
   g.players=ra(g.players);if(g.lens)g.lens=ra(g.lens);g.verts.forEach(V=>V.own=f(V.own));g.edges.forEach(E=>E.own=f(E.own));
-  if(g.sb){g.sb.main=f(g.sb.main);g.sb.left=g.sb.left.map(f)}g.cur=f(g.cur);g.first=f(g.first);g.order=g.order.map(f);g.titles.road=f(g.titles.road);g.titles.army=f(g.titles.army);g.winner=f(g.winner);g.r0=f(g.r0??0);return g}
+  if(g.sb){g.sb.main=f(g.sb.main);g.sb.left=g.sb.left.map(f)}g.cur=f(g.cur);g.first=f(g.first);g.order=g.order.map(f);g.titles.road=f(g.titles.road);g.titles.army=f(g.titles.army);if(g.titles.harbor!=null)g.titles.harbor=f(g.titles.harbor);g.winner=f(g.winner);g.r0=f(g.r0??0);return g}
 async function roomUpd(x){const f=await fdb();return f.updateDoc(f.doc(FB.db,'rooms',ONL.code),x)}
 async function holdUpd(x){const f=await fdb(),ref=f.doc(FB.db,'rooms',ONL.code);let lost=null;
   await f.runTransaction(FB.db,async tx=>{const s=await tx.get(ref);const d=s.data();if(!d||d.hold!==ONL.me||(d.v||0)>=x.v){lost=d;return}lost=null;tx.update(ref,x)});
