@@ -810,8 +810,12 @@ async function botTurn(p){busy=true;const g=G;render();await sleep(650);if(G!==g
   busy=false;endTurn()}
 
 /* ---------- modals ---------- */
-function modal(html,h){$('#mbox').classList.remove('wide');$('#mbox').innerHTML=html;$('#modal').hidden=false;modalH=h;const f=$('#mbox button:not([disabled])');if(f)f.focus({preventScroll:true})}
-function closeModal(){$('#modal').hidden=true;modalH=null;$('#mbox').classList.remove('wide')}
+// windows that only show information (or ask a yes/no) close when you tap the dark background around them;
+// the value is the button that tap stands for. Game choices like discarding or robbing do not close this way.
+const SOFT={'How to play':'x','Settings':'x','Game paused':'x','Play full screen':'x','Change name':'n','Log out':'n','Reset progress':'n','Leave guest mode':'n','Leave game':'n'};
+let modalSoft=null;
+function modal(html,h){$('#mbox').classList.remove('wide');$('#mbox').innerHTML=html;$('#modal').hidden=false;modalH=h;{const t=(html.match(/^\s*<h2>([^<]*)<\/h2>/)||[])[1];modalSoft=t&&SOFT[t]||null}const f=$('#mbox button:not([disabled])');if(f)f.focus({preventScroll:true})}
+function closeModal(){$('#modal').hidden=true;modalH=null;modalSoft=null;$('#mbox').classList.remove('wide')}
 const chip=r=>`<span class="rc" style="--c:${RC[r]}"></span>`;
 
 function humanDiscard(k,remote){return new Promise(res=>{const d=zero(),H=G.players[0].hand,T=15000;let dl=Date.now()+T;
@@ -1127,6 +1131,8 @@ $('#acts').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
 new ResizeObserver(()=>document.documentElement.style.setProperty('--barh',$('#bar').offsetHeight+'px')).observe($('#bar'));
 $('#bar').addEventListener('click',ev=>{const b=ev.target.closest('[data-act]');if(!b||b.disabled)return;if(b.dataset.act==='play')humanPlay(+b.dataset.i);else act(b.dataset.act)});
 $('#modal').addEventListener('click',ev=>{const b=ev.target.closest('[data-m]');if(b&&!b.disabled&&modalH)modalH(b.dataset.m)});
+{let downBg=false;$('#modal').addEventListener('pointerdown',ev=>{downBg=ev.target===$('#modal')});
+ $('#modal').addEventListener('click',ev=>{if(ev.target===$('#modal')&&downBg&&modalSoft&&modalH)modalH(modalSoft);downBg=false})}
 const POPI={house:'<svg viewBox="-12 -14 24 26">'+house(PCOL[0])+'</svg>',city:'<svg viewBox="-15 -19 30 31">'+keep(PCOL[0])+'</svg>',
  vp:'<svg viewBox="0 0 24 24"><rect x="4" y="2" width="16" height="20" rx="3" fill="#7b3fc7"/><text x="12" y="16" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="10" fill="#fff">+1</text></svg>',
  road:'<svg viewBox="0 0 24 24"><path d="M3 18 L9 9 L15 14 L21 5" fill="none" stroke="#1b1b1b" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M3 18 L9 9 L15 14 L21 5" fill="none" stroke="#ff6b3d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>',
@@ -1158,7 +1164,7 @@ $('#rbFull').addEventListener('click',()=>{closePop();if(!fsOk){iosFull();return
 $('#pop').addEventListener('click',ev=>{const b=ev.target.closest('[data-p]');if(!b||b.disabled)return;const k=b.dataset.p;closePop();
   if(!$('#modal').hidden&&k!=='new')return;
   if((k==='home'||k==='new')&&G&&G.online&&G.phase!=='over'){onlineLeaveAsk();return}if(G&&G.online&&(k==='home'||k==='new')){onlineExit();showHome();return}if(k==='home'){HOME.save=null;showHome();return}if(k==='new')showStart();else if(k==='rules'){if(!pending)showRules(false)}else if(k==='pause')showPause();else if(k==='settings')showSettings()});
-document.addEventListener('click',ev=>{if(popKind&&ev.target.isConnected&&!ev.target.closest('#pop,.rb'))closePop()});
+document.addEventListener('pointerdown',ev=>{if(popKind&&ev.target.isConnected&&!ev.target.closest('#pop,.rb'))closePop()},true);
 document.addEventListener('keydown',ev=>{if(ev.key==='Escape')closePop()});
 function showPause(){paused=true;if(turnEnd){pauseLeft=turnEnd-Date.now();turnEnd=0}modal(`<h2>Game paused</h2><p>The rivals are waiting for you.</p><div class="row"><button class="pri" data-m="x">Resume</button></div>`,()=>{paused=false;if(pauseLeft>0){turnEnd=Date.now()+pauseLeft;pauseLeft=0}closeModal()})}
 function showSettings(){const seg=(k,vals,cur)=>`<div class="seg">${vals.map(([v,l])=>`<button data-m="${k}:${v}" class="${String(cur)===String(v)?'on':''}">${l}</button>`).join('')}</div>`;
