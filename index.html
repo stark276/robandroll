@@ -348,6 +348,8 @@ h1 .amp{color:#ffd76a;font-weight:700;margin:0 .04em}
 #home [hidden]{display:none!important}
 #home{position:fixed;inset:0;z-index:40;color:#fff;overflow-x:hidden;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;background:transparent;--gold:#f2c14e}
 .mbg{position:fixed;inset:0;width:100%;height:100%;z-index:39;display:block}.mbg[hidden]{display:none}
+#hvid{object-fit:cover;object-position:50% 0;background:#f0a98a;pointer-events:none}
+#home.vid .hlogo{opacity:0}
 .sway{transform-box:fill-box;transform-origin:50% 100%;animation:tsway 4s ease-in-out infinite alternate}
 @keyframes tsway{from{transform:rotate(-1.8deg)}to{transform:rotate(1.8deg)}}
 .hcloud{animation:hcloud 60s linear infinite alternate}@keyframes hcloud{from{transform:translateX(-40px)}to{transform:translateX(40px)}}
@@ -614,6 +616,7 @@ main>section{position:relative}
 </main>
 <div id="pop" hidden></div>
 <svg id="hscene" class="mbg" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice" aria-hidden="true" hidden></svg>
+<video id="hvid" class="mbg" muted loop playsinline disablepictureinpicture preload="none" poster="assets/home-poster.jpg" aria-hidden="true" tabindex="-1" hidden></video>
 <div id="home" hidden>
   <div class="hwrap">
     <div class="htop"><div class="hprof" title="Your profile"><span id="hav" class="face" role="img" aria-label="Your character"></span><div><b id="hname">Guest</b><div class="hlvl"><span id="hlv">Level 1</span><div class="hbar"><i id="hxp"></i></div></div><small id="hstat"></small></div><svg class="hedit" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M14 6l4 4"/></svg></div>
@@ -712,9 +715,15 @@ const MUS={on:localStorage.getItem('hexhold-music')!=='off',el:null,g:null,vol:.
 function musEl(){if(MUS.el)return MUS.el;const a=new Audio('music/home.mp3');a.loop=true;a.preload='none';MUS.el=a;const ac=sndCtx();
   try{if(!ac)throw 0;const src=ac.createMediaElementSource(a),g=ac.createGain();g.gain.value=0;src.connect(g);g.connect(ac.destination);MUS.g=g}catch(e){a.volume=MUS.vol}return a}
 function musHere(){const menu=['#home','#setup','#online','#profile','#auth'].some(q=>{const e=$(q);return e&&!e.hidden});return menu&&!document.hidden&&!AUTO}
-function musSync(){{const bg=$('#hscene');if(bg){const m=['#home','#setup','#online'].some(q=>{const e=$(q);return e&&!e.hidden});if(m){homeIsle()}bg.toggleAttribute('hidden',!m)}}const want=MUS.on&&musHere();musIcon();if(want===MUS.want&&(!want||(MUS.el&&!MUS.el.paused)))return;MUS.want=want;
+function musSync(){{const bg=$('#hscene');if(bg){const m=['#home','#setup','#online'].some(q=>{const e=$(q);return e&&!e.hidden});if(m){homeIsle()}bg.toggleAttribute('hidden',!m)}}hvSync();const want=MUS.on&&musHere();musIcon();if(want===MUS.want&&(!want||(MUS.el&&!MUS.el.paused)))return;MUS.want=want;
   if(want){const a=musEl(),ac=SND.ac;if(MUS.g&&ac){const t=ac.currentTime;MUS.g.gain.cancelScheduledValues(t);MUS.g.gain.setValueAtTime(MUS.g.gain.value,t);MUS.g.gain.linearRampToValueAtTime(MUS.vol,t+1.2)}clearTimeout(MUS.tm);a.play().catch(()=>{MUS.want=false})}
   else if(MUS.el){const a=MUS.el,ac=SND.ac;if(MUS.g&&ac){const t=ac.currentTime;MUS.g.gain.cancelScheduledValues(t);MUS.g.gain.setValueAtTime(MUS.g.gain.value,t);MUS.g.gain.linearRampToValueAtTime(0,t+.5);clearTimeout(MUS.tm);MUS.tm=setTimeout(()=>{if(!MUS.want)a.pause()},550)}else a.pause()}}
+// moving island video behind the home screen (wide screens only: on a tall phone it would cut off its own logo)
+function hvSync(){const v=$('#hvid'),h=$('#home');if(!v||!h)return;
+  const on=!h.hidden&&!document.hidden&&matchMedia('(min-aspect-ratio: 4/3)').matches&&!matchMedia('(prefers-reduced-motion: reduce)').matches;
+  v.toggleAttribute('hidden',!on);h.classList.toggle('vid',on);
+  if(on){if(!v.src){v.src='assets/home.mp4';v.preload='auto'}if(v.paused)v.play().catch(()=>{})}else if(!v.paused)v.pause()}
+addEventListener('resize',()=>hvSync());{const h=document.getElementById('home');if(h)new MutationObserver(()=>hvSync()).observe(h,{attributes:true,attributeFilter:['hidden']})}document.addEventListener('visibilitychange',()=>hvSync());
 function musIcon(){const b=$('#hmus');if(!b||b.dataset.st===String(MUS.on))return;b.dataset.st=MUS.on;b.innerHTML=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>${MUS.on?'':'<path d="M3 3l18 18"/>'}</svg>`;b.title=b.ariaLabel=MUS.on?'Music on':'Music off';b.classList.toggle('off',!MUS.on)}
 ['pointerdown','keydown','touchend'].forEach(e=>addEventListener(e,()=>{if(MUS.on&&musHere()){sndCtx();musSync()}},{passive:true}));
 document.addEventListener('visibilitychange',()=>musSync());
