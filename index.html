@@ -1265,6 +1265,15 @@ function start(data){let g=data&&data.G?JSON.parse(data.G):null;if(!g){try{g=JSO
   HOME.save=g&&g.phase&&g.tiles&&g.phase!=='over'?g:null;render();showHome();whoAmI()}
 
 /* ---------- home screen ---------- */
+/* Inside Discord (an Activity) the page is served from <app id>.discordsays.com. Everything then goes through
+   Discord's proxy: /.proxy/api/... reaches the game server. Players sign in with Discord, not Firebase,
+   and everyone in the same Discord call lands in the same room. */
+const DSC=(()=>{try{const q=new URLSearchParams(location.search);
+  return /\.discordsays\.com$/.test(location.hostname)||(q.has('frame_id')&&q.has('instance_id'))}catch(e){return false}})();
+// the app id: from the address Discord serves us on, or from the client_id Discord adds to the page address
+const DCID=(()=>{try{const q=new URLSearchParams(location.search).get('client_id');if(q&&/^\d+$/.test(q))return q}catch(e){}
+  const h=location.hostname.split('.')[0];return /^\d+$/.test(h)?h:'1584387997858533429'})();
+const DC={sdk:null,token:'',name:'',uid:''};
 const STANDALONE=true;
 if(HOMEAPP||(!fsOk&&!(IOS&&STANDALONE)))$('#rbFull').hidden=true;
 const HOME={mode:'solo',me:null,acct:null,guest:false,save:null};
@@ -1605,11 +1614,6 @@ function enterOnline(d,mi){Object.assign(ONL,{inGame:true,me:mi,auth:false,v:0,l
    With the switch on, online games run on the Rob & Roll game server instead of Firebase rooms.
    The server holds the real game; this page shows what it sends and turns taps into moves.
    Switch: ?srv=1 (live server) or ?srv=local (a server on this computer, for testing); ?srv=0 turns it off. It is remembered. */
-/* Inside Discord (an Activity) the page is served from <app id>.discordsays.com. Everything then goes through
-   Discord's proxy: /.proxy/api/... reaches the game server. Players sign in with Discord, not Firebase,
-   and everyone in the same Discord call lands in the same room. */
-const DSC=/\.discordsays\.com$/.test(location.hostname);
-const DC={sdk:null,token:'',name:'',uid:''};
 const SRVMODE=DSC?'1':(()=>{let q=null;try{q=new URLSearchParams(location.search).get('srv')}catch(e){}
   try{if(q==='0'||q==='1'||q==='local')localStorage.setItem('rr-srv',q);const s=localStorage.getItem('rr-srv');return s==='0'?'':s==='local'?'local':'1'}catch(e){return q==='0'?'':q==='local'?'local':'1'}})();
 const SRV=SRVMODE==='1'||SRVMODE==='local';
@@ -1620,8 +1624,8 @@ const svAbs=i=>(i+SV.you)%SV.N,svLoc=i=>((i-SV.you)%SV.N+SV.N)%SV.N;
 async function dcBoot(){
   const say=(t,err)=>{showOnline();ONL.err=err?t:'';ONL.busy=!err;if(!err){const el=$('#online');el.innerHTML=`<div class="sbody"><div class="spanel"><div class="acard"><h1>Rob &amp; Roll</h1><p>${esc(t)}</p></div></div></div>`}else drawOnline()};
   try{say('Connecting to Discord…');
-    const {DiscordSDK}=await import('./discord-sdk/index.mjs'),id=location.hostname.split('.')[0],sdk=new DiscordSDK(id,{disableConsoleLogOverride:true});DC.sdk=sdk;
-    await sdk.ready();
+    const {DiscordSDK}=await import('./discord-sdk/index.mjs'),id=DCID,sdk=new DiscordSDK(id,{disableConsoleLogOverride:true});DC.sdk=sdk;
+    await Promise.race([sdk.ready(),new Promise((_,j)=>setTimeout(()=>j(new Error('Discord did not answer. Close the Activity and open it again.')),20000))]);
     const {code}=await sdk.commands.authorize({client_id:id,response_type:'code',state:'',prompt:'none',scope:['identify']});
     say('Signing you in…');
     const r=await fetch('/.proxy/api/discord/token',{method:'POST',headers:{'content-type':'text/plain'},body:JSON.stringify({code})}),j=await r.json().catch(()=>({}));
