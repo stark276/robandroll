@@ -1377,7 +1377,7 @@ $('#home').addEventListener('click',e=>{if(e.target.closest('.hprof')){showProfi
   H.addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){const b=H.querySelector(`[data-h=${e.key==='ArrowRight'?'next':'prev'}]`);if(b){e.preventDefault();b.click()}}});
 })();
 async function whoAmI(){HOME.guest=guestGet();
-  drawHome();if(STANDALONE){if(!FB.a)fbInit();return}if(!window.claude?.use)return;
+  drawHome();if(DSC){if(!DC.sdk)dcBoot();return}if(STANDALONE){if(!FB.a)fbInit();return}if(!window.claude?.use)return;
   try{const u=await window.claude.use('user');if(u){const me=await u.me();HOME.acct=me&&me.id?me:null;applyId();drawHome();if(!$('#auth').hidden)drawAuth();if(!$('#profile').hidden)drawProfile()}}catch(_){}}
 
 /* ---------- new game setup screen ---------- */
@@ -1416,7 +1416,7 @@ function drawSetup(){const el=$('#setup'),sc=seatChars(),tog=(k,t,d)=>`<button c
   <div class="mgo"><div class="hquick"><p id="sgoT">${esc(M.n)} · ${nP} players · ${CFG.vp}${CFG.hmr&&CFG.vp===10?' or 11':''} points</p><button class="hbig" data-s="go"><svg class="hgdice" viewBox="0 0 48 40" aria-hidden="true"><g transform="rotate(-14 14 22)"><rect x="2" y="8" width="24" height="24" rx="5" fill="#fff6dc" stroke="#7a5230" stroke-width="2"/><g fill="#3a2414"><circle cx="9" cy="15" r="2.2"/><circle cx="19" cy="25" r="2.2"/><circle cx="14" cy="20" r="2.2"/></g></g><g transform="rotate(12 34 20)"><rect x="22" y="4" width="24" height="24" rx="5" fill="#fff6dc" stroke="#7a5230" stroke-width="2"/><g fill="#3a2414"><circle cx="29" cy="11" r="2.2"/><circle cx="39" cy="11" r="2.2"/><circle cx="29" cy="21" r="2.2"/><circle cx="39" cy="21" r="2.2"/></g></g></svg><span class="hgt"><b>Start game</b></span></button></div></div>`;
   const r=$('#vpr');r.addEventListener('input',()=>{CFG.vp=+r.value;$('#vpv').textContent=r.value;const t=$('#sgoT');if(t)t.textContent=`${(MAPS[CFG.map]||MAPS.classic).n} · ${CFG.bots.length+1} players · ${CFG.vp}${CFG.hmr&&CFG.vp===10?' or 11':''} points`;saveCfg()})}
 const esc=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-function myName(){if(STANDALONE)return lsGet('hexhold-nick')||'Player';if(!(HOME.me&&HOME.me.id))return 'Guest';return lsGet('hexhold-nick')||HOME.me.name||'You'}
+function myName(){if(DSC)return lsGet('hexhold-nick')||DC.name||'Player';if(STANDALONE)return lsGet('hexhold-nick')||'Player';if(!(HOME.me&&HOME.me.id))return 'Guest';return lsGet('hexhold-nick')||HOME.me.name||'You'}
 $('#win').addEventListener('click',e=>{const b=e.target.closest('[data-w]');if(!b)return;const k=b.dataset.w;$('#win').hidden=true;if(k==='prog')showProfile();else if(k==='new'){if(G&&G.online){onlineExit();showHome()}else showStart()}});
 $('#setup').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(!b||b.disabled)return;const [k,v,w]=b.dataset.s.split(':');
   if(k==='back'){$('#setup').hidden=true;showHome();return}
@@ -1528,7 +1528,7 @@ async function onlineUser(){for(let i=0;i<80&&!FB.ready;i++)await new Promise(r=
   if(!FB.user){await FB.m.signInAnonymously(FB.a);for(let i=0;i<50&&!FB.user;i++)await new Promise(r=>setTimeout(r,100))}
   if(!FB.user)throw new Error('Could not connect. Please try again.');return FB.user}
 const CODEC='ABCDEFGHJKMNPQRSTUVWXYZ23456789',mkCode=()=>Array.from({length:5},()=>CODEC[rnd(CODEC.length)]).join('');
-function meSeat(){const n=lsGet('hexhold-nick')||(HOME.me&&HOME.me.name)||('Player '+myCid().slice(-2).toUpperCase());return {cid:myCid(),uid:FB.user.uid,n:n.slice(0,20),ch:myChar()}}
+function meSeat(){const n=lsGet('hexhold-nick')||DC.name||(HOME.me&&HOME.me.name)||('Player '+myCid().slice(-2).toUpperCase());return {cid:myCid(),uid:FB.user.uid,n:n.slice(0,20),ch:myChar()}}
 function logView(l){if(typeof l!=='string'||l[0]!=='\u0001')return l;const j=l.indexOf('\u0002'),a=+l.slice(1,j);let m=l.slice(j+1);if(!G||!G.online||a===ONL.me)return m;
   const N=NP(),n=G.players[(a-ONL.me+N)%N]?nm((a-ONL.me+N)%N):'A player';
   return m.replace(/^You drew an? .*? card\./,n+' bought a development card.').replace(/took 1 \w+ from/,'took a card from').replace(/\b[Yy]our\b/g,n+'’s').replace(/\b[Yy]ou\b/g,n)}
@@ -1605,14 +1605,36 @@ function enterOnline(d,mi){Object.assign(ONL,{inGame:true,me:mi,auth:false,v:0,l
    With the switch on, online games run on the Rob & Roll game server instead of Firebase rooms.
    The server holds the real game; this page shows what it sends and turns taps into moves.
    Switch: ?srv=1 (live server) or ?srv=local (a server on this computer, for testing); ?srv=0 turns it off. It is remembered. */
-const SRVMODE=(()=>{let q=null;try{q=new URLSearchParams(location.search).get('srv')}catch(e){}
+/* Inside Discord (an Activity) the page is served from <app id>.discordsays.com. Everything then goes through
+   Discord's proxy: /.proxy/api/... reaches the game server. Players sign in with Discord, not Firebase,
+   and everyone in the same Discord call lands in the same room. */
+const DSC=/\.discordsays\.com$/.test(location.hostname);
+const DC={sdk:null,token:'',name:'',uid:''};
+const SRVMODE=DSC?'1':(()=>{let q=null;try{q=new URLSearchParams(location.search).get('srv')}catch(e){}
   try{if(q==='0'||q==='1'||q==='local')localStorage.setItem('rr-srv',q);const s=localStorage.getItem('rr-srv');return s==='0'?'':s==='local'?'local':'1'}catch(e){return q==='0'?'':q==='local'?'local':'1'}})();
 const SRV=SRVMODE==='1'||SRVMODE==='local';
-const SRVWS=SRVMODE==='local'?'ws://localhost:8787':'wss://robandroll-server.lmuzz1993.workers.dev',SRVHTTP=SRVWS.replace(/^ws/,'http');
+const SRVWS=DSC?'wss://'+location.host+'/.proxy':SRVMODE==='local'?'ws://localhost:8787':'wss://robandroll-server.lmuzz1993.workers.dev',SRVHTTP=SRVWS.replace(/^ws/,'http');
 const SV={ws:null,kind:'',code:null,you:0,N:4,view:null,want:false,tries:0,asked:'',prompt:'',trade:null,pend:null,offset:0};
 const svOn=()=>SRV&&G&&G.online;
 const svAbs=i=>(i+SV.you)%SV.N,svLoc=i=>((i-SV.you)%SV.N+SV.N)%SV.N;
-async function svToken(){await onlineUser();if(SRVMODE==='local'&&TESTCID)return `dev:${myCid()}:${meSeat().n.replace(/:/g,'')}`;return FB.user.getIdToken()}
+async function dcBoot(){
+  const say=(t,err)=>{showOnline();ONL.err=err?t:'';ONL.busy=!err;if(!err){const el=$('#online');el.innerHTML=`<div class="sbody"><div class="spanel"><div class="acard"><h1>Rob &amp; Roll</h1><p>${esc(t)}</p></div></div></div>`}else drawOnline()};
+  try{say('Connecting to Discord…');
+    const {DiscordSDK}=await import('./discord-sdk/index.mjs'),id=location.hostname.split('.')[0],sdk=new DiscordSDK(id,{disableConsoleLogOverride:true});DC.sdk=sdk;
+    await sdk.ready();
+    const {code}=await sdk.commands.authorize({client_id:id,response_type:'code',state:'',prompt:'none',scope:['identify']});
+    say('Signing you in…');
+    const r=await fetch('/.proxy/api/discord/token',{method:'POST',headers:{'content-type':'text/plain'},body:JSON.stringify({code})}),j=await r.json().catch(()=>({}));
+    if(!r.ok||!j.token)throw new Error(j.err||'Discord sign-in failed.');
+    await sdk.commands.authenticate({access_token:j.access_token});
+    Object.assign(DC,{token:j.token,name:j.name,uid:j.uid});
+    FB.user={uid:j.uid,isAnonymous:false,getIdToken:async()=>DC.token};FB.ready=true;FB.on=true;
+    say('Finding your table…');
+    const q=await (await fetch('/.proxy/api/discord/room?i='+encodeURIComponent(sdk.instanceId||sdk.channelId||'solo'))).json();
+    ONL.busy=false;ONL.code=q.code;lsSet('rr-room',q.code);
+    await svOpen('room',q.code,true);drawOnline()}
+  catch(e){console.warn(e);ONL.busy=false;say((e&&e.message)||'Could not connect to Discord.',true)}}
+async function svToken(){if(DSC){if(!DC.token)throw new Error('Still signing in with Discord…');return DC.token}await onlineUser();if(SRVMODE==='local'&&TESTCID)return `dev:${myCid()}:${meSeat().n.replace(/:/g,'')}`;return FB.user.getIdToken()}
 // opens a socket to the line or to a room; resolves on the first answer, rejects on an error before it
 function svOpen(kind,code,create){if(SV.ws){SV.want=false;try{SV.ws.close()}catch(e){}}
   SV.kind=kind;SV.code=code;SV.want=true;
