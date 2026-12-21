@@ -1326,7 +1326,7 @@ function placeTbox(){let tb=$('#tbox');if(!tb){tb=document.createElement('div');
   tb.hidden=false;const tr=$('#acts [data-act="trade"]')||$('#acts button');if(!tr)return;const r=tr.getBoundingClientRect(),W=document.documentElement.clientWidth;
   tb.style.left='auto';tb.style.bottom='auto';tb.style.right=Math.round(W-r.left+10)+'px';tb.style.top=Math.round(r.top+Math.min(r.width,r.height)/2-(tb.offsetHeight||32)/2)+'px'}
 addEventListener('resize',()=>{if(G)placeTbox()});
-function tmrText(){const o=$('.otm');if(o){const sc=G&&G.sb?Math.min(30,tSecs()):tSecs();o.textContent=G&&G.tAt&&sc&&G.phase==='play'?(l=>`${Math.floor(l/60)}:${String(l%60).padStart(2,'0')}`)(Math.max(0,Math.ceil((G.tAt+sc*1000-Date.now())/1000))):''}const el=$('#tmr');if(!el)return -1;if(paused&&pauseLeft>0){const l=Math.ceil(pauseLeft/1000);el.textContent=`${Math.floor(l/60)}:${String(l%60).padStart(2,'0')}`;return -1}if(!G||G.phase!=='play'||G.cur!==0||!turnEnd){el.textContent='';return -1}
+function tmrText(){const o=$('.otm');if(o){const sc=G&&G.sb?Math.min(30,tSecs()):tSecs();o.textContent=G&&G.tAt&&sc&&G.phase==='play'?(l=>`${Math.floor(l/60)}:${String(l%60).padStart(2,'0')}`)(Math.max(0,Math.ceil(((G.curEnd||G.tAt+sc*1000)-Date.now())/1000))):''}const el=$('#tmr');if(!el)return -1;if(paused&&pauseLeft>0){const l=Math.ceil(pauseLeft/1000);el.textContent=`${Math.floor(l/60)}:${String(l%60).padStart(2,'0')}`;return -1}if(!G||G.phase!=='play'||G.cur!==0||!turnEnd){el.textContent='';return -1}
   const left=Math.max(0,Math.ceil((turnEnd-Date.now())/1000));el.textContent=`${Math.floor(left/60)}:${String(left%60).padStart(2,'0')}`;el.parentElement.classList.toggle('low',left<=10);if(left<=5&&left>0&&left!==SND.tk){SND.tk=left;sfx('tick')}return left}
 function tick(){if(!G||G.phase!=='play'||G.cur!==0||!turnEnd||svOn()){tmrText();return}
   const left=tmrText();
@@ -1784,6 +1784,7 @@ function svApply(v){SV.view=v;SV.you=v.you;SV.offset=Date.now()-v.now;ONL.code=v
   if(g.offer){const o=g.offer,r={};o.from=f(o.from);o.to=o.to.map(f);for(const k in o.resp)r[f(+k)]=o.resp[k];o.resp=r;if(o.ctr){const c={};for(const k in o.ctr)c[f(+k)]=o.ctr[k];o.ctr=c}}
   const prev=G;G=rot(g,v.you);G.online=true;const wait=(v.wait||[]).map(f),mine=v.dl&&v.dl[v.you];
   turnEnd=wait.includes(0)&&mine?mine+SV.offset:0;
+  {const c=v.dl&&g.phase==='play'&&!g.players[g.cur].bot?v.dl[g.cur]:0;G.curEnd=c&&!g.need&&!g.offer?c+SV.offset:0}
   try{if(prev&&prev.log&&G.log){const k=G.log.findIndex((l,x)=>l===prev.log[0]&&G.log[x+1]===prev.log[1]);const fresh=k<0?[]:G.log.slice(0,Math.min(k,4));fresh.reverse().forEach((l,x)=>setTimeout(()=>{try{sfxLog(l)}catch(e){}},x*160))}}catch(e){}
   const newRoll=G.phase==='play'&&G.dice&&G.rolled&&!G.sb&&(!prev||!prev.dice||!prev.rolled||prev.cur!==G.cur||prev.dice[0]!==G.dice[0]||prev.dice[1]!==G.dice[1]);
   busy=false;svPrompts(wait);
