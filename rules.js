@@ -302,6 +302,7 @@ function apply(g,p,a){
     return bad('waiting')}
   if(g.offer){const o=g.offer;
     if(a.t==='respond'){if(!o.to.includes(p)||p in o.resp)return bad('no offer for you');
+      if(a.id!==undefined&&a.id!==o.id)return bad('that offer has changed');
       if(a.counter){const tg={give:cleanHand(a.counter.give),get:cleanHand(a.counter.get)};if(!tg.give||!tg.get)return bad('bad counter-offer');
         /* tg is from p's side; the offerer (a bot) decides now, a person would get a new offer */
         if(g.players[o.from].bot){const ok=RES.every(r=>P.hand[r]>=tg.give[r]&&g.players[o.from].hand[r]>=tg.get[r])&&botAccept(g,o.from,tg,p);
@@ -314,6 +315,8 @@ function apply(g,p,a){
       return OK}
     if(p!==o.from)return bad('waiting for the trade');
     if(a.t==='cancel'){g.offer=null;return OK}
+    // nobody has to answer first: a new offer, a bank trade or ending the turn takes the open offer back
+    if(g.cur===p&&['offer','bank','end'].includes(a.t)){g.offer=null;const r=apply(g,p,a);if(!r.ok)g.offer=o;return r}
     if(a.t==='confirm'&&a.ctr){const q=a.with,tg=o.ctr&&o.ctr[q];if(!tg)return bad('that player made no counter-offer');const Q=g.players[q];
       if(RES.some(r=>Q.hand[r]<tg.give[r]||P.hand[r]<tg.get[r]))return bad('someone no longer has the cards');swap(g,q,p,tg.give,tg.get);log(g,`${nm(g,p)} took ${nm(g,q)}'s counter: ${fmt(tg.get)} for ${fmt(tg.give)}.`);g.offer=null;g.acts++;return OK}
     if(a.t==='confirm'){const q=a.with;if(!o.resp[q])return bad('that player did not accept');const Q=g.players[q];
@@ -341,7 +344,7 @@ function apply(g,p,a){
     case 'offer':{if(!g.rolled)return bad('roll first');const give=cleanHand(a.give),get=cleanHand(a.get);if(!give||!get||!tot(give)||!tot(get))return bad('offer something for something');
       if(RES.some(r=>P.hand[r]<give[r]))return bad('you do not have those cards');
       const to=(Array.isArray(a.to)&&a.to.length?a.to:g.players.map((_,i)=>i)).filter((i,x,arr)=>Number.isInteger(i)&&i!==p&&g.players[i]&&arr.indexOf(i)===x);if(!to.length)return bad('nobody to trade with');
-      g.offered=true;g.offer={from:p,give,get,to,resp:{}};return OK}
+      g.offered=true;g.oid=(g.oid||0)+1;g.offer={id:g.oid,from:p,give,get,to,resp:{}};return OK}
     case 'nooffer':{g.offered=true;return OK}
     case 'end':{if(!g.rolled)return bad('roll first');endTurn(g);return OK}
   }
