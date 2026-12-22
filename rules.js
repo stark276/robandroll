@@ -88,8 +88,8 @@ function createGame(cfg){
   const N0=cfg.roster.length,big=N0>=5;
   const b=genBoard(cfg.map,cfg.random?0:20251216,pre,big);
   const roster=cfg.roster,N=roster.length,first=cfg.firstRandom?rnd(pre,N):0,fw=[...Array(N)].map((_,i)=>(first+i)%N);
-  const hm=!!cfg.hm||cfg.vp===11;  /* an 11-point game is always a Harbormaster game */
-  const g={...b,big,bank:big?24:BANK,sb:null,storm:b.tiles.find(t=>t.t==='ruins').id,diff:cfg.diff||'normal',spd:cfg.spd,vp:(cfg.vp||10)+(hm&&(cfg.vp||10)===10?1:0),  /* Harbormaster makes a standard 10-point game an 11-point one; a points target someone picked stays as picked */
+  const vp=cfg.vp||10,hm=vp===11;  /* the points target decides: 11 always has Harbormaster, every other target never does */
+  const g={...b,big,bank:big?24:BANK,sb:null,storm:b.tiles.find(t=>t.t==='ruins').id,diff:cfg.diff||'normal',spd:cfg.spd,vp,
    map:cfg.map,opt:{friendly:!!cfg.friendly,balanced:!!cfg.balanced,hm},first,order:[...fw,...fw.slice().reverse()],
     players:roster.map((r,i)=>({n:r.n,c:r.c,bot:!!r.bot,diff:r.diff,ch:r.ch,hand:zero(),cards:[],rangers:0,roads:15,outposts:5,keeps:4})),cur:first,phase:'setup',step:0,round:0,weather:{k:'clear'},dice:null,rolled:false,played:false,offered:false,
     deck:null,titles:{road:-1,army:-1,harbor:-1},lens:Array(N).fill(0),log:[],winner:-1,lastV:-1,r0:0,online:!!cfg.online,rs:pre.rs,need:null,offer:null,su:'o',acts:0};
