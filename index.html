@@ -504,6 +504,13 @@ h1 .amp{color:#ffd76a;font-weight:700;margin:0 .04em}
 .rb{position:relative}.rb[hidden]{display:none!important}.cbadge{position:absolute;top:-2px;right:-2px;min-width:18px;height:18px;border-radius:9px;background:#e5484d;color:#fff;font:800 11px/18px Nunito,sans-serif;font-style:normal;padding:0 5px;box-shadow:0 0 0 2px #0b2624}
 #ctoast{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 78px);transform:translateX(-50%);z-index:9;max-width:min(560px,calc(100vw - 24px));background:#0c2523f0;color:#fff;border:2px solid #c49a55;border-radius:14px;padding:8px 14px;font-size:14.5px;box-shadow:0 10px 30px #0008;cursor:pointer;overflow-wrap:anywhere}
 #ctoast[hidden]{display:none}
+.vlist{display:grid;gap:4px;margin:6px 0 10px}.vrow{display:flex;align-items:center;gap:8px;min-height:36px}.vrow b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vrow small{font-size:12.5px;opacity:.8}.vdot{width:12px;height:12px;border-radius:50%;background:var(--pc);flex:none}.vrow.talk .vdot{box-shadow:0 0 0 3px #3ddc84}
+.vrow button{min-height:34px;padding:4px 10px;font-size:13px;grid-template-columns:auto;justify-content:center;text-align:center;min-width:70px}.ochat .vcp button:not(.pri){background:#ffffff1c;color:#fff;border-color:#ffffff38}.vbtns{display:flex;gap:8px}.vbtns button{flex:1;min-height:44px}.vcp p{margin:0 0 10px;font-size:14px}.vcp .verr{color:#e5484d;font-weight:700}.ochat .vcp .verr{color:#ffb4a8}
+.ochat .vcp{margin-bottom:12px;color:#fff}.ochat .vcp p{color:#f1dcc0}
+#rbVoice.live{background:#1f9d57}#rbVoice.muted{background:#a33a34}#rbVoice.talk{box-shadow:0 0 0 3px #3ddc84}
+.vcb{position:absolute;left:-13px;top:19px;width:20px;height:20px;border-radius:50%;background:#1f9d57;color:#fff;display:grid;place-items:center;z-index:3;box-shadow:0 0 0 2px #fff}.vcb svg{width:12px;height:12px}.vcb.mu{background:#a33a34}.vcb.talk{box-shadow:0 0 0 2px #fff,0 0 0 5px #3ddc84}
+@media(max-width:520px){.vcb{width:17px;height:17px;top:15px;left:-10px}.vcb svg{width:11px;height:11px}#rail:has(#rbVoice:not([hidden])){gap:4px;justify-content:space-between}#rail:has(#rbVoice:not([hidden])) .rb{width:38px;height:38px;min-height:38px;flex:none}}
 @media(max-width:700px){#ctoast{top:auto;bottom:calc(env(safe-area-inset-bottom) + 150px)}}
 #pop{position:fixed;z-index:8;width:min(320px,calc(100vw - 24px));background:var(--panel);color:var(--ink);border-radius:14px;padding:12px 14px;box-shadow:0 14px 40px #0007;max-height:calc(100vh - 16px);max-height:calc(100dvh - 16px);overflow-y:auto}
 #pop[hidden]{display:none}
@@ -744,7 +751,7 @@ body{background:radial-gradient(110% 85% at 50% 35%,#1f7a70d9,#0f4440eb 55%,#071
   <div id="pbar" aria-label="Players"></div><div id="bankbar" aria-label="Bank"></div>
 </header>
 <main>
-  <nav id="rail" aria-label="Game menu"><button class="rb" id="rbMenu" aria-label="Menu" title="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button><button class="rb" id="rbBook" aria-label="Rules" title="Rules"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2z"/><path d="M22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z"/></svg></button><button class="rb" id="rbFull" aria-label="Full screen" title="Full screen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"/></svg></button><button class="rb" id="rbSnd" aria-label="Sound on" title="Sound on"></button><button class="rb" id="rbChat" aria-label="Chat" title="Chat" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg><i class="cbadge" hidden></i></button><button class="rb" id="rbLog" aria-label="Game log" title="Game log"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg></button><button class="rb" id="rbInfo" aria-label="Build costs and points" title="Build costs and points"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-5M12 8h.01"/></svg></button></nav>
+  <nav id="rail" aria-label="Game menu"><button class="rb" id="rbMenu" aria-label="Menu" title="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button><button class="rb" id="rbBook" aria-label="Rules" title="Rules"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2z"/><path d="M22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z"/></svg></button><button class="rb" id="rbFull" aria-label="Full screen" title="Full screen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"/></svg></button><button class="rb" id="rbSnd" aria-label="Sound on" title="Sound on"></button><button class="rb" id="rbChat" aria-label="Chat" title="Chat" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg><i class="cbadge" hidden></i></button><button class="rb" id="rbVoice" aria-label="Voice chat" title="Voice chat" hidden></button><button class="rb" id="rbLog" aria-label="Game log" title="Game log"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg></button><button class="rb" id="rbInfo" aria-label="Build costs and points" title="Build costs and points"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-5M12 8h.01"/></svg></button></nav>
   <section><div id="rcol"><div id="offer" hidden aria-live="polite"></div><div id="dice" hidden><span class="dstage"><span class="cube" id="cubeA"></span><span class="cube" id="cubeB"></span></span><span class="dsum" id="dsum"></span><span class="dlbl" id="dlbl"></span></div><div id="turnlbl" aria-live="polite"></div><div id="acts"><button class="bigb sm" id="bTrade" data-act="trade" disabled aria-label="Trade" title="Trade"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M20 15h8l-2 4h-4z" fill="currentColor"/><path d="M21 20h6c5 3 8 7 8 11 0 4-3 6-11 6s-11-2-11-6c0-4 3-8 8-11z" fill="currentColor"/><path d="M8 20C8 12 13 7 21 6" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><path d="M16 2l6 4-5 5" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M40 28c0 8-5 13-13 14" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><path d="M32 46l-6-4 5-5" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="bl">Trade</span></button><button class="bigb sm" id="bRoll" data-act="roll" disabled aria-label="Roll the dice" title="Roll the dice"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="3" y="6" width="22" height="22" rx="5" fill="currentColor"/><g fill="#f4b93f"><circle cx="9" cy="12" r="2.4"/><circle cx="19" cy="12" r="2.4"/><circle cx="14" cy="17" r="2.4"/><circle cx="9" cy="22" r="2.4"/><circle cx="19" cy="22" r="2.4"/></g><g transform="rotate(28 34 32)"><rect x="23" y="21" width="22" height="22" rx="5" fill="currentColor"/><g fill="#eda236"><circle cx="29" cy="27" r="2.4"/><circle cx="39" cy="37" r="2.4"/><circle cx="34" cy="32" r="2.4"/></g></g></svg><span class="bl">Roll</span></button></div></div><div id="zoom" role="group" aria-label="Board view"><button data-z="in" aria-label="Zoom in" title="Zoom in">+</button><button data-z="out" aria-label="Zoom out" title="Zoom out">−</button><button data-z="fit" aria-label="Re-center board" title="Re-center board"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="3.5"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg></button></div><svg id="board" viewBox="-360 -352 720 704" role="img" aria-label="Rob and Roll island board"></svg><div id="bar"></div></section>
   <aside id="side"></aside>
 <div id="ctoast" aria-live="polite" hidden></div>
@@ -1442,13 +1449,13 @@ function renderSide(){const me=G.players[0],my=G.cur===0&&G.phase==='play'&&!bus
   const bankLeft=r=>Math.max(0,(G.bank||19)-G.players.reduce((n,P)=>n+P.hand[r],0));
   const prow=i=>{const P=G.players[i];return `<div class="pr ${i===G.cur&&G.phase!=='over'?'cur':''}"><span class="av face" style="--c:${P.c};${faceStyle(CHARS[P.ch??seatChars()[i]][0])}" title="${vp(i)} points"><span class="pts">${vp(i)}</span></span><div class="pn">${P.n}${G.titles.road===i?'<span class="badge">Longest road</span>':''}${G.titles.army===i?'<span class="badge">Largest army</span>':''}${G.titles.harbor===i?'<span class="badge">Harbormaster</span>':''}</div>
     <div class="st"><span title="Resource cards">${IC.cards}${tot(P.hand)}</span><span title="Development cards">${IC.dev}${P.cards.length}</span><span title="Knights played" class="${G.titles.army===i?'hot':''}">${IC.knight}${P.rangers}</span><span title="Longest road" class="${G.titles.road===i?'hot':''}">${IC.road}${G.lens[i]}</span></div></div>`};
-  $('#pbar').classList.toggle('many',NP()>4);$('#pbar').innerHTML=G.players.map((P,i)=>`<div class="pc ${i===G.cur&&G.phase!=='over'?'cur':''}" style="--c:${P.c}" title="${esc(P.n)}: ${vp(i)} points"><div class="pcf"><span class="face" style="${faceStyle(CHARS[P.ch??seatChars()[i]][0])}"></span><span class="rib" title="Points">${vp(i)}</span><div class="pcc"><span title="Resource cards">${tot(P.hand)}</span><span class="dv" title="Development cards">${P.cards.length}</span></div></div>
+  $('#pbar').classList.toggle('many',NP()>4);$('#pbar').innerHTML=G.players.map((P,i)=>`<div class="pc ${i===G.cur&&G.phase!=='over'?'cur':''}" style="--c:${P.c}" title="${esc(P.n)}: ${vp(i)} points"><div class="pcf"><span class="face" style="${faceStyle(CHARS[P.ch??seatChars()[i]][0])}"></span><span class="rib" title="Points">${vp(i)}</span>${vcBadge(i)}<div class="pcc"><span title="Resource cards">${tot(P.hand)}</span><span class="dv" title="Development cards">${P.cards.length}</span></div></div>
     <div class="pci"><div class="pcrow"><div class="pcn"><span style="overflow:hidden;text-overflow:ellipsis">${i===0?esc(myName()==='Guest'?'You':myName()):esc(P.n)}</span>${P.bot?'<svg viewBox="0 0 24 24" fill="currentColor" aria-label="bot"><rect x="4" y="8" width="16" height="12" rx="4"/><rect x="11" y="3" width="2" height="5"/><circle cx="12" cy="3" r="2"/><circle cx="9" cy="14" r="2" fill="#0006"/><circle cx="15" cy="14" r="2" fill="#0006"/></svg>':''}</div></div><div class="pcs"><span class="${G.titles.road===i?'hot':''}" title="Longest road${G.titles.road===i?' (holds the title)':''}">${G.lens[i]}${IC.road}</span><span class="${G.titles.army===i?'hot':''}" title="Knights played${G.titles.army===i?' (Largest army)':''}">${P.rangers}${IC.knight}</span>${G.opt&&G.opt.hm?`<span class="hmc ${G.titles.harbor===i?'hot':''}" title="Harbor points${G.titles.harbor===i?' (Harbormaster, +2)':''}">${RR.harborPts(G,i)}${HMI}</span>`:''}</div></div></div>`).join('');
   $('#bankbar').innerHTML=`<span class="bk">Bank</span>${RES.map(r=>`<span class="bc" style="--c:${RC[r]}" title="${RN[r]} left in the bank">${bankLeft(r)}</span>`).join('')}<span class="bc" style="--c:#7b3fc7" title="Development cards left">${G.deck.length}</span>`;
   $('#side').innerHTML=`<div class="panel"><div class="bank"><span class="bk">Bank</span>${RES.map(r=>`<span class="bc" style="--c:${RC[r]}" title="${RN[r]} left in the bank">${bankLeft(r)}</span>`).join('')}<span class="bc" style="--c:#7b3fc7" title="Development cards left">${G.deck.length}</span></div></div>
     <div class="panel">${[...RIV(),0].map(prow).join('')}</div>`;
   if(popKind==='log')$('#logpop').innerHTML=G.log.slice(0,60).map(l=>`<div>${logView(l)}</div>`).join('')}
-function render(){chatBtn();seaSync();if(G){const yt=G.phase==='play'&&G.cur===0&&!G.players[0].bot;if(yt&&SND.cur!==0&&SND.cur!==undefined)sfx('turn');SND.cur=G.phase==='play'?G.cur:undefined}if(G)G.players.forEach((P,i)=>{PCOL[i]=P.c;PTXT[i]=TXTOF[P.c]||PTXT[i]});drawBoard();if(G){renderSide();placeTbox();tmrText();cardFlow();ui.msg=null}else{$('#side').innerHTML='';{const tb=$('#tbox');if(tb)tb.hidden=true};$('#bar').innerHTML='';$('#pbar').innerHTML='';$('#bankbar').innerHTML=''}save();if(G&&G.online)onlinePush()}
+function render(){chatBtn();vcBtn();seaSync();if(G){const yt=G.phase==='play'&&G.cur===0&&!G.players[0].bot;if(yt&&SND.cur!==0&&SND.cur!==undefined)sfx('turn');SND.cur=G.phase==='play'?G.cur:undefined}if(G)G.players.forEach((P,i)=>{PCOL[i]=P.c;PTXT[i]=TXTOF[P.c]||PTXT[i]});drawBoard();if(G){renderSide();placeTbox();tmrText();cardFlow();ui.msg=null}else{$('#side').innerHTML='';{const tb=$('#tbox');if(tb)tb.hidden=true};$('#bar').innerHTML='';$('#pbar').innerHTML='';$('#bankbar').innerHTML=''}save();if(G&&G.online)onlinePush()}
 function save(){if(AUTO||!G||G.online||busy||pending||ui.mode==='setupRoad'||ui.mode==='storm'||ui.free)return;try{lastSave=JSON.stringify(G);localStorage.setItem('hexhold-v1',lastSave)}catch(e){}}
 
 
@@ -1961,7 +1968,7 @@ function svErrText(e){return ({'no such room':'There is no room with that code.'
 function svErr(e){if(svOn()){ui.msg=e.charAt(0).toUpperCase()+e.slice(1)+'.';busy=false;render()}else{ONL.err=svErrText(e);if(!$('#online').hidden)drawOnline()}}
 function svSend(m){if(SV.ws&&SV.ws.readyState===1)SV.ws.send(JSON.stringify(m));else svErr('not connected to the game server, trying again')}
 function svMove(a){svSend({t:'move',a})}
-function svClose(){SV.want=false;if(SV.ws){try{SV.ws.close()}catch(e){}}SV.ws=null;SV.view=null;SV.trade=null;SV.asked='';SV.prompt=''}
+function svClose(){vcStop();VC.list=[];SV.want=false;if(SV.ws){try{SV.ws.close()}catch(e){}}SV.ws=null;SV.view=null;SV.trade=null;SV.asked='';SV.prompt=''}
 
 /* ---------- table chat (online games on the server) ---------- */
 const CHAT={list:[],unread:0,mute:lsGet('rr-chat-mute')==='1',tm:0};
@@ -1973,22 +1980,97 @@ function chatFill(){document.querySelectorAll('.clist').forEach(el=>{const end=e
 function chatBtn(){const b=$('#rbChat');if(!b)return;b.hidden=!svOn();const i=b.querySelector('.cbadge');i.hidden=!CHAT.unread||CHAT.mute;i.textContent=CHAT.unread>9?'9+':CHAT.unread}
 function chatGot(m){CHAT.list.push(m);if(CHAT.list.length>60)CHAT.list.shift();chatFill();
   const mine=m.s===SV.you;
-  if(svOn()&&popKind!=='chat'&&!mine&&!CHAT.mute){CHAT.unread++;const t=$('#ctoast');t.innerHTML=chatLine(m);t.hidden=false;clearTimeout(CHAT.tm);CHAT.tm=setTimeout(()=>{t.hidden=true},4500);try{sfx('click')}catch(e){}}
+  if(svOn()&&popKind!=='chat'&&!mine&&!CHAT.mute){CHAT.unread++;const t=$('#ctoast');t.innerHTML=chatLine(m);t.dataset.k='chat';t.hidden=false;clearTimeout(CHAT.tm);CHAT.tm=setTimeout(()=>{t.hidden=true},4500);try{sfx('click')}catch(e){}}
   chatBtn()}
 function chatPop(){CHAT.unread=0;chatBtn();$('#ctoast').hidden=true;
   return `<h3>Chat</h3><div class="clist">${chatHtml()}</div><form class="cform" data-chat><input maxlength="200" placeholder="Say something…" aria-label="Chat message" autocomplete="off" enterkeyhint="send"><button class="pri">Send</button></form><button class="cmute" data-cmute>${CHAT.mute?'Show new messages':'Hide new messages'}</button>`}
 document.addEventListener('submit',e=>{const f=e.target.closest('form[data-chat]');if(!f)return;e.preventDefault();const i=f.querySelector('input'),x=i.value.trim();if(!x)return;svSend({t:'chat',x});i.value='';i.focus()});
 document.addEventListener('click',e=>{if(e.target.closest('[data-cmute]')){CHAT.mute=!CHAT.mute;lsSet('rr-chat-mute',CHAT.mute?'1':null);e.target.textContent=CHAT.mute?'Show new messages':'Hide new messages';chatBtn()}
-  if(e.target.closest('#ctoast')){$('#ctoast').hidden=true;$('#rbChat')?.click()}});
+  if(e.target.closest('#ctoast')){const t=$('#ctoast'),v=t.dataset.k==='voice';t.hidden=true;$(v?'#rbVoice':'#rbChat')?.click()}});
+
+/* ---------- voice (rooms with friends) ----------
+   Every pair of players in voice has its own direct WebRTC connection; the game server only passes on the
+   messages that set it up. The microphone is asked for when you press Join voice and released when you leave. */
+const VC={on:false,busy:false,mute:false,me:null,ws:null,list:[],ice:[],pcs:new Map(),stream:null,off:new Set(),err:'',out:[],outT:0,meter:0,an:null,level:0};
+const MICI='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/></svg>',MICX=MICI.replace('</svg>','<path d="M4 4l16 16"/></svg>');
+const vcCan=()=>SRV&&!DSC&&!!(SV.kind==='room'&&SV.view&&!SV.view.matched&&window.RTCPeerConnection&&navigator.mediaDevices&&navigator.mediaDevices.getUserMedia);
+const vcName=s=>{const z=SV.view&&SV.view.seats[s];return z?z.name:'Player'};
+const vcTalk=x=>!x.mu&&(x.id===VC.me?!VC.mute&&VC.level>.02:!!(VC.pcs.get(x.id)||{}).talk);
+const vcAt=i=>VC.list.find(x=>SV.view&&SV.view.g&&svLoc(x.s)===i);
+function vcBadge(i){if(!vcCan()||!VC.list.length)return '';const x=vcAt(i);return x?`<span class="vcb${x.mu?' mu':''}${vcTalk(x)?' talk':''}" data-vid="${x.id}" title="${x.mu?'In voice, muted':'In voice'}">${x.mu?MICX:MICI}</span>`:''}
+function vcBtn(){const b=$('#rbVoice');if(!b)return;b.hidden=!(svOn()&&vcCan());const st=!VC.on?'off':VC.mute?'mute':'live';if(b.dataset.st!==st){b.dataset.st=st;b.innerHTML=st==='mute'?MICX:MICI;b.classList.toggle('live',st==='live');b.classList.toggle('muted',st==='mute');const t=st==='off'?'Voice chat':st==='mute'?'Voice chat, you are muted':'Voice chat, your microphone is on';b.title=t;b.setAttribute('aria-label',t)}}
+function vcHtml(){const row=x=>{const me=x.id===VC.me,p=VC.pcs.get(x.id),n=vcName(x.s),off=VC.off.has(n);
+    const st=me?(VC.mute?'You, muted':'You'):x.mu?'Muted':!VC.on?'In voice':off?'Silenced by you':p&&p.bad?'Can’t connect':p&&p.pc.connectionState==='connected'?'':'Connecting…';
+    return `<div class="vrow${vcTalk(x)?' talk':''}" data-vid="${x.id}"><i class="vdot" style="--pc:${chatCol(x.s)}"></i><b>${esc(n)}</b><small>${st}</small>${me||!VC.on?'':`<button data-vc="off" data-n="${esc(n)}" aria-pressed="${off}">${off?'Hear':'Silence'}</button>`}</div>`};
+  return `${VC.list.length?`<div class="vlist">${VC.list.map(row).join('')}</div>`:''}${VC.err?`<p class="verr" role="alert">${esc(VC.err)}</p>`:''}${VC.on?`<div class="vbtns"><button class="pri" data-vc="mute">${VC.mute?'Unmute':'Mute'}</button><button data-vc="leave">Leave voice</button></div>`
+    :`<p>Talk with your friends while you play. Your microphone stays off until you join.</p><div class="vbtns"><button class="pri" data-vc="join" ${VC.busy?'disabled':''}>${VC.busy?'Please wait…':'Join voice'}</button></div>`}`}
+function vcDraw(){vcBtn();document.querySelectorAll('.vcp').forEach(e=>{e.innerHTML=vcHtml()});
+  if(svOn())document.querySelectorAll('#pbar .pc').forEach((e,i)=>{const o=e.querySelector('.vcb');if(o)o.remove();e.querySelector('.rib')?.insertAdjacentHTML('afterend',vcBadge(i))})}
+$('#rbVoice').addEventListener('click',e=>openPop('voice',e.currentTarget,`<h3>Voice</h3><div class="vcp">${vcHtml()}</div>`));
+document.addEventListener('click',e=>{const b=e.target.closest('[data-vc]');if(!b)return;const k=b.dataset.vc;
+  if(k==='join')vcJoin();else if(k==='leave')vcStop();
+  else if(k==='mute'){VC.mute=!VC.mute;VC.stream&&VC.stream.getAudioTracks().forEach(t=>{t.enabled=!VC.mute});vcSend({t:'voice',on:true,mute:VC.mute});vcDraw()}
+  else if(k==='off'){const n=b.dataset.n;VC.off.has(n)?VC.off.delete(n):VC.off.add(n);vcHush();vcDraw()}});
+async function vcJoin(){if(VC.on||VC.busy||!vcCan())return;VC.busy=true;VC.err='';vcDraw();const code=SV.code;let st;
+  try{st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}})}
+  catch(e){VC.busy=false;VC.err=e&&e.name==='NotAllowedError'?'Your browser is blocking the microphone. Allow it for this site, then try again.':e&&e.name==='NotFoundError'?'No microphone was found.':'Could not open the microphone. Another app may be using it.';vcDraw();return}
+  VC.busy=false;if(!vcCan()||SV.code!==code){st.getTracks().forEach(t=>t.stop());return}
+  VC.stream=st;VC.on=true;VC.mute=false;st.getAudioTracks()[0].onended=()=>{if(VC.stream===st){vcStop();VC.err='The microphone was disconnected.';vcDraw()}};
+  try{const ac=sndCtx(),n=ac.createMediaStreamSource(st),an=ac.createAnalyser();an.fftSize=512;n.connect(an);VC.an={n,an,b:new Float32Array(512)}}catch(e){VC.an=null}
+  clearInterval(VC.meter);VC.meter=setInterval(vcMeter,150);VC.ws=SV.ws;vcSend({t:'voice',on:true,mute:false});vcDraw()}
+function vcStop(){if(VC.on)vcSend({t:'voice',on:false});VC.on=false;VC.err='';clearInterval(VC.meter);VC.level=0;VC.me=null;VC.out=[];if(VC.an){try{VC.an.n.disconnect()}catch(e){}VC.an=null}
+  if(VC.stream){VC.stream.getTracks().forEach(t=>t.stop());VC.stream=null}for(const id of [...VC.pcs.keys()])vcDrop(id);$('#rbVoice').classList.remove('talk');vcDraw()}
+// after a lost connection the server sees a new visitor, so ask for a voice place again
+function vcBack(){if(VC.on&&SV.ws&&VC.ws!==SV.ws){VC.ws=SV.ws;VC.out=[];vcSend({t:'voice',on:true,mute:VC.mute})}}
+function vcSend(m){if(SV.ws&&SV.ws.readyState===1)SV.ws.send(JSON.stringify(m))}
+// set-up messages leave one at a time, so a full table stays under the server's message limit
+function vcPost(to,d){VC.out.push({t:'rtc',to,d});if(!VC.outT)VC.outT=setInterval(()=>{const m=VC.out.shift();if(m)vcSend(m);else{clearInterval(VC.outT);VC.outT=0}},110)}
+function vcMsg(m){
+  if(m.t==='voiceice'){VC.ice=m.ice;return}
+  if(m.t==='voiceoff'){if(VC.on){VC.on=false;vcStop();VC.err='You joined voice from another tab.';vcDraw()}return}
+  if(m.t==='rtc'){vcSignal(m.from,m.d);return}
+  const had=new Set(VC.list.map(x=>vcName(x.s))),first=VC.seen!==SV.ws;VC.seen=SV.ws;VC.list=m.list;
+  if(VC.on&&m.me){if(m.me!==VC.me){for(const id of [...VC.pcs.keys()])vcDrop(id);VC.me=m.me}
+    const now=new Set(m.list.map(x=>x.id));for(const id of [...VC.pcs.keys()])if(!now.has(id))vcDrop(id);
+    for(const x of m.list)if(x.id!==VC.me&&!VC.pcs.has(x.id)&&VC.me<x.id)vcCall(x.id,0);vcHush()}
+  const nw=m.list.find(x=>x.s!==SV.you&&!had.has(vcName(x.s)));
+  if(nw&&!first&&svOn()&&vcCan()&&popKind!=='voice'){const t=$('#ctoast');t.innerHTML=`<b class="pn" style="--pc:${chatCol(nw.s)}">${esc(vcName(nw.s))}</b> joined voice`;t.dataset.k='voice';t.hidden=false;clearTimeout(CHAT.tm);CHAT.tm=setTimeout(()=>{t.hidden=true},4500)}
+  vcDraw()}
+// one connection to one player. k names this attempt, so late messages from an older attempt are ignored
+function vcPeer(id,k,tries){vcDrop(id);const pc=new RTCPeerConnection({iceServers:VC.ice}),p={pc,k,tries,chain:Promise.resolve(),wait:[],cand:[],ct:0,talk:false,bad:false,rt:0};VC.pcs.set(id,p);
+  VC.stream.getTracks().forEach(t=>pc.addTrack(t,VC.stream));
+  pc.onicecandidate=e=>{if(!e.candidate)return;p.cand.push(e.candidate.toJSON());if(!p.ct)p.ct=setTimeout(()=>{p.ct=0;const c=p.cand;p.cand=[];if(VC.pcs.get(id)===p)vcPost(id,{k,c})},150)};
+  pc.ontrack=e=>{const a=p.el||(p.el=new Audio());a.autoplay=true;a.srcObject=e.streams[0]||new MediaStream([e.track]);vcHush();a.play().catch(()=>{const go=()=>a.play().catch(()=>{});addEventListener('pointerdown',go,{once:true})})};
+  pc.onconnectionstatechange=()=>{if(VC.pcs.get(id)!==p)return;if(pc.connectionState==='connected'){p.tries=0;p.bad=false}if(pc.connectionState==='failed')vcRetry(id,p);vcDraw()};
+  return p}
+function vcDrop(id){const p=VC.pcs.get(id);if(!p)return;VC.pcs.delete(id);clearTimeout(p.ct);clearTimeout(p.rt);p.pc.onicecandidate=p.pc.ontrack=p.pc.onconnectionstatechange=null;try{p.pc.close()}catch(e){}if(p.el)p.el.srcObject=null}
+async function vcCall(id,tries){const p=vcPeer(id,Math.random().toString(36).slice(2,9),tries);
+  try{await p.pc.setLocalDescription(await p.pc.createOffer());if(VC.pcs.get(id)===p)vcPost(id,{k:p.k,s:{type:'offer',sdp:p.pc.localDescription.sdp}})}catch(e){console.warn('voice',e)}}
+function vcRetry(id,p){if(VC.me<id){if(p.tries>=3){p.bad=true;return}if(!p.rt)p.rt=setTimeout(()=>{if(VC.pcs.get(id)===p)vcCall(id,p.tries+1)},1000)}
+  else{p.bad=true;vcPost(id,{k:p.k,again:1})}}
+function vcSignal(id,d){if(!VC.on||!VC.me||!d)return;let p=VC.pcs.get(id);
+  if(d.s&&d.s.type==='offer'){if(VC.me<id)return;p=vcPeer(id,d.k,0)}
+  if(!p||p.k!==d.k)return;
+  if(d.again){vcRetry(id,p);return}
+  p.chain=p.chain.then(async()=>{const pc=p.pc;if(VC.pcs.get(id)!==p)return;
+    if(d.s){await pc.setRemoteDescription(d.s);if(d.s.type==='offer'){await pc.setLocalDescription(await pc.createAnswer());vcPost(id,{k:p.k,s:{type:'answer',sdp:pc.localDescription.sdp}})}
+      for(const c of p.wait.splice(0))await pc.addIceCandidate(c)}
+    if(Array.isArray(d.c))for(const c of d.c){if(pc.remoteDescription)await pc.addIceCandidate(c);else p.wait.push(c)}}).catch(e=>console.warn('voice',e));vcDraw()}
+function vcHush(){for(const x of VC.list){const p=VC.pcs.get(x.id);if(p&&p.el)p.el.muted=VC.off.has(vcName(x.s))}}
+function vcMeter(){if(VC.an){const {an,b}=VC.an;an.getFloatTimeDomainData(b);let s=0;for(const v of b)s+=v*v;VC.level=Math.sqrt(s/b.length)}
+  for(const p of VC.pcs.values()){let l=0;for(const r of p.pc.getReceivers())for(const s of (r.getSynchronizationSources?r.getSynchronizationSources():[]))l=Math.max(l,s.audioLevel||0);p.talk=l>.02}
+  for(const x of VC.list){const t=vcTalk(x);document.querySelectorAll(`[data-vid="${x.id}"]`).forEach(e=>e.classList.toggle('talk',t));if(x.id===VC.me)$('#rbVoice').classList.toggle('talk',t)}}
+addEventListener('pagehide',e=>{if(!e.persisted)vcStop()});
 function svMsg(m){
   if(m.t==='chat'){chatGot(m.m);return}if(m.t==='chatlog'){CHAT.list=m.list.slice(-60);chatFill();return}
+  if(m.t==='voice'||m.t==='voiceice'||m.t==='voiceoff'||m.t==='rtc'){vcMsg(m);return}
   if(m.t==='queue'){MQ.doc={wait:Array.from({length:m.n},(_,i)=>i===m.pos-1?{cid:myCid(),n:meSeat().n,ch:myChar(),t:9e15}:{cid:'w'+i,n:'Player',ch:(i+1)%CHARS.length,t:9e15})};if(MQ.on&&!$('#online').hidden)drawOnline();return}
   if(m.t==='matched'){SV.want=false;try{SV.ws.close()}catch(e){}SV.ws=null;MQ.on=false;svOpen('room',m.code,false).catch(e=>{ONL.err=e.message;drawOnline()});return}
   if(m.t==='replaced'){SV.want=false;MQ.on=false;ONL.err='You joined from another tab.';drawOnline();return}
   if(m.t==='closed'){SV.want=false;onlineGone(ONL.inGame?'Everyone else left, so the game ended.':'This room was closed.');return}
   if(m.t==='left'){SV.want=false;return}
   if(m.t==='peek'){const p=svLoc(m.p);SV.peek=m.k?{p,k:m.k,id:m.at}:null;if(G)drawBoard();return}
-  if(m.t==='room')svApply(m)}
+  if(m.t==='room'){svApply(m);vcBack()}}
 
 function svApply(v){SV.view=v;SV.you=v.you;SV.offset=Date.now()-v.now;ONL.code=v.code;lsSet('rr-room',v.code);ONL.err='';
   const meId=myCid(),hostI=v.seats.findIndex(s=>s.host);
@@ -2183,7 +2265,7 @@ function drawOnline0(){const el=$('#online');if(el.hidden)return;const QS=SRV?(M
     <p>Send this code or link to your friends so they can join.</p>
     <div class="aem"><input id="olink" readonly value="${esc(link)}" aria-label="Invite link"><button class="pri" data-o2="copy">Copy link</button></div>
     <div class="astep"><h3><i>${n}</i>Players (up to ${SRV?6:4})</h3>${d.seats.map(seat).join('')}${d.bots.map(bot).join('')}${host&&n<(SRV?6:4)?'<button class="addb" data-o2="addbot">Add bot</button>':''}</div>
-    ${SRV?`<div class="astep ochat"><h3><i>💬</i>Chat</h3><div class="clist">${chatHtml()}</div><form class="cform" data-chat><input maxlength="200" placeholder="Say something…" aria-label="Chat message" autocomplete="off" enterkeyhint="send"><button class="pri">Send</button></form></div>`:''}
+    ${SRV?`<div class="astep ochat"><h3><i>💬</i>${vcCan()?'Voice and chat':'Chat'}</h3>${vcCan()?`<div class="vcp">${vcHtml()}</div>`:''}<div class="clist">${chatHtml()}</div><form class="cform" data-chat><input maxlength="200" placeholder="Say something…" aria-label="Chat message" autocomplete="off" enterkeyhint="send"><button class="pri">Send</button></form></div>`:''}
     <div class="astep"><h3><i>⚑</i>Game</h3>${host?`<div class="ochips"><button data-o2="map" aria-label="Island: ${esc(M.n)}. Tap to change">${esc(M.n)} ▸</button><span class="vpg"><button data-o2="vp-" aria-label="Fewer points">−</button><b>${ptsTxt(d.cfg)}${d.cfg.vp===11?'':' to win'}</b><button data-o2="vp+" aria-label="More points">+</button></span></div>`:`<p>${esc(M.n)} · ${ptsTxt(d.cfg)}${d.cfg.vp===11?'':' to win'}</p>`}${SRV?roomRules(d,host):''}</div>
     ${host?`<button class="hbig" data-o2="start" ${n>=2&&!ONL.busy?'':'disabled'}>Start game</button>${n<2?'<p class="anote">Add a bot or wait for a friend to join.</p>':''}`:'<p class="aok">Waiting for the host to start the game…</p>'}
     ${err}<button class="alt" data-o2="leave">Leave room</button></div></div></div>`}
