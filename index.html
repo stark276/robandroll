@@ -734,6 +734,7 @@ body{background:radial-gradient(110% 85% at 50% 35%,#1f7a70d9,#0f4440eb 55%,#071
 .vol input::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;margin-top:-8px;border-radius:50%;background:#fff;border:3px solid var(--acc);box-shadow:0 2px 5px #0005}
 .vol input::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:#fff;border:3px solid var(--acc)}
 .vol input:focus-visible{outline:3px solid #ffd166;outline-offset:2px;border-radius:9px}#mbox:focus{outline:none}
+.vpg{display:inline-flex;align-items:center;gap:8px;max-width:100%}.vpg b{text-align:center}
 </style>
 </head>
 <body>
@@ -770,7 +771,7 @@ body{background:radial-gradient(110% 85% at 50% 35%,#1f7a70d9,#0f4440eb 55%,#071
 <div id="auth" class="scr" hidden></div>
 <div id="online" class="scr" hidden></div>
 <div id="modal" hidden><div id="mbox" role="dialog" aria-modal="true"></div></div>
-<script src="rules.js?v=6f9ad189"></script>
+<script src="rules.js?v=090514f8"></script>
 <script>
 {
 const RES=['timber','clay','wool','grain','stone'];
@@ -1232,7 +1233,7 @@ const GUIDE=[
    :`<div class="gharb"><div>${gSvg(house(c))}<b>1</b></div><span>+</span><div>${gSvg(keep(c))}<b>2</b></div><span>=</span><div class="gsum"><b>3</b><small>harbor points</small></div></div>`;
   return `<div class="gstage gsea">${st}<div class="g2">+2</div></div>${gSeg([['Longest Road'],['Largest Army'],['Harbormaster']],k,'k')}
    <p class="gsay">${['The first with <b>5 roads in a row</b> takes it. Branches don’t count, only the longest line.','The first to <b>play 3 Knights</b> takes it.','A settlement on a harbor is 1 harbor point, a city there is 2. The first to reach <b>3</b> takes it.'][k]}</p>
-   ${gFacts([['👑','Someone with <b>strictly more</b> takes the title. A tie keeps it where it is.'],...(k===2?[['⚓','Only <b>some games</b> have Harbormaster. A 10-point game then needs <b>11 points</b>; any other target stays as picked.'],['ℹ️','Tap the ⓘ button in a game to see which kind you are in.']]:[])])}`},
+   ${gFacts([['👑','Someone with <b>strictly more</b> takes the title. A tie keeps it where it is.'],...(k===2?[['⚓','Only <b>some games</b> have Harbormaster. A 10-point game then needs <b>11 points</b>, and an 11-point game <b>always</b> has it.'],['ℹ️','Tap the ⓘ button in a game to see which kind you are in.']]:[])])}`},
  tap(s,m){s.k=+m.slice(1)}},
 
 {t:'5–6 players',h:'A bigger island for more friends',ic:()=>TI.group,
@@ -1719,10 +1720,10 @@ function drawSetup(){const el=$('#setup'),sc=seatChars(),tog=(k,t,d)=>`<button c
      ${tog('friendly','Friendly robber','The robber can’t be put next to anyone with 2 points or less.')}
      ${tog('balanced','Balanced dice','Rolls come from a shuffled deck of all 36 results, so streaks are rarer.')}
      ${tog('random','Random map','Off: the same island every game, good for learning.')}
-     ${tog('hmr','Harbormaster sometimes','About half the games add the Harbormaster title (+2). A 10-point game then needs 11.')}</div></section>
+     ${tog('hmr','Harbormaster sometimes','About half the games add the Harbormaster title (+2), and 10 points becomes 11. An 11-point game always has it.')}</div></section>
   </div></div>
-  <div class="mgo"><div class="hquick"><p id="sgoT">${esc(M.n)} · ${nP} players · ${CFG.vp}${CFG.hmr&&CFG.vp===10?' or 11':''} points</p><button class="hbig" data-s="go"><svg class="hgdice" viewBox="0 0 48 40" aria-hidden="true"><g transform="rotate(-14 14 22)"><rect x="2" y="8" width="24" height="24" rx="5" fill="#fff6dc" stroke="#7a5230" stroke-width="2"/><g fill="#3a2414"><circle cx="9" cy="15" r="2.2"/><circle cx="19" cy="25" r="2.2"/><circle cx="14" cy="20" r="2.2"/></g></g><g transform="rotate(12 34 20)"><rect x="22" y="4" width="24" height="24" rx="5" fill="#fff6dc" stroke="#7a5230" stroke-width="2"/><g fill="#3a2414"><circle cx="29" cy="11" r="2.2"/><circle cx="39" cy="11" r="2.2"/><circle cx="29" cy="21" r="2.2"/><circle cx="39" cy="21" r="2.2"/></g></g></svg><span class="hgt"><b>Start game</b></span></button></div></div>`;
-  const r=$('#vpr');r.addEventListener('input',()=>{CFG.vp=+r.value;$('#vpv').textContent=r.value;const t=$('#sgoT');if(t)t.textContent=`${(MAPS[CFG.map]||MAPS.classic).n} · ${CFG.bots.length+1} players · ${CFG.vp}${CFG.hmr&&CFG.vp===10?' or 11':''} points`;saveCfg()})}
+  <div class="mgo"><div class="hquick"><p id="sgoT">${esc(M.n)} · ${nP} players · ${ptsTxt(CFG)}</p><button class="hbig" data-s="go"><svg class="hgdice" viewBox="0 0 48 40" aria-hidden="true"><g transform="rotate(-14 14 22)"><rect x="2" y="8" width="24" height="24" rx="5" fill="#fff6dc" stroke="#7a5230" stroke-width="2"/><g fill="#3a2414"><circle cx="9" cy="15" r="2.2"/><circle cx="19" cy="25" r="2.2"/><circle cx="14" cy="20" r="2.2"/></g></g><g transform="rotate(12 34 20)"><rect x="22" y="4" width="24" height="24" rx="5" fill="#fff6dc" stroke="#7a5230" stroke-width="2"/><g fill="#3a2414"><circle cx="29" cy="11" r="2.2"/><circle cx="39" cy="11" r="2.2"/><circle cx="29" cy="21" r="2.2"/><circle cx="39" cy="21" r="2.2"/></g></g></svg><span class="hgt"><b>Start game</b></span></button></div></div>`;
+  const r=$('#vpr');r.addEventListener('input',()=>{CFG.vp=+r.value;$('#vpv').textContent=r.value;const t=$('#sgoT');if(t)t.textContent=`${(MAPS[CFG.map]||MAPS.classic).n} · ${CFG.bots.length+1} players · ${ptsTxt(CFG)}`;saveCfg()})}
 const esc=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function myName(){if(DSC)return lsGet('hexhold-nick')||DC.name||'Player';if(STANDALONE)return lsGet('hexhold-nick')||'Player';if(!(HOME.me&&HOME.me.id))return 'Guest';return lsGet('hexhold-nick')||HOME.me.name||'You'}
 $('#win').addEventListener('click',e=>{const b=e.target.closest('[data-w]');if(!b)return;const k=b.dataset.w;$('#win').hidden=true;if(k==='prog')showProfile();else if(k==='new'){if(G&&G.online){onlineExit();showHome()}else showStart()}});
@@ -2037,10 +2038,12 @@ function svPrompts(wait){const me=wait.includes(0),n=G.need,o=G.offer;let key=''
 async function svCreate(){const r=await fetch(SRVHTTP+'/api/new');const {code}=await r.json();ONL.code=code;await svOpen('room',code,true)}
 async function svJoin(code){code=(code||'').toUpperCase().replace(/[^A-Z0-9]/g,'');if(code.length!==5)throw new Error('A room code has 5 letters and numbers.');ONL.joinCode='';ONL.code=code;
   try{await svOpen('room',code,false)}catch(e){ONL.code=null;throw e}}
+// "10 or 11 points", or "11 points with Harbormaster": 11 always has the title
+function ptsTxt(c,may=true){return c.vp===11?'11 points with Harbormaster':`${c.vp}${may&&c.vp===10&&c.hmr!==false?' or 11':''} points`}
 function svCfg(bots,cfg){const ch=bots.find(b=>b.diff!==cfg.diff),o={bots:bots.length,diff:ch?ch.diff:cfg.diff,map:cfg.map,vp:cfg.vp};
   for(const k of ROOMRULES.map(r=>r[0]))if(typeof cfg[k]==='boolean')o[k]=cfg[k];if(cfg.turnSecs)o.turnSecs=cfg.turnSecs;svSend({t:'cfg',cfg:o})}
 // house rules the host of a room can set (key, name, what it does)
-const ROOMRULES=[['firstRandom','Random first player','Anyone may go first, not always the host.'],['friendly','Friendly robber','The robber can’t be put next to anyone with 2 points or less.'],['balanced','Balanced dice','Rolls come from a shuffled deck of all 36 results, so streaks are rare.'],['random','Random map','Off: the same island every game, good for learning.'],['hmr','Harbormaster sometimes','About half the games add the Harbormaster title (+2). A 10-point game then needs 11.']],ROOMSECS=[30,60,90,120,180];
+const ROOMRULES=[['firstRandom','Random first player','Anyone may go first, not always the host.'],['friendly','Friendly robber','The robber can’t be put next to anyone with 2 points or less.'],['balanced','Balanced dice','Rolls come from a shuffled deck of all 36 results, so streaks are rare.'],['random','Random map','Off: the same island every game, good for learning.'],['hmr','Harbormaster sometimes','About half the games add the Harbormaster title (+2), and 10 points becomes 11. An 11-point game always has it.']],ROOMSECS=[30,60,90,120,180];
 async function svQueue(){MQ.on=true;MQ.since=Date.now();MQ.err='';MQ.doc=null;drawOnline();await svOpen('match')}
 function svQueueLeave(){MQ.on=false;if(SV.kind==='match'){svSend({t:'leave'});svClose()}}
 
@@ -2182,7 +2185,7 @@ function drawOnline0(){const el=$('#online');if(el.hidden)return;const QS=SRV?(M
     <div class="aem"><input id="olink" readonly value="${esc(link)}" aria-label="Invite link"><button class="pri" data-o2="copy">Copy link</button></div>
     <div class="astep"><h3><i>${n}</i>Players (up to ${SRV?6:4})</h3>${d.seats.map(seat).join('')}${d.bots.map(bot).join('')}${host&&n<(SRV?6:4)?'<button class="addb" data-o2="addbot">Add bot</button>':''}</div>
     ${SRV?`<div class="astep ochat"><h3><i>💬</i>Chat</h3><div class="clist">${chatHtml()}</div><form class="cform" data-chat><input maxlength="200" placeholder="Say something…" aria-label="Chat message" autocomplete="off" enterkeyhint="send"><button class="pri">Send</button></form></div>`:''}
-    <div class="astep"><h3><i>⚑</i>Game</h3>${host?`<div class="ochips"><button data-o2="map" aria-label="Island: ${esc(M.n)}. Tap to change">${esc(M.n)} ▸</button><button data-o2="vp-" aria-label="Fewer points">−</button><b>${d.cfg.vp}${SRV&&d.cfg.vp===10&&d.cfg.hmr!==false?' or 11':''} points to win</b><button data-o2="vp+" aria-label="More points">+</button></div>`:`<p>${esc(M.n)} · ${d.cfg.vp}${SRV&&d.cfg.vp===10&&d.cfg.hmr!==false?' or 11':''} points to win</p>`}${SRV?roomRules(d,host):''}</div>
+    <div class="astep"><h3><i>⚑</i>Game</h3>${host?`<div class="ochips"><button data-o2="map" aria-label="Island: ${esc(M.n)}. Tap to change">${esc(M.n)} ▸</button><span class="vpg"><button data-o2="vp-" aria-label="Fewer points">−</button><b>${ptsTxt(d.cfg,SRV)}${d.cfg.vp===11?'':' to win'}</b><button data-o2="vp+" aria-label="More points">+</button></span></div>`:`<p>${esc(M.n)} · ${ptsTxt(d.cfg,SRV)}${d.cfg.vp===11?'':' to win'}</p>`}${SRV?roomRules(d,host):''}</div>
     ${host?`<button class="hbig" data-o2="start" ${n>=2&&!ONL.busy?'':'disabled'}>Start game</button>${n<2?'<p class="anote">Add a bot or wait for a friend to join.</p>':''}`:'<p class="aok">Waiting for the host to start the game…</p>'}
     ${err}<button class="alt" data-o2="leave">Leave room</button></div></div></div>`}
 function roomRules(d,host){const c=d.cfg,ts=c.turnSecs||90;
