@@ -504,6 +504,13 @@ h1 .amp{color:#ffd76a;font-weight:700;margin:0 .04em}
 .rb{position:relative}.rb[hidden]{display:none!important}.cbadge{position:absolute;top:-2px;right:-2px;min-width:18px;height:18px;border-radius:9px;background:#e5484d;color:#fff;font:800 11px/18px Nunito,sans-serif;font-style:normal;padding:0 5px;box-shadow:0 0 0 2px #0b2624}
 #ctoast{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 78px);transform:translateX(-50%);z-index:9;max-width:min(560px,calc(100vw - 24px));background:#0c2523f0;color:#fff;border:2px solid #c49a55;border-radius:14px;padding:8px 14px;font-size:14.5px;box-shadow:0 10px 30px #0008;cursor:pointer;overflow-wrap:anywhere}
 #ctoast[hidden]{display:none}
+.frow{display:grid;grid-template-columns:44px minmax(0,1fr) auto;align-items:center;gap:10px;background:#ffffff0d;border-radius:12px;padding:7px 8px}.frow .face{width:42px;height:42px;position:relative;box-shadow:0 0 0 3px #ffffff30}.frow.on .face{box-shadow:0 0 0 3px #3ddc84}
+.frow .who{font-weight:800;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.frow .who small{display:block;font-weight:600;color:#c9d6d8;font-size:12px}.frow.on .who small{color:#8ff0b8}
+.frow .fb{display:flex;gap:6px}.frow .fb button,.fadd{min-height:38px;padding:4px 12px;font-size:14px;display:flex;justify-content:center;align-items:center}.frow .fb button:not(.pri),.fadd{background:#ffffff1c;color:#fff;box-shadow:inset 0 0 0 1.5px #ffffff38}
+.fcode{font:600 30px Fredoka,sans-serif;letter-spacing:4px;text-align:center;color:#ffd76a;user-select:all}.fnote{color:#c9f5c5!important;font-weight:800!important}
+.fbadge{position:absolute;top:-7px;right:-7px;min-width:20px;height:20px;border-radius:10px;background:#e5484d;color:#fff;font:800 12px/20px Nunito,sans-serif;padding:0 5px;box-shadow:0 0 0 2px #0b2624}.fbadge[hidden]{display:none}.hico{position:relative}
+#pop .frow{background:none;padding:4px 0}#pop .frow .who small{color:var(--mute)}#pop .fadd{background:var(--chip);color:var(--ink)}
+#finv{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 14px);transform:translateX(-50%);z-index:70;width:min(420px,calc(100vw - 20px));box-sizing:border-box;background:#0c2523f7;color:#fff;border:3px solid #c49a55;border-radius:16px;padding:12px 14px;box-shadow:0 14px 40px #000a}#finv[hidden]{display:none}#finv p{margin:0 0 10px;font-weight:700;overflow-wrap:anywhere}#finv .vbtns button:not(.pri){background:#ffffff1c;color:#fff}
 .vlist{display:grid;gap:4px;margin:6px 0 10px}.vrow{display:flex;align-items:center;gap:8px;min-height:36px}.vrow b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .vrow small{font-size:12.5px;opacity:.8}.vdot{width:12px;height:12px;border-radius:50%;background:var(--pc);flex:none}.vrow.talk .vdot{box-shadow:0 0 0 3px #3ddc84}
 .vrow button{min-height:34px;padding:4px 10px;font-size:13px;grid-template-columns:auto;justify-content:center;text-align:center;min-width:70px}.ochat .vcp button:not(.pri){background:#ffffff1c;color:#fff;border-color:#ffffff38}.vbtns{display:flex;gap:8px}.vbtns button{flex:1;min-height:44px}.vcp p{margin:0 0 10px;font-size:14px}.vcp .verr{color:#e5484d;font-weight:700}.ochat .vcp .verr{color:#ffb4a8}
@@ -761,7 +768,7 @@ body{background:radial-gradient(110% 85% at 50% 35%,#1f7a70d9,#0f4440eb 55%,#071
 <div id="home" hidden>
   <div class="hwrap">
     <div class="htop"><div class="hprof" title="Your profile"><span id="hav" class="face" role="img" aria-label="Your character"></span><div><b id="hname">Guest</b><div class="hlvl"><span id="hlv">Level 1</span><div class="hbar"><i id="hxp"></i></div></div><small id="hstat"></small></div><svg class="hedit" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M14 6l4 4"/></svg></div>
-      <nav class="hnav" aria-label="Home menu"><div class="hnavb"><button class="on" data-h="navhome" aria-current="page">Home</button><button data-h="rules">Rules</button><button data-h="settings">Settings</button></div><button class="hico" data-h="online" title="Play online with friends" aria-label="Play online with friends"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="7" cy="8" r="3"/><circle cx="17" cy="8" r="3"/><circle cx="12" cy="10" r="3.4"/><path d="M6.2 21c0-3.8 2.6-6 5.8-6s5.8 2.2 5.8 6zM1.5 19c0-3.5 2.5-5.5 5.5-5.5 1.3 0 2.4.3 3.3 1-1.6 1.1-2.6 2.8-2.6 4.5zM22.5 19c0-3.5-2.5-5.5-5.5-5.5-1.3 0-2.4.3-3.3 1 1.6 1.1 2.6 2.8 2.6 4.5z"/></svg></button><button id="hmus" class="hico hmus" aria-label="Music on"></button></nav></div>
+      <nav class="hnav" aria-label="Home menu"><div class="hnavb"><button class="on" data-h="navhome" aria-current="page">Home</button><button data-h="rules">Rules</button><button data-h="settings">Settings</button></div><button class="hico" data-h="online" title="Friends" aria-label="Friends"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="7" cy="8" r="3"/><circle cx="17" cy="8" r="3"/><circle cx="12" cy="10" r="3.4"/><path d="M6.2 21c0-3.8 2.6-6 5.8-6s5.8 2.2 5.8 6zM1.5 19c0-3.5 2.5-5.5 5.5-5.5 1.3 0 2.4.3 3.3 1-1.6 1.1-2.6 2.8-2.6 4.5zM22.5 19c0-3.5-2.5-5.5-5.5-5.5-1.3 0-2.4.3-3.3 1 1.6 1.1 2.6 2.8 2.6 4.5z"/></svg><i class="fbadge" id="frb" style="font-style:normal" hidden></i></button><button id="hmus" class="hico hmus" aria-label="Music on"></button></nav></div>
     <div class="hlogo"><h1 aria-label="Rob and Roll"><span aria-hidden="true">Rob<span class="amp">&amp;</span>R<svg class="ldie" viewBox="0 0 40 40" aria-hidden="true"><rect x="3" y="3" width="34" height="34" rx="8" fill="#fffaf0" stroke="#6b3b17" stroke-width="3"/><g fill="#3a2414"><circle cx="12" cy="12" r="3.4"/><circle cx="28" cy="12" r="3.4"/><circle cx="20" cy="20" r="3.4"/><circle cx="12" cy="28" r="3.4"/><circle cx="28" cy="28" r="3.4"/></g></svg>ll</span></h1><p class="hrib"><span>Roll the dice. Rob your rivals. Rule the island.</span></p></div>
     <div id="hcenter"></div>
     <div class="hmodes" id="hcards">
@@ -778,6 +785,7 @@ body{background:radial-gradient(110% 85% at 50% 35%,#1f7a70d9,#0f4440eb 55%,#071
 <div id="profile" class="scr" hidden></div>
 <div id="auth" class="scr" hidden></div>
 <div id="online" class="scr" hidden></div>
+<div id="finv" role="alertdialog" aria-label="Room invite" hidden></div>
 <div id="modal" hidden><div id="mbox" role="dialog" aria-modal="true"></div></div>
 <script src="rules.js?v=6b50f258"></script>
 <script>
@@ -1501,7 +1509,7 @@ let popKind=null;
 function closePop(){$('#pop').hidden=true;popKind=null;document.querySelectorAll('.rb').forEach(b=>b.classList.remove('on'))}
 function openPop(kind,btn,html){if(popKind===kind){closePop();return}closePop();const P=$('#pop');P.innerHTML=html;P.hidden=false;popKind=kind;btn.classList.add('on');
   const r=btn.getBoundingClientRect(),w=P.offsetWidth,h=P.offsetHeight;let x=r.right+10,y=r.top;if(x+w>innerWidth-8){x=Math.max(8,Math.min(r.left,innerWidth-w-8));y=r.bottom+10}y=Math.min(y,innerHeight-h-8);P.style.left=x+'px';P.style.top=Math.max(8,y)+'px'}
-$('#rbMenu').addEventListener('click',e=>openPop('menu',e.currentTarget,`<button class="mi" data-p="home">Home</button><button class="mi" data-p="settings">Settings</button><button class="mi" data-p="pause" ${G&&G.phase==='play'&&!G.online?'':'disabled'}>Pause game</button><button class="mi" data-p="rules">How to play</button><button class="mi warn" data-p="quit">Quit</button>`));
+$('#rbMenu').addEventListener('click',e=>openPop('menu',e.currentTarget,`<button class="mi" data-p="home">Home</button><button class="mi" data-p="settings">Settings</button><button class="mi" data-p="pause" ${G&&G.phase==='play'&&!G.online?'':'disabled'}>Pause game</button><button class="mi" data-p="rules">How to play</button>${G&&G.online&&frCan()?'<button class="mi" data-fr="people">Add friends</button>':''}<button class="mi warn" data-p="quit">Quit</button>`));
 $('#rbBook').addEventListener('click',()=>{closePop();if(pending||!$('#modal').hidden)return;showRules(false)});
 sfxIcon();$('#hmus').addEventListener('click',e=>{e.stopPropagation();MUS.on=!MUS.on;if(MUS.on&&!MUS.vol){MUS.vol=.2;localStorage.setItem('rr-mus-vol',50)}localStorage.setItem('hexhold-music',MUS.on?'on':'off');if(MUS.on)sndCtx();musSync()});
 {const mo=new MutationObserver(()=>musSync());['#home','#setup','#online','#profile','#auth'].forEach(q=>{const el=$(q);if(el)mo.observe(el,{attributes:true,attributeFilter:['hidden']})})}musIcon();
@@ -1602,7 +1610,9 @@ async function fbInit(){try{
   m.onAuthStateChanged(FB.a,u=>{FB.user=u;FB.ready=true;FB.synced=false;
     const real=u&&!u.isAnonymous;HOME.acct=real?{id:u.uid,name:u.displayName||(u.email||'').split('@')[0],email:u.email||''}:null;applyId();
     if(real){HOME.guest=false;guestSet(false);FB.err='';FB.sent='';cloudPull()}refreshId();
-    if(!FB.roomChecked){FB.roomChecked=true;const q=location.search.match(/[?&]room=([A-Za-z0-9]{5})/);if(q){try{history.replaceState(null,'',location.pathname+(TESTCID?'?rrtest':''))}catch(_){}showOnline(q[1].toUpperCase())}}});
+    if(!FB.roomChecked){FB.roomChecked=true;const q=location.search.match(/[?&]room=([A-Za-z0-9]{5})/);if(q){try{history.replaceState(null,'',location.pathname+(TESTCID?'?rrtest':''))}catch(_){}showOnline(q[1].toUpperCase())}
+      const fq=location.search.match(/[?&]friend=([A-Za-z0-9]{8})\b/);if(fq&&frCan()){try{history.replaceState(null,'',location.pathname+(TESTCID?'?rrtest':''))}catch(_){}lsSet('rr-friend',fq[1].toUpperCase());FR.fresh=true}}
+    frLink()});
  }catch(e){console.warn('accounts unavailable',e);FB.on=false;FB.ready=true;HOME.guest=true;refreshId()}}
 async function fbFinishLink(){let em=lsGet('hexhold-email');
   if(!em)em=await new Promise(res=>modal(`<h2>Confirm your email</h2><p>Type the email address you asked for the sign-in link with.</p><input id="lem" type="email" autocomplete="email" placeholder="you@example.com" style="font:700 17px Nunito,sans-serif;padding:10px 12px;border-radius:10px;border:2px solid var(--line);width:100%;box-sizing:border-box"><div class="row" style="margin-top:12px"><button data-m="n">Cancel</button><button class="pri" data-m="y">Sign in</button></div>`,k=>{const v=k==='y'?($('#lem').value||'').trim():'';closeModal();res(v)}));
@@ -1654,7 +1664,7 @@ function homeIsle(){const sc=$('#hscene');if(!sc||sc.dataset.ok)return;sc.datase
     ${T}`;
   const ci=k=>`<img src="${charImg(k)}" alt="" loading="lazy">`;
   $('#martOn').innerHTML=ci('shepherdess')+ci('miner');$('#martFr').innerHTML=ci('brickmaker')+ci('farmer')+ci('merchant')+ci('woodcutter')}
-function drawHome(){const st=stats(),xp=st.xp||0,lv=1+Math.floor(xp/200),me=HOME.me,signed=!!(me&&me.id);
+function drawHome(){setTimeout(frSync,0);const st=stats(),xp=st.xp||0,lv=1+Math.floor(xp/200),me=HOME.me,signed=!!(me&&me.id);
   $('#hav').style.backgroundImage=`url('${charImg(CHARS[myChar()][0])}')`;$('#hname').textContent=myName();
   $('#hlv').textContent='Level '+lv;$('#hxp').style.width=((xp%200)/2)+'%';
   $('#hstat').textContent=st.games?`${st.wins||0} wins · ${st.games} games`:'No games yet';
@@ -1678,7 +1688,7 @@ $('#home').addEventListener('click',e=>{if(e.target.closest('.hprof')){showProfi
     if(k==='navhome')return;if(k==='rules'){showRules(false);return}if(k==='settings'){showSettings();return}
     if(k==='solo'){HOME.mode='solo';leaveHome();showStart();return}
     if(k==='queue'){ONL.view='mm';showOnline();return}if(k==='friends'){ONL.view='';showOnline();return}
-    if(k==='online'&&STANDALONE){ONL.view='';showOnline();return}
+    if(k==='online'&&STANDALONE){ONL.view=frCan()?'fr':'';FR.msg='';showOnline();return}
     if(k==='online'&&!(HOME.me&&HOME.me.id)){$('#hmsg').textContent='Sign in to play online with real players. Guests play Solo against bots.';return}
     HOME.mode=k;drawHome();return}
   if(e.target.closest('#hgo')){if(HOME.mode!=='solo')return;leaveHome();if(HOME.save){G=HOME.save;HOME.save=null;resume()}else if(G&&G.phase&&G.phase!=='over'){render()}else{paused=false;newGame(pickDiff,pickSpeed,JSON.parse(JSON.stringify(CFG)))}return}
@@ -2061,6 +2071,78 @@ function vcMeter(){if(VC.an){const {an,b}=VC.an;an.getFloatTimeDomainData(b);let
   for(const p of VC.pcs.values()){let l=0;for(const r of p.pc.getReceivers())for(const s of (r.getSynchronizationSources?r.getSynchronizationSources():[]))l=Math.max(l,s.audioLevel||0);p.talk=l>.02}
   for(const x of VC.list){const t=vcTalk(x);document.querySelectorAll(`[data-vid="${x.id}"]`).forEach(e=>e.classList.toggle('talk',t));if(x.id===VC.me)$('#rbVoice').classList.toggle('talk',t)}}
 addEventListener('pagehide',e=>{if(!e.persisted)vcStop()});
+
+/* ---------- friends ----------
+   Signed-in players keep one connection to their own friends list on the game server while the page is open.
+   Guests have no lasting account, so they are asked to sign in first. */
+const FR={ws:null,me:null,want:false,tries:0,tm:0,ping:0,typed:'',msg:'',bad:false,sent:new Set(),inv:null};
+function frCan(){return SRV&&!DSC}
+function frIn(){return frCan()&&(!!(HOME.me&&HOME.me.id&&FB.user&&!FB.user.isAnonymous)||(SRVMODE==='local'&&TESTCID))}
+const frIs=(l,h)=>!!(FR.me&&FR.me[l].some(x=>x.h===h));
+const frFace=x=>`<span class="face" style="--c:#3b6f5a;${faceStyle((CHARS[x.ch]||CHARS[0])[0])}"></span>`;
+async function frHash(u){return [...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode('rr-friend:'+u)))].map(x=>x.toString(16).padStart(2,'0')).join('')}
+// opens or closes the connection to match who is signed in
+function frSync(){const uid=frIn()?(FB.user&&!FB.user.isAnonymous?FB.user.uid:myCid()):null;if(uid===FR.uid){if(uid&&FR.ws&&FR.me&&FR.card!==frName()+myChar())frHello(FR.ws);return}FR.uid=uid;frClose();if(uid){FR.want=true;FR.tries=0;frOpen()}frDraw()}
+function frClose(){FR.want=false;clearTimeout(FR.tm);clearInterval(FR.ping);const w=FR.ws;FR.ws=null;FR.me=null;FR.sent.clear();if(w)try{w.close()}catch(e){}frHideInv()}
+async function frOpen(){const uid=FR.uid;if(!uid||FR.ws)return;clearTimeout(FR.tm);let ws;const again=()=>{if(FR.want&&FR.uid===uid){clearTimeout(FR.tm);FR.tm=setTimeout(frOpen,Math.min(60000,1500*2**FR.tries++))}};
+  try{const h=await frHash(uid);if(FR.uid!==uid||FR.ws)return;ws=FR.ws=new WebSocket(SRVWS+'/api/me/'+h);
+    ws.onopen=()=>{frHello(ws);clearInterval(FR.ping);FR.ping=setInterval(()=>{if(ws.readyState===1)ws.send('{"t":"ping"}')},45000)};
+    ws.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch(x){return}if(FR.ws===ws)frMsg(m)};
+    ws.onclose=()=>{if(FR.ws!==ws)return;FR.ws=null;clearInterval(FR.ping);again();frDraw()}}catch(e){console.warn('friends',e);again()}}
+async function frHello(ws){FR.card=frName()+myChar();try{const token=SRVMODE==='local'&&TESTCID?`dev:${FR.uid}:p`:await FB.user.getIdToken();if(ws.readyState===1)ws.send(JSON.stringify({t:'hello',token,name:frName(),ch:myChar()}))}catch(e){console.warn('friends',e);try{ws.close()}catch(x){}}}
+function frName(){const n=lsGet('hexhold-nick')||(HOME.me&&HOME.me.name)||('Player '+String(FR.uid).slice(-2).toUpperCase());return n.slice(0,20)}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&FR.want&&!FR.ws){FR.tries=0;frOpen()}});
+function frSend(m){if(FR.ws&&FR.ws.readyState===1&&FR.me){FR.ws.send(JSON.stringify(m));return true}FR.msg='Not connected right now. Trying again…';FR.bad=true;frDraw();return false}
+function frMsg(m){
+  if(m.t==='me'){const nw=FR.me&&m.in.find(x=>!frIs('in',x.h));FR.me=m;if(nw&&($('#online').hidden||ONL.code))frToast(nw.n+' wants to be your friend. '+(svOn()?'Open the menu, then Add friends.':'Look under Friends.'));FR.tries=0;if(FR.inv&&!m.inv.some(x=>x.h===FR.inv.h))frHideInv();const v=m.inv.at(-1);if(v&&!FR.inv)frShowInv(v);frDraw();return}
+  if(m.t==='invite'){frShowInv(m);try{sfx('turn')}catch(e){}return}
+  if(m.t==='err'){FR.msg=m.err;FR.bad=true;if(/^You just invited|^Could not invite|^You can only|^The /.test(m.err))FR.sent.clear()}
+  if(m.t==='note'){FR.bad=false;if(m.k==='sent'){FR.typed='';const i=$('#fcode');if(i)i.value=''}else if(m.k==='yes'){FR.typed='';const i=$('#fcode');if(i)i.value=''}
+    FR.msg=m.k==='sent'?`Request sent to ${m.n}.`:m.k==='yes'?`${m.n} is now your friend.`:m.k==='inv'?`Invite sent to ${m.n}.`:`${m.n} is not online. They will see the invite if they open the game within 10 minutes.`}
+  frDraw();if($('#online').hidden)frToast(FR.msg)}
+function frToast(t){const e=$('#ctoast');e.textContent=t;e.dataset.k='';e.hidden=false;clearTimeout(CHAT.tm);CHAT.tm=setTimeout(()=>{e.hidden=true},4000)}
+let frT=0;function frDraw(){const b=$('#frb');if(b){const n=FR.me?FR.me.in.length+FR.me.inv.length:0;b.hidden=!n;b.textContent=n}
+  clearTimeout(frT);frT=setTimeout(()=>{if(!$('#online').hidden&&!MQ.on&&(ONL.code||ONL.view==='fr'))drawOnline();if(popKind==='people')$('#pop').innerHTML=frPeople()},30)}
+// the friend code from a link waits in the browser until the player is signed in
+function frLink(){const c=lsGet('rr-friend');if(!c||!frCan()||ONL.code||G&&G.online)return;FR.typed=c;ONL.view='fr';if(frIn()){lsSet('rr-friend',null);showOnline()}else if(FR.fresh){FR.fresh=false;showOnline()}}
+function frInvBtn(x){const s=FR.sent.has(x.h);return `<button class="pri" data-fr="inv" data-h2="${x.h}" ${s?'disabled':''}>${s?'Invited':'Invite'}</button>`}
+function frRow(x,btns,sub){return `<div class="frow${x.on?' on':''}">${frFace(x)}<span class="who">${esc(x.n)}<small>${sub}</small></span><span class="fb">${btns}</span></div>`}
+function frPage(){
+  if(!frIn())return `<h1>Friends</h1><p>${FR.typed?'Someone sent you a friend link. Sign in to add them.':'Sign in to add friends, see who is online and invite them to your room.'}</p><button class="hbig" data-fr="signin">Sign in</button><p class="anote">Guests can still play with friends by sharing a room link.</p><button class="alt" data-o2="friendsview">Play with a room code</button>`;
+  const M=FR.me;if(!M)return `<h1>Friends</h1><p>${FR.tries>2?'Could not reach the game server. Trying again…':'Loading your friends…'}</p>`;
+  const note=FR.msg?`<p class="${FR.bad?'aerr':'fnote'}" role="status">${esc(FR.msg)}</p>`:'',B=(k,h,t,p)=>`<button ${p?'class="pri" ':''}data-fr="${k}" data-h2="${h}">${t}</button>`;
+  return `<h1>Friends</h1>
+    ${M.inv.length?`<div class="astep"><h3><i>!</i>Invites</h3>${M.inv.map(x=>frRow(x,B('join',x.h,'Join',1)+B('seen',x.h,'Not now'),'Invites you to play')).join('')}</div>`:''}
+    ${M.in.length?`<div class="astep"><h3><i>${M.in.length}</i>Requests</h3>${M.in.map(x=>frRow(x,B('yes',x.h,'Accept',1)+B('no',x.h,'Decline'),'Wants to be your friend')).join('')}</div>`:''}
+    <div class="astep"><h3><i>+</i>Add a friend</h3><div class="aem"><input id="fcode" maxlength="9" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Friend code" aria-label="Friend code" value="${esc(FR.typed||'')}" style="text-transform:uppercase;letter-spacing:3px;text-align:center"><button class="pri" data-fr="add">Add</button></div>${note}</div>
+    <div class="astep"><h3><i>#</i>Your friend code</h3><div class="fcode">${M.code.slice(0,4)}-${M.code.slice(4)}</div><button class="fadd" data-fr="copy">Copy friend link</button></div>
+    <div class="astep"><h3><i>${M.fr.length}</i>Your friends</h3>${M.fr.length?M.fr.map(x=>frRow(x,(x.on?B('newinv',x.h,'Invite',1):'')+B('remove',x.h,'Remove'),x.on?'Online':'Offline')).join(''):'<p>No friends yet. Send someone your friend link to start.</p>'}</div>
+    ${M.out.length?`<div class="astep"><h3><i>…</i>Waiting for an answer</h3>${M.out.map(x=>frRow(x,B('remove',x.h,'Cancel'),'Request sent')).join('')}</div>`:''}`}
+// friends to invite, shown in a room that has not started
+function frLobby(){if(!frIn()||!FR.me||!FR.me.fr.length||(ONL.room&&ONL.room.auto))return '';const here=new Set((SV.view?SV.view.seats:[]).map(s=>s.h)),L=FR.me.fr.filter(x=>!here.has(x.h));if(!L.length)return '';
+  return `<div class="astep"><h3><i>+</i>Invite friends</h3>${L.map(x=>frRow(x,frInvBtn(x),x.on?'Online':'Offline')).join('')}${FR.msg?`<p class="${FR.bad?'aerr':'fnote'}" role="status">${esc(FR.msg)}</p>`:''}</div>`}
+function frAddBtn(h){if(!h||!frIn()||!FR.me||FR.me.h===h||frIs('fr',h))return '<span></span>';if(frIs('out',h))return '<span class="mute">Request sent</span>';return `<button class="fadd" data-fr="addh" data-h2="${h}">${frIs('in',h)?'Accept friend':'Add friend'}</button>`}
+function frPeople(){const v=SV.view,S=v?v.seats.map((s,i)=>({...s,i})).filter(s=>s.i!==v.you&&!s.bot):[];
+  if(!frIn())return '<h3>Add friends</h3><p>Sign in from the home page to add the people you play with.</p>';
+  return `<h3>Add friends</h3>${S.length?S.map(s=>`<div class="frow">${frFace(s)}<span class="who">${esc(s.name)}<small>${frIs('fr',s.h)?'Your friend':s.h?'':'Playing as a guest'}</small></span>${frAddBtn(s.h)}</div>`).join(''):'<p>Only bots are playing with you.</p>'}`}
+function frShowInv(v){if(ONL.code===v.room)return;if(G&&G.online&&G.phase!=='over'){frToast(v.n+' invites you to play. Finish this game first, then look under Friends.');return}
+  FR.inv=v;const e=$('#finv');e.innerHTML=`<p><b>${esc(v.n)}</b> invites you to play</p><div class="vbtns"><button class="pri" data-fr="join" data-h2="${v.h}">Join room</button><button data-fr="seen" data-h2="${v.h}">Not now</button></div>`;e.hidden=false}
+function frHideInv(){FR.inv=null;const e=$('#finv');if(e)e.hidden=true}
+async function frJoin(h){const v=(FR.me&&FR.me.inv.find(x=>x.h===h))||(FR.inv&&FR.inv.h===h?FR.inv:null);if(!v)return;frHideInv();frSend({t:'seen',h});
+  if(MQ.on)await mqLeave();if(ONL.code)await onlineLeave();closePop();$('#win').hidden=true;ONL.view='';showOnline(v.room)}
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-fr]');if(!b||b.disabled)return;const k=b.dataset.fr,h=b.dataset.h2;if(!['copy','people'].includes(k))FR.msg='';
+  if(k==='signin'){$('#online').hidden=true;showAuth('in')}
+  else if(k==='add'){const c=($('#fcode').value||'').toUpperCase().replace(/[^A-Z0-9]/g,'');FR.typed=c;if(c.length!==8){FR.msg='A friend code has 8 letters and numbers.';FR.bad=true;frDraw();return}frSend({t:'add',code:c})}
+  else if(k==='copy'){const l=location.origin+location.pathname+'?friend='+FR.me.code;try{await navigator.clipboard.writeText(l);b.textContent='Copied!'}catch(_){b.textContent=l}}
+  else if(k==='addh')frSend({t:'add',h});
+  else if(k==='yes'||k==='no'||k==='seen'){if(k==='seen')frHideInv();frSend({t:k,h})}
+  else if(k==='remove'){const f=FR.me.fr.find(x=>x.h===h);if(!f){frSend({t:'remove',h});return}confirmBox('Remove friend',`Do you want to remove ${esc(f.n)} from your friends?`,'Yes, remove',()=>frSend({t:'remove',h}))}
+  else if(k==='inv'){if(frSend({t:'invite',h,room:ONL.code})){FR.sent.add(h);setTimeout(()=>{FR.sent.delete(h);frDraw()},15000);frDraw()}}
+  else if(k==='newinv'){if(ONL.busy)return;ONL.view='';await onlineDo(createRoom);if(ONL.code&&frSend({t:'invite',h,room:ONL.code})){FR.sent.add(h);setTimeout(()=>{FR.sent.delete(h);frDraw()},15000);frDraw()}}
+  else if(k==='join')frJoin(h);
+  else if(k==='people')openPop('people',$('#rbMenu'),frPeople())});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='fcode'){e.preventDefault();$('[data-fr=add]')?.click()}});
+
 function svMsg(m){
   if(m.t==='chat'){chatGot(m.m);return}if(m.t==='chatlog'){CHAT.list=m.list.slice(-60);chatFill();return}
   if(m.t==='voice'||m.t==='voiceice'||m.t==='voiceoff'||m.t==='rtc'){vcMsg(m);return}
@@ -2075,7 +2157,7 @@ function svMsg(m){
 function svApply(v){SV.view=v;SV.you=v.you;SV.offset=Date.now()-v.now;ONL.code=v.code;lsSet('rr-room',v.code);ONL.err='';
   const meId=myCid(),hostI=v.seats.findIndex(s=>s.host);
   ONL.room={code:v.code,status:v.status,auto:v.matched,hostCid:hostI===v.you?meId:'s'+hostI,cfg:{...v.cfg},
-    seats:v.seats.filter(s=>!s.bot).map((s,i)=>({cid:i===v.you?meId:'s'+i,n:s.name,ch:s.ch})),
+    seats:v.seats.filter(s=>!s.bot).map((s,i)=>({cid:i===v.you?meId:'s'+i,n:s.name,ch:s.ch,h:s.h})),
     bots:v.status==='lobby'?Array.from({length:Math.max(0,Math.min(v.cfg.bots,6-v.seats.length))},()=>({diff:v.cfg.diff})):[]};
   if(v.status==='lobby'||!v.g){if(!$('#online').hidden)drawOnline();return}
   if(!ONL.inGame){Object.assign(ONL,{inGame:true,me:v.you,auth:false,shownWin:false});
@@ -2217,7 +2299,8 @@ function showOnline(code){homeIsle();$('#home').hidden=true;$('#profile').hidden
 async function onlineDo(fn){ONL.busy=true;ONL.err='';drawOnline();try{await fn()}catch(e){console.warn(e);ONL.err=(e&&e.message&&!/^(FirebaseError|Missing or insufficient)/.test(e.message)&&!e.code)?e.message:'Something went wrong. Please try again.'}ONL.busy=false;if(!$('#online').hidden)drawOnline()}
 function dieSvg(v){const P={1:[[20,20]],2:[[12,12],[28,28]],3:[[12,12],[20,20],[28,28]],4:[[12,12],[28,12],[12,28],[28,28]],5:[[12,12],[28,12],[20,20],[12,28],[28,28]],6:[[12,11],[28,11],[12,20],[28,20],[12,29],[28,29]]};return `<svg viewBox="0 0 40 40" aria-hidden="true"><rect x="3" y="3" width="34" height="34" rx="8" fill="#fff6dc" stroke="#7a5230" stroke-width="2.5"/><g fill="${v===1?'#c0291b':'#3a2414'}">${P[v].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="3.3"/>`).join('')}</g></svg>`}
 document.addEventListener('animationiteration',e=>{const t=e.target;if(t.classList&&t.classList.contains('mdie'))t.innerHTML=dieSvg(1+Math.floor(Math.random()*6))});
-function drawOnline(){const i=$('#online .ochat input'),v=i?i.value:'',f=i&&document.activeElement===i;drawOnline0();const j=$('#online .ochat input');if(j){j.value=v;if(f)j.focus()}const l=$('#online .clist');if(l)l.scrollTop=l.scrollHeight}
+function drawOnline(){const fc=$('#fcode');if(fc)FR.typed=fc.value;const ff=fc&&document.activeElement===fc;drawOnlineF();if(ff)$('#fcode')?.focus()}
+function drawOnlineF(){const i=$('#online .ochat input'),v=i?i.value:'',f=i&&document.activeElement===i;drawOnline0();const j=$('#online .ochat input');if(j){j.value=v;if(f)j.focus()}const l=$('#online .clist');if(l)l.scrollTop=l.scrollHeight}
 function drawOnline0(){const el=$('#online');if(el.hidden)return;const QS=SRV?(MQ.size||4):4;const d=ONL.code?ONL.room:null,cid=FB.user?myCid():'',host=!!(d&&d.hostCid===cid);
   const back=`<div class="sbar"><button class="sback" data-o2="back" aria-label="Back to home">${BACK}</button><h2>Play online</h2>${htpCard('data-o2')}</div>`;
   const err=ONL.err?`<p class="aerr" role="alert">${esc(ONL.err)}</p>`:'';
@@ -2247,6 +2330,7 @@ function drawOnline0(){const el=$('#online');if(el.hidden)return;const QS=SRV?(M
         <li><i>!</i><span>If someone leaves<small>A bot takes over, so the game goes on</small></span></li></ul></div></section>
     </div></div>
     <div class="mgo"><div class="hquick"><p>Public match · ${QS} players</p><button class="hbig" data-o2="queue" ${ONL.busy?'disabled':''}><svg class="hgdice" viewBox="0 0 48 40" aria-hidden="true"><g transform="rotate(-14 14 22)"><rect x="2" y="8" width="24" height="24" rx="5" fill="#fff6dc" stroke="#7a5230" stroke-width="2"/><g fill="#3a2414"><circle cx="9" cy="15" r="2.2"/><circle cx="19" cy="25" r="2.2"/><circle cx="14" cy="20" r="2.2"/></g></g><g transform="rotate(12 34 20)"><rect x="22" y="4" width="24" height="24" rx="5" fill="#fff6dc" stroke="#7a5230" stroke-width="2"/><g fill="#3a2414"><circle cx="29" cy="11" r="2.2"/><circle cx="39" cy="11" r="2.2"/><circle cx="29" cy="21" r="2.2"/><circle cx="39" cy="21" r="2.2"/></g></g></svg><span class="hgt"><b>${ONL.busy?'Please wait…':'Find match'}</b></span></button>${err}<button class="mlink" data-o2="friendsview">Play with friends instead</button></div></div>`;return}
+  if(!d&&ONL.view==='fr'){el.innerHTML=back.replace('Play online','Friends')+`<div class="sbody"><div class="spanel"><div class="acard">${frPage()}</div></div></div>`;return}
   if(!d){const last=lsGet('rr-room'),wait=ONL.busy||(ONL.code&&!d);
     el.innerHTML=back+`<div class="sbody"><div class="spanel"><div class="acard"><h1>Play online</h1>
       <p>Play against real people. Empty seats get bots.</p>
@@ -2259,12 +2343,12 @@ function drawOnline0(){const el=$('#online');if(el.hidden)return;const QS=SRV?(M
       ${last&&!wait?`<button class="alt" data-o2="rejoin">Rejoin room ${esc(last)}</button>`:''}
       ${err}<p class="anote">${HOME.me?'You play as '+esc(myName())+'.':'No account needed. Sign in if you want your wins to count on every device.'}</p></div></div></div>`;return}
   const n=d.seats.length+d.bots.length,M=MAPS[d.cfg.map]||MAPS.classic,link=location.origin+location.pathname+'?room='+d.code;
-  const seat=(x,i)=>`<div class="prow2"><span class="face" style="--c:${BASEC[i]};${faceStyle((CHARS[x.ch]||CHARS[0])[0])}"></span><span class="who">${esc(x.n)}${x.cid===cid?' (you)':''}<small>${x.cid===d.hostCid?'Host':'Player'}</small></span><span></span><span></span></div>`;
+  const seat=(x,i)=>`<div class="prow2"><span class="face" style="--c:${BASEC[i]};${faceStyle((CHARS[x.ch]||CHARS[0])[0])}"></span><span class="who">${esc(x.n)}${x.cid===cid?' (you)':''}<small>${x.cid===d.hostCid?'Host':'Player'}</small></span>${x.cid!==cid?frAddBtn(x.h):'<span></span>'}<span></span></div>`;
   const bot=(b,j)=>{const i=d.seats.length+j;return `<div class="prow2"><span class="face" style="--c:${BASEC[i]};${faceStyle(CHARS[i%CHARS.length][0])}"></span><span class="who">Bot<small>Fills an empty seat</small></span>${host?`<button class="dbtn ${b.diff}" data-o2="bd:${j}" aria-label="Bot skill: ${DIFFN[b.diff]}. Tap to change">${DIFFN[b.diff]}</button><button class="xbtn" data-o2="bx:${j}" aria-label="Remove bot">✕</button>`:`<span class="mute">${DIFFN[b.diff]}</span><span></span>`}</div>`};
   el.innerHTML=back+`<div class="sbody"><div class="spanel"><div class="acard"><h1>Room <span class="ocode">${esc(d.code)}</span></h1>
     <p>Send this code or link to your friends so they can join.</p>
     <div class="aem"><input id="olink" readonly value="${esc(link)}" aria-label="Invite link"><button class="pri" data-o2="copy">Copy link</button></div>
-    <div class="astep"><h3><i>${n}</i>Players (up to ${SRV?6:4})</h3>${d.seats.map(seat).join('')}${d.bots.map(bot).join('')}${host&&n<(SRV?6:4)?'<button class="addb" data-o2="addbot">Add bot</button>':''}</div>
+    <div class="astep"><h3><i>${n}</i>Players (up to ${SRV?6:4})</h3>${d.seats.map(seat).join('')}${d.bots.map(bot).join('')}${host&&n<(SRV?6:4)?'<button class="addb" data-o2="addbot">Add bot</button>':''}</div>${frLobby()}
     ${SRV?`<div class="astep ochat"><h3><i>💬</i>${vcCan()?'Voice and chat':'Chat'}</h3>${vcCan()?`<div class="vcp">${vcHtml()}</div>`:''}<div class="clist">${chatHtml()}</div><form class="cform" data-chat><input maxlength="200" placeholder="Say something…" aria-label="Chat message" autocomplete="off" enterkeyhint="send"><button class="pri">Send</button></form></div>`:''}
     <div class="astep"><h3><i>⚑</i>Game</h3>${host?`<div class="ochips"><button data-o2="map" aria-label="Island: ${esc(M.n)}. Tap to change">${esc(M.n)} ▸</button><span class="vpg"><button data-o2="vp-" aria-label="Fewer points">−</button><b>${ptsTxt(d.cfg)}${d.cfg.vp===11?'':' to win'}</b><button data-o2="vp+" aria-label="More points">+</button></span></div>`:`<p>${esc(M.n)} · ${ptsTxt(d.cfg)}${d.cfg.vp===11?'':' to win'}</p>`}${SRV?roomRules(d,host):''}</div>
     ${host?`<button class="hbig" data-o2="start" ${n>=2&&!ONL.busy?'':'disabled'}>Start game</button>${n<2?'<p class="anote">Add a bot or wait for a friend to join.</p>':''}`:'<p class="aok">Waiting for the host to start the game…</p>'}
